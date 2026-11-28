@@ -28147,6 +28147,82 @@ var Payroll = (function(){
   };
   function dt(v){ ST.dt = v; again(); }
   function gen(i){ var d = DECL[i], n = A.nowStr(); d.st = 'Généré'; d.gen = 'Généré le ' + n.slice(8, 10) + '/' + n.slice(5, 7) + '/' + n.slice(0, 4); again(); A.toast(d.n + ' générée.'); }
+  /* ---------- Paie : blocages, heures supplémentaires, calcul, avances et prêts, écritures, export ---------- */
+  var MOTIFS = ['Congé sans solde', 'Suspension disciplinaire', 'Départ en cours de mois', 'Autre'];
+  REFS['paie/preparation/suspension-de-salaire'] = { t:'Blocages de paie', cols:[['emp', 'Employé'], ['debut', 'Début'], ['fin', 'Fin'], ['motif', 'Motif']], f:[['emp', 'Employé *', 's', EMP.map(function(e){ return e.nom; }), 1], ['debut', 'Début *', 't', 0, 1], ['fin', 'Fin', 't'], ['motif', 'Motif', 's', MOTIFS], ['com', 'Commentaires']], rows:[], vide:'Aucune paie bloquée', addL:'Bloquer une paie' };
+  VIEWS['paie/preparation/suspension-de-salaire'] = refView('paie/preparation/suspension-de-salaire');
+  /* heures supplémentaires du mois */
+  var HT = ['8 premières heures', 'Heures de nuit', 'Dimanche', 'Jour férié'];
+  ST.hs = {}; ST.hsE = EMP[0].mat; ST.hsT = HT[0]; ST.hsV = 'Jours';
+  function hsDays(){ var out = [], d = new Date(2026, 10, 30); for(var i = 0; i < 28; i++){ out.push(new Date(d)); d.setDate(d.getDate() + 1); } return out; }
+  var JS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+  function dk(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function hsTot(){ var o = ST.hs[ST.hsE + '|' + ST.hsT] || {}; return Object.keys(o).reduce(function(a, k){ return a + (parseFloat(o[k]) || 0); }, 0); }
+  VIEWS['paie/preparation/heures-supplementaires'] = function(){
+    var o = ST.hs[ST.hsE + '|' + ST.hsT] || {}, lock = closed();
+    return head('Heures supplémentaires', '<button onclick="Payroll.hsReset()" class="' + B2 + '">Réinitialiser</button><button onclick="Payroll.hsSave()" class="' + B1 + (lock ? ' opacity-50' : '') + '">Enregistrer</button>') +
+      '<div class="flex items-center gap-3 mb-4"><span class="text-[15px] font-semibold text-slate-800">' + perTxt(CUR) + '</span>' + pill(lock ? 'Clôturé' : 'Ouvert', lock ? 'bg-gray-100 text-gray-600' : 'bg-emerald-100 text-emerald-700') + sel('pp-hs-e', EMP.map(function(e){ return [e.mat, e.nom]; }), ST.hsE, 'Payroll.hsSel(\'e\',this.value)') + sel('pp-hs-t', HT.map(function(t){ return [t, t]; }), ST.hsT, 'Payroll.hsSel(\'t\',this.value)') + '<span class="text-[12.5px] text-gray-500">Total du mois pour ce type : ' + String(hsTot()).replace('.', ',') + ' h</span></div>' +
+      table(['Date', 'Valeur (h)'], hsDays().map(function(d){ return tr([String(pad(d.getDate())) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + JS[d.getDay()], '<input data-d="' + dk(d) + '" type="number" min="0" step="0.25" value="' + (o[dk(d)] || '') + '"' + (lock ? ' disabled' : '') + ' class="' + A.INP + '" style="width:110px">']); }));
+  };
+  function hsRead(){ var o = {}; [].slice.call(document.querySelectorAll('#pp-paie-preparation-heures-supplementaires [data-d]')).forEach(function(i){ if(i.value) o[i.dataset.d] = i.value; }); ST.hs[ST.hsE + '|' + ST.hsT] = o; }
+  function hsSave(){ if(closed()){ A.toast('Période clôturée : saisie verrouillée.'); return; } hsRead(); again(); A.toast('Heures supplémentaires enregistrées.'); }
+  function hsReset(){ ST.hs[ST.hsE + '|' + ST.hsT] = {}; again(); }
+  function hsSel(k, v){ hsRead(); if(k === 'e') ST.hsE = v; else ST.hsT = v; again(); }
+  /* écart net / net fixe */
+  VIEWS['paie/calcul/ecart-net-net-fixe'] = function(){
+    return head('Écart net / net fixe', '<button onclick="Payroll.exp()" class="' + B2 + '">Excel</button><button onclick="Payroll.calc()" class="' + B2 + '">Recalculer</button><button onclick="Payroll.toast(\'Aucun net garanti à figer.\')" class="' + B1 + '">Appliquer et figer les nets</button>') +
+      '<div class="flex items-center gap-3 mb-4"><span class="text-[15px] font-semibold text-slate-800">' + perTxt(CUR) + '</span>' + pill('Ouvert', 'bg-emerald-100 text-emerald-700') + '<span class="text-[12.5px] text-gray-500">0 salarié(s) à net garanti · Monnaie de tenue : MGA</span></div>' +
+      table(['Salarié', '>Net calculé', '>Net contractuel', '>Écart'], []).replace('Aucun élément', 'Aucun salarié à net garanti pour cet établissement.');
+  };
+  /* estimation brut / net (barème indicatif) */
+  function irsa(base, enf){ var tr_ = [[400000, .05], [500000, .10], [600000, .15], [1e12, .20]], prev = 350000, t = 0; tr_.forEach(function(x){ if(base > prev){ t += (Math.min(base, x[0]) - prev) * x[1]; prev = x[0]; } }); return Math.max(Math.max(t, 2000) - 2000 * (enf || 0), 0); }
+  function netOf(brut, enf, ind){ var cn = Math.min(brut, 2520000) * 0.01, os = Math.min(brut, 2520000) * 0.01, ir = irsa(brut - cn - os, enf); return { brut:brut, cn:cn, os:os, ir:ir, net:brut - cn - os - ir + (ind || 0) }; }
+  VIEWS['paie/calcul/calcul-a-l-envers'] = function(){
+    var R = ST.env, res = '';
+    if(R) res = table(['Rubrique', '>Montant'], [tr(['Salaire brut', [ar(R.brut)]]), tr(['CNaPS salarié', [ar(R.cn)]]), tr(['OSTIE salarié', [ar(R.os)]]), tr(['IRSA', [ar(R.ir)]]), tr(['Net à payer', [ar(R.net)]])]);
+    return head('Calcul à l’envers', '<button onclick="Payroll.envCalc()" class="' + B1 + '">Calculer</button>') +
+      card('<div class="grid grid-cols-2 gap-x-8 gap-y-4 px-5 py-5">' + [inp('Employé (optionnel)', '— Nouvel embauché —', ['— Nouvel embauché —'].concat(EMP.map(function(e){ return e.nom; }))), inp('Modèle de bulletin *', 'CALLIDUS — CALLIDUS', ['BS — Bulletin Standard', 'CALLIDUS — CALLIDUS']), '<div><label class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">Net à payer souhaité *</label><input id="ev-net" type="number" class="' + A.INP + '" value="' + (R ? Math.round(R.netVoulu) : '') + '"></div>', '<div><label class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">Enfants à charge</label><input id="ev-enf" type="number" min="0" class="' + A.INP + '" value="' + (R ? R.enf : 0) + '"></div>', '<div><label class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">Indemnités non imposables</label><input id="ev-ind" type="number" min="0" class="' + A.INP + '" value="' + (R ? R.ind : 0) + '"></div>'].join('') + '</div>', 'mb-4') +
+      (res ? '<div class="text-[13.5px] font-semibold text-slate-800 mb-2">Résultat <span class="text-[11.5px] font-normal text-gray-400">estimation avec barème indicatif</span></div>' + res : card('<div class="px-5 py-8 text-center text-[13px] text-gray-400">Aucun calcul</div>'));
+  };
+  function envCalc(){
+    var v = parseFloat($('ev-net').value), enf = parseInt($('ev-enf').value, 10) || 0, ind = parseFloat($('ev-ind').value) || 0; if(!(v > 0)){ A.toast('Renseignez le net souhaité.'); return; }
+    var lo = 0, hi = 1e9; for(var i = 0; i < 60; i++){ var mid = (lo + hi) / 2; if(netOf(mid, enf, ind).net < v) lo = mid; else hi = mid; }
+    ST.env = Object.assign(netOf(Math.round(hi), enf, ind), { netVoulu:v, enf:enf, ind:ind }); again();
+  }
+  /* simulation */
+  VIEWS['paie/calcul/simulation'] = function(){
+    var m = ST.simE || EMP[0].mat, e = EMP.filter(function(x){ return x.mat === m; })[0], x = netOf(e.brut, 0, 0), reste = e.brut - e.net - x.cn - x.os;
+    return head('Simulation de la paie', '<button onclick="Payroll.go(\'paie/calcul/ecart-net-net-fixe\')" class="' + B2 + '">Écart net / net fixe</button><button onclick="Payroll.go(\'paie/calcul/preparation\')" class="' + B1 + '">Lancer la préparation</button>') +
+      '<div class="flex items-center gap-3 mb-4"><span class="text-[15px] font-semibold text-slate-800">' + perTxt(CUR) + '</span>' + pill('Ouvert', 'bg-emerald-100 text-emerald-700') + sel('pp-sim', EMP.map(function(z){ return [z.mat, z.nom]; }), m, 'Payroll.simE(this.value)') + '</div>' +
+      table(['Composante', '>Base', '>Retenue', '>Gain'], [tr(['Salaire de base', [ar(e.brut)], [''], [ar(e.brut)]]), tr(['CNaPS salarié', [ar(Math.min(e.brut, 2520000))], [ar(x.cn)], ['']]), tr(['OSTIE salarié', [ar(Math.min(e.brut, 2520000))], [ar(x.os)], ['']]), tr(['IRSA et autres retenues', [''], [ar(reste)], ['']]), '<tr class="border-t border-gray-200 bg-gray-50"><td class="px-4 py-3 text-[13px] font-semibold">Net à payer</td><td></td><td></td><td class="px-4 py-3 text-[13px] font-semibold text-right">' + ar(e.net) + '</td></tr>']) +
+      '<div class="text-[12px] text-gray-400 mt-2">Aucun ajustement appliqué : net calculé avant ajustement. Rien n’est enregistré.</div>';
+  };
+  function simE(v){ ST.simE = v; again(); }
+  /* avances et prêts */
+  VIEWS['paie/avances-et-prets/parametres-des-avances-et-prets'] = function(){
+    return head('Paramètres des avances et prêts', '<button onclick="Payroll.toast(\'Paramètres enregistrés.\')" class="' + B1 + '">Enregistrer</button>') +
+      card('<div class="grid grid-cols-2 gap-x-8 gap-y-4 px-5 py-5">' + [inp('Plafond par mois (% du salaire de base)', '50'), inp('Nombre maximum d’avances par mois', '1'), inp('Ancienneté minimale (mois)', '3'), inp('Date limite de demande (le)', '20'), '<div><div class="text-[11px] uppercase tracking-wider text-gray-400 mb-1">Contrats éligibles</div><div class="flex gap-4 text-[13px]">' + ['CDD', 'CDI', 'STG'].map(function(c){ return '<label><input type="checkbox" ' + (c === 'STG' ? '' : 'checked ') + '> ' + c + '</label>'; }).join('') + '</div></div>', '<div><div class="text-[11px] uppercase tracking-wider text-gray-400 mb-1">Modes de versement proposés</div><div class="flex gap-4 text-[13px] flex-wrap">' + ['Virement', 'Espèces', 'Mobile money', 'Chèque'].map(function(c){ return '<label><input type="checkbox" checked> ' + c + '</label>'; }).join('') + '</div></div>'].join('') + '</div>', 'mb-4') +
+      '<div class="text-[13.5px] font-semibold text-slate-800 mb-2">Types d’avance</div>' + table(['Code', 'Type', 'Retenue'], [tr(['AQ', 'Avance de quinzaine', 'Intégrale sur 1 bulletin · AV_SAL']), tr(['AEX', 'Avance exceptionnelle', 'Étalée sur 3 mois maximum · AV_SAL'])]);
+  };
+  REFS['paie/avances-et-prets/avances'] = { t:'Avances', cols:[['emp', 'Salarié'], ['type', 'Type'], ['montant', 'Montant'], ['statut', 'État']], f:[['emp', 'Salarié *', 's', EMP.map(function(e){ return e.nom; }), 1], ['type', 'Type', 's', ['Avance de quinzaine', 'Avance exceptionnelle']], ['montant', 'Montant (Ar) *', 'n', 0, 1], ['mois', 'Mois de retenue', 's', ['Décembre 2026']], ['statut', 'État', 's', ['À verser', 'Versée']]], exp:1, addL:'Nouvelle avance', rows:[], vide:'Aucune avance · cliquez sur « Nouvelle avance » pour en enregistrer une' };
+  VIEWS['paie/avances-et-prets/avances'] = refView('paie/avances-et-prets/avances');
+  var PRETS = [{ emp:EMP[1].nom, type:'Prêt bancaire · Avance exceptionnelle', montant:'5 050 000,00 Ar / 252 500,00 Ar', reste:'Reste 4 797 500,00 Ar' }, { emp:EMP[2].nom, type:'Prêt bancaire · Avance exceptionnelle', montant:'5 050 000,00 Ar / 252 500,00 Ar', reste:'Reste 4 797 500,00 Ar' }];
+  REFS['paie/avances-et-prets/prets'] = { t:'Prêts', cols:[['emp', 'Salarié'], ['type', 'Type'], ['montant', 'Montant / mensualité'], ['reste', 'Remboursement']], f:[['emp', 'Salarié *', 's', EMP.map(function(e){ return e.nom; }), 1], ['type', 'Type', 's', ['Prêt bancaire · Avance exceptionnelle']], ['montant', 'Montant / mensualité *', 't', 0, 1], ['reste', 'Remboursement', 't']], exp:1, addL:'Nouveau prêt', rows:PRETS, nbk:1 };
+  var _pv = refView('paie/avances-et-prets/prets');
+  VIEWS['paie/avances-et-prets/prets'] = function(){ return '<div class="grid grid-cols-3 gap-4 mb-4">' + kpi('Prêts en cours', REFS['paie/avances-et-prets/prets'].rows.length, '') + kpi('Montant accordé', ar(10100000), '') + kpi('Reste à rembourser', ar(9595000), 'Remboursé : ' + ar(505000)) + '</div>' + _pv(); };
+  /* génération des écritures */
+  VIEWS['paie/cloture/generation-des-ecritures'] = function(){
+    var p = ST.ecP || '2026-11', X = EMP.map(function(e){ return pd(e.mat, p); }), brut = sum(X, 'brut'), net = sum(X, 'net'), pat = sum(X, 'cout') - brut, ret = brut - net, L = ST.ecL === p ? [['Salaires bruts', brut, 0], ['Charges patronales', pat, 0], ['Organismes sociaux et fiscaux (retenues et charges)', 0, ret + pat], ['Personnel — net à payer', 0, net]] : null;
+    var opts = Object.keys(PERIODES).filter(function(k){ return PERIODES[k].clos || k === CUR && closed(); }).sort().reverse().map(function(k){ return [k, perTxt(k)]; });
+    return head('Génération des écritures', '<button onclick="Payroll.ecLot()" class="' + B1 + '">Préparer le lot équilibré</button>') +
+      '<div class="flex items-center gap-3 mb-4">' + sel('pp-ecp', opts, p, 'Payroll.ecP(this.value)') + '<span class="text-[12.5px] text-gray-500">Profil comptable : SAL — SALAIRE · PAI</span></div>' +
+      (L ? table(['Écriture', '>Débit', '>Crédit'], L.map(function(l){ return tr([l[0], [l[1] ? ar(l[1]) : ''], [l[2] ? ar(l[2]) : '']]); }).concat(['<tr class="border-t border-gray-200 bg-gray-50"><td class="px-4 py-3 text-[13px] font-semibold">Lot équilibré</td><td class="px-4 py-3 text-[13px] font-semibold text-right">' + ar(brut + pat) + '</td><td class="px-4 py-3 text-[13px] font-semibold text-right">' + ar(ret + pat + net) + '</td></tr>'])) +
+        '<div class="mt-3 flex justify-end"><button onclick="Payroll.ecSend()" class="' + B1 + '">Transmettre à SoftCompta</button></div>' : card('<div class="px-5 py-8 text-center text-[13px] text-gray-400">Préparez le lot pour voir les écritures</div>'));
+  };
+  function ecP(v){ ST.ecP = v; again(); } function ecLot(){ ST.ecL = ST.ecP || '2026-11'; again(); } function ecSend(){ A.toast('Lot comptable transmis à SoftCompta.'); }
+  REFS['paie/cloture/modeles-d-export-txt'] = { t:'Modèles d’export TXT', cols:[['code', 'Code'], ['lib', 'Nom du modèle'], ['orig', 'Origine']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Nom du modèle *', 't', 0, 1]], addL:'Nouveau modèle', rows:[{ code:'SAGE_PNM', lib:'Sage Compta — PNM', orig:'Système' }, { code:'TOM_CSV', lib:'Tom Compta — CSV', orig:'Système' }, { code:'MX001', lib:'Modèle d’export N°1', orig:'Utilisateur' }] };
+  var _mx = refView('paie/cloture/modeles-d-export-txt');
+  VIEWS['paie/cloture/modeles-d-export-txt'] = function(){ return _mx().replace('<button onclick="Payroll.add(', '<button onclick="Payroll.toast(\'Fichier CSV généré.\')" class="' + B2 + '">Générer en CSV</button><button onclick="Payroll.add('); };
   /* ---------- affichage ---------- */
   var CUR_VIEW = 'accueil/tableau-de-bord';
   function render(path){
@@ -28216,7 +28292,7 @@ var Payroll = (function(){
     show('accueil/tableau-de-bord');
   }
   mount();
-  return { open:open, go:go, show:show, refresh:refresh, calc:calc, exp:exp, pdf:pdf, prep:prep, integrer:integrer, pick:pick, filtre:filtre, valider:valider, histo:histo, fiche:fiche, editAll:editAll, per:per, clo:clo, cloGo:cloGo, declo:declo, decloGo:decloGo, ecr:ecr, rsel:rsel, consult:consult, msp:msp, msv:msv, attest:attest, dt:dt, gen:gen, emp:emp, fsec:fsec, imp:imp, sendAbs:sendAbs, afilt:afilt, decide:decide, add:add, edit:edit, save:save, toast:toast, lu:lu, state:function(){ return ST; } };
+  return { open:open, go:go, show:show, refresh:refresh, calc:calc, exp:exp, pdf:pdf, prep:prep, integrer:integrer, pick:pick, filtre:filtre, valider:valider, histo:histo, fiche:fiche, editAll:editAll, per:per, clo:clo, cloGo:cloGo, declo:declo, decloGo:decloGo, ecr:ecr, hsReset:hsReset, hsSave:hsSave, hsSel:hsSel, envCalc:envCalc, simE:simE, ecP:ecP, ecLot:ecLot, ecSend:ecSend, rsel:rsel, consult:consult, msp:msp, msv:msv, attest:attest, dt:dt, gen:gen, emp:emp, fsec:fsec, imp:imp, sendAbs:sendAbs, afilt:afilt, decide:decide, add:add, edit:edit, save:save, toast:toast, lu:lu, state:function(){ return ST; } };
 })();
 </script></body>
 </html>
