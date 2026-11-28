@@ -3196,6 +3196,7 @@ renderAppLauncher();
             <button class="module-choice w-full text-left px-3 py-2 text-[13px] hover:bg-gray-50" data-module="recrutement">SofRecruit</button>
             <button class="module-choice w-full text-left px-3 py-2 text-[13px] hover:bg-gray-50" data-module="talent">SoftTalent</button>
             <button class="module-choice w-full text-left px-3 py-2 text-[13px] hover:bg-gray-50" data-module="temps">SoftTime</button>
+            <button class="module-choice w-full text-left px-3 py-2 text-[13px] hover:bg-gray-50" data-module="paie">SoftPayroll</button>
             <button class="module-choice w-full text-left px-3 py-2 text-[13px] hover:bg-gray-50" data-module="formation">SoftTraining</button>
             <div class="border-t border-gray-100 my-1.5"></div>
             <div class="px-3 pt-1 pb-1.5 text-[10px] uppercase tracking-wide text-gray-400 font-medium">Démo</div>
@@ -14386,6 +14387,7 @@ function confirmerRattachement(){
     document.getElementById('nav-talent').classList.toggle('hidden', mod!=='talent');
     document.getElementById('nav-erh').classList.toggle('hidden', mod!=='erh');
     document.getElementById('nav-temps').classList.toggle('hidden', mod!=='temps');
+    if(document.getElementById('nav-paie')) document.getElementById('nav-paie').classList.toggle('hidden', mod!=='paie');
     document.getElementById('nav-parametres').classList.toggle('hidden', mod!=='parametres');
     if(mod==='formation'){
       document.getElementById('topbar-app-name').textContent = 'SoftTraining';
@@ -14403,6 +14405,10 @@ function confirmerRattachement(){
       document.getElementById('topbar-app-name').textContent = 'SoftTime';
       document.getElementById('topbar-app-tag').textContent = 'Pointage, temps & activités';
       showPanel('tp-dashboard');
+    } else if(mod==='paie'){
+      document.getElementById('topbar-app-name').textContent = 'SoftPayroll';
+      document.getElementById('topbar-app-tag').textContent = 'Gestion de la paie';
+      Payroll.open();
     } else if(mod==='parametres'){
       document.getElementById('topbar-app-name').textContent = 'Paramètres';
       document.getElementById('topbar-app-tag').textContent = 'Réglages transverses de la plateforme';
@@ -27623,6 +27629,264 @@ var MobileApp = (function(){
   window.addEventListener('offline', function(){ if(S && !S.off){ S.off = true; save(); render(); } });
   window.addEventListener('online', function(){ if(S && S.off){ toggleOff(); } });
   return { open:open, start:start, pauseAsk:pauseAsk, pauseGo:pauseGo, finishAsk:finishAsk, finStep:finStep, finGo:finGo, nextGo:nextGo, pickGo:pickGo, addAsk:addAsk, addGo:addGo, send:send, tab:tab, close:close, reset:reset, toggleOff:toggleOff, flush:flush };
+})();
+</script>
+<script id="softpayroll">
+/* SoftPayroll : module de paie (menus, tableau de bord, préparation, calcul, bulletins, clôture) */
+var Payroll = (function(){
+  var A = Temps.api(), esc = A.esc, B1 = A.B1, B2 = A.B2, TH = A.TH, ID = 'pp-';
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function ar(n){ return Number(n).toLocaleString('fr-FR', { minimumFractionDigits:2, maximumFractionDigits:2 }).replace(/[  ]/g, ' ') + ' Ar'; }
+  var MOIS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  function perTxt(p){ return MOIS[+p.slice(5) - 1] + ' ' + p.slice(0, 4); }
+
+  /* ---------- données de démonstration ---------- */
+  var CUR = '2026-12';
+  var PERIODES = { '2026-12':{ clos:false }, '2026-11':{ clos:true, brut:6602249.02, net:5012000 }, '2026-10':{ clos:true, brut:4843581.10, net:3710000 } };
+  var EMP = [
+    { mat:'MAT-0001', nom:'RANDRIANARIVO Mamy Faniry', fn:'Superviseur', ct:'CDI · CTR-0001', brut:1200000, net:1028500 },
+    { mat:'MAT-0002', nom:'FANJANIRINAHASIPIERA Rotsin’Ny Fitia', fn:'Superviseur', ct:'CDI · CTR-0002', brut:1500000, net:1010000 },
+    { mat:'MAT-0003', nom:'RAKOTOARIVONY Nomena Charly', fn:'Superviseur', ct:'CDI · CTR-0003', brut:1500000, net:1010000 }
+  ];
+  var ST = { prep:true, valides:{}, edites:{}, ecr:false, integres:{}, hist:[], sel:{}, filtre:'calcule', per:CUR };
+  var CHART = [['Juil', null], ['Août', null], ['Sept', null], ['Oct', 4.8], ['Nov', 6.6], ['Déc', 5.0]];
+  var CHARGES = [['CNaPS', 42000, 546000], ['OSTIE', 0, 210000], ['IRSA', 541500, 0], ['FMFP', 0, 42000]];
+  var ALERTES = [['Période d’essai', 1, 'periode-d-essai'], ['Fin de contrat', 0, 'fin-de-contrat'], ['Contrats expirés ou rompus', 0, 'contrats-expires-ou-rompus'], ['Employés sans contrat', 0, 'employes-sans-contrat'], ['Matricules en doublon', 0, 'matricules-en-doublon'], ['Enfants à charge', 0, 'enfants-a-charge'], ['Congés programmés', 0, 'conges-programmes'], ['Retours d’absence', 1, 'retours-d-absence'], ['Visites médicales', 0, 'visites-medicales']];
+  function nVal(){ return EMP.filter(function(e){ return ST.valides[e.mat]; }).length; }
+  function closed(){ return PERIODES[CUR].clos; }
+  function brutTot(){ return EMP.reduce(function(a, e){ return a + e.brut; }, 0); }
+  function netTot(){ return EMP.reduce(function(a, e){ return a + e.net; }, 0); }
+  function etat(e){ return closed() ? 'Clôturé' : ST.valides[e.mat] ? 'Validé par RRH' : 'Calculé'; }
+  function pill(t, c){ return A.pill(t, c); }
+  function etatPill(e){ var t = etat(e); return pill(t, t === 'Calculé' ? 'bg-amber-100 text-amber-700' : t === 'Clôturé' ? 'bg-gray-100 text-gray-600' : 'bg-emerald-100 text-emerald-700'); }
+  function lots(){ try { return TempsClot.data().LOTS || []; } catch(e){ return []; } }
+
+  /* ---------- menu ---------- */
+  var ICO = {
+    accueil:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+    param:'<circle cx="12" cy="12" r="3"/><path stroke-linecap="round" d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    perso:'<circle cx="9" cy="8" r="3.2"/><path stroke-linecap="round" d="M3 20c.5-3.5 3-5 6-5s5.5 1.5 6 5M16 5a3 3 0 010 6M18 15c2 .6 3 2 3.4 5"/>',
+    paie:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',
+    etats:'<path stroke-linecap="round" stroke-linejoin="round" d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>',
+    admin:'<path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>'
+  };
+  var TREE = [
+    { l:'Accueil', ico:'accueil', k:[ ['accueil/tableau-de-bord', 'Tableau de bord'], ['accueil/assistant-ia', 'Assistant IA'], ['accueil/notifications', 'Notifications'],
+      { l:'Alertes', k:[['accueil/alertes/synthese-des-alertes', 'Synthèse des alertes']].concat(ALERTES.map(function(a){ return ['accueil/alertes/' + a[2], a[0]]; })) } ] },
+    { l:'Paramétrage', ico:'param', k:[
+      { l:'Généraux', k:[['parametrage/generaux/monnaies', 'Monnaies'], ['parametrage/generaux/pays', 'Pays'], ['parametrage/generaux/signataires', 'Signataires'], ['parametrage/generaux/societe', 'Société'], ['parametrage/generaux/exercice', 'Exercice']] },
+      { l:'Banque', k:[['parametrage/banque/banques', 'Banques'], ['parametrage/banque/comptes-bancaires', 'Comptes bancaires'], ['parametrage/banque/modes-de-paiement', 'Modes de paiement']] },
+      { l:'Référentiels RH', k:[['parametrage/referentiels-rh/types-de-contrat', 'Types de contrat'], ['parametrage/referentiels-rh/classes-legales', 'Classes légales'], ['parametrage/referentiels-rh/fonctions', 'Fonctions'], ['parametrage/referentiels-rh/civilites', 'Civilités'], ['parametrage/referentiels-rh/etats-civils', 'États civils'], ['parametrage/referentiels-rh/motifs-d-arret-de-paie', 'Motifs d’arrêt de paie']] },
+      { l:'Temps de travail', k:[['parametrage/temps-de-travail/jours-feries', 'Jours fériés'], ['parametrage/temps-de-travail/types-d-absence', 'Types d’absence'], ['parametrage/temps-de-travail/jours-travailles', 'Jours travaillés'], ['parametrage/temps-de-travail/heures-supplementaires', 'Heures supplémentaires']] },
+      { l:'Établissement de cotisation', k:[['parametrage/etablissement-de-cotisation/fiche-etablissement', 'Fiche établissement'], ['parametrage/etablissement-de-cotisation/numerotation', 'Numérotation'], ['parametrage/etablissement-de-cotisation/champs-de-la-fiche-salarie', 'Champs de la fiche salarié'], ['parametrage/etablissement-de-cotisation/informations-libres', 'Informations libres'], ['parametrage/etablissement-de-cotisation/cotisations', 'Cotisations (organismes)']] },
+      { l:'Comptabilité', k:[['parametrage/comptabilite/plan-de-comptes', 'Plan de comptes'], ['parametrage/comptabilite/schemas-comptables', 'Schémas comptables']] },
+      { l:'Règles de paie', k:[['parametrage/regles-de-paie/composantes', 'Composantes'], ['parametrage/regles-de-paie/modeles-de-bulletin', 'Structures de bulletin'], ['parametrage/regles-de-paie/etapes-de-validation-des-bulletins', 'Étapes de validation des bulletins']] },
+      { l:'Organisation', k:[['parametrage/organisation/niveaux-de-l-organisation', 'Niveaux de l’organisation'], ['parametrage/organisation/organisation', 'Organisation'], ['parametrage/organisation/plan-des-salaries', 'Plan des salariés']] } ] },
+    { l:'Personnel', ico:'perso', k:[
+      { l:'Employés', k:[['personnel/employes/fiche-employe', 'Fiche employé'], ['personnel/employes/importation', 'Importation'], ['personnel/employes/affectations', 'Affectations']] },
+      { l:'Absences et congés', k:[['personnel/absences-et-conges/demande-d-absence', 'Demande d’absence'], ['personnel/absences-et-conges/circuit-de-validation', 'Circuit de validation'], ['personnel/absences-et-conges/etat-des-demandes', 'État des demandes'], ['personnel/absences-et-conges/journal-des-absences', 'Journal des absences'], ['personnel/absences-et-conges/situation-des-conges', 'Situation des congés'], ['personnel/absences-et-conges/situation-des-permissions', 'Situation des permissions'], ['personnel/absences-et-conges/conge-additionnel', 'Congé additionnel']] } ] },
+    { l:'Paie', ico:'paie', k:[
+      { l:'Préparation', k:[['paie/preparation/mois-a-traiter', 'Mois à traiter'], ['paie/preparation/liste-des-employes', 'Salariés du mois'], ['paie/preparation/suspension-de-salaire', 'Blocages de paie'], ['paie/preparation/variable-du-mois', 'Variable du mois'], ['paie/preparation/heures-supplementaires', 'Heures supplémentaires']] },
+      { l:'Calcul', k:[['paie/calcul/ecart-net-net-fixe', 'Écart net / net fixe'], ['paie/calcul/calcul-a-l-envers', 'Calcul à l’envers'], ['paie/calcul/simulation', 'Simulation'], ['paie/calcul/preparation', 'Préparation']] },
+      { l:'Bulletins', k:[['paie/bulletins/validation', 'Validation'], ['paie/bulletins/edition', 'Édition']] },
+      { l:'Avances et prêts', k:[['paie/avances-et-prets/parametres-des-avances-et-prets', 'Paramètres'], ['paie/avances-et-prets/avances', 'Avances'], ['paie/avances-et-prets/prets', 'Prêts']] },
+      { l:'Clôture', k:[['paie/cloture/cloture-et-decloture', 'Clôture et déclôture'], ['paie/cloture/generation-des-ecritures', 'Génération des écritures'], ['paie/cloture/modeles-d-export-txt', 'Modèles d’export TXT']] } ] },
+    { l:'États et documents', ico:'etats', k:[
+      { l:'Attestations', k:[['etats/attestations/creation-d-un-modele', 'Création d’un modèle'], ['etats/attestations/edition-d-un-modele', 'Édition d’un modèle'], ['etats/attestations/gestion-des-archives', 'Gestion des archives']] },
+      { l:'États de paie', k:[['etats/etats-de-paie/livre-de-paie', 'Livre de paie'], ['etats/etats-de-paie/ordre-de-virement', 'Ordre de virement'], ['etats/etats-de-paie/comparaison-de-rubriques', 'Comparaison de rubriques'], ['etats/etats-de-paie/bilan-social', 'Bilan social'], ['etats/etats-de-paie/masse-salariale', 'Masse salariale'], ['etats/etats-de-paie/tableau-de-bord', 'Tableau de bord'], ['etats/etats-de-paie/personnalisation-modele-d-etat', 'Personnalisation modèle d’état']] },
+      { l:'Déclarations', k:[['etats/declarations/classeurs-excel', 'Classeurs Excel (création des états)'], ['etats/declarations/tableau-des-declarations-fiscales-et-sociales', 'Tableau des déclarations fiscales et sociales']] } ] },
+    { l:'Administration', ico:'admin', k:[
+      { l:'Utilisateurs et sécurité', k:[['administration/utilisateurs-et-securite/utilisateurs', 'Utilisateurs'], ['administration/utilisateurs-et-securite/groupes', 'Groupes'], ['administration/utilisateurs-et-securite/autorisations', 'Autorisations'], ['administration/utilisateurs-et-securite/menus-personnalises', 'Menus personnalisés'], ['administration/utilisateurs-et-securite/groupes-de-societes-et-projets', 'Groupes de sociétés et projets'], ['administration/utilisateurs-et-securite/mots-de-passe-de-securite', 'Mots de passe de sécurité'], ['administration/utilisateurs-et-securite/utilisateurs-connectes', 'Utilisateurs connectés'], ['administration/utilisateurs-et-securite/historique-des-connexions', 'Historique des connexions']] },
+      { l:'Données', k:[['administration/donnees/sauvegarde', 'Sauvegarde'], ['administration/donnees/restitution', 'Restitution'], ['administration/donnees/sauvegarde-automatique', 'Sauvegarde automatique'], ['administration/donnees/export-et-import-des-parametrages', 'Export et import des paramétrages'], ['administration/donnees/maintenance-de-la-base', 'Maintenance de la base'], ['administration/donnees/historique-des-sauvegardes', 'Historique des sauvegardes'], ['administration/donnees/serveur-de-stockage-distant', 'Serveur de stockage distant']] },
+      ['administration/societes-et-licences', 'Sociétés et licences'], ['administration/journal-des-actions', 'Journal des actions'], ['administration/parametrage-du-journal', 'Paramétrage du journal'], ['administration/purge-du-journal', 'Purge du journal'], ['administration/tracabilite-sql', 'Traçabilité SQL'], ['administration/parametres-e-mail', 'Paramètres e-mail'] ] }
+  ];
+  var CHEV = '<svg class="w-3.5 h-3.5 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>';
+  var LABEL = {}, GROUP = {}, uid = 0;
+  function pid(path){ return ID + path.replace(/\//g, '-'); }
+  function navHtml(nodes, lvl, group){
+    return nodes.map(function(n){
+      if(n instanceof Array){ LABEL[n[0]] = n[1]; GROUP[n[0]] = group; return '<button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white"' + (lvl > 1 ? ' style="padding-left:56px"' : '') + ' data-panel="' + pid(n[0]) + '">' + esc(n[1]) + '</button>'; }
+      var id = 'sub-pp-' + (uid++), top = lvl === 0;
+      return '<button class="submenu-toggle w-full flex items-center justify-between gap-2.5 ' + (top ? 'px-4 py-2 text-[13px]' : 'py-1.5 text-[12.5px]') + ' hover:bg-white/5"' + (top ? '' : ' style="padding-left:36px"') + ' data-ppt="' + id + '"><span class="flex items-center gap-2 whitespace-nowrap text-left">' + (n.ico ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">' + ICO[n.ico] + '</svg>' : '') + esc(n.l) + '</span>' + CHEV + '</button><div class="submenu ' + (top ? 'pl-11 pr-2' : 'pl-3') + '" id="' + id + '">' + navHtml(n.k, lvl + 1, top ? n.l : group) + '</div>';
+    }).join('');
+  }
+  /* ---------- gabarits d'écrans ---------- */
+  function head(t, right){ return A.head(t, right || ''); }
+  function card(inner, cls){ return '<div class="border border-gray-200 rounded-xl bg-white ' + (cls || '') + '">' + inner + '</div>'; }
+  function kpi(l, v, s){ return card('<div class="px-4 py-3"><div class="text-[11px] uppercase tracking-wider text-gray-400">' + l + '</div><div class="text-[22px] font-semibold text-slate-800 mt-1">' + v + '</div><div class="text-[12px] text-gray-400 mt-0.5">' + (s || '') + '</div></div>'); }
+  function table(cols, rows, widths){ return card('<table data-nokit class="w-full text-left"><thead><tr class="' + TH + '">' + cols.map(function(c, i){ return '<th class="px-4 py-2.5 font-medium' + (/^[>]/.test(c) ? ' text-right' : '') + '">' + esc(c.replace(/^>/, '')) + '</th>'; }).join('') + '</tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="' + cols.length + '" class="px-4 py-8 text-center text-[13px] text-gray-400">Aucun élément</td></tr>') + '</tbody></table>', 'overflow-hidden'); }
+  function tr(cells, click){ return '<tr class="border-t border-gray-100' + (click ? ' cursor-pointer hover:bg-gray-50" onclick="' + click : '') + '">' + cells.map(function(c, i){ var r = c instanceof Array; return '<td class="px-4 py-3 text-[13px] text-slate-800' + (r ? ' text-right' : '') + '">' + (r ? c[0] : c) + '</td>'; }).join('') + '</tr>'; }
+  function sel(id, opts, val, on){ return '<select id="' + id + '" onchange="' + on + '" class="' + A.INP + '" style="width:220px">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
+  function fld(l, v){ return '<div><div class="text-[11px] uppercase tracking-wider text-gray-400 mb-1">' + l + '</div><div class="text-[13.5px] text-slate-800">' + v + '</div></div>'; }
+  function grid2(arr){ return '<div class="grid grid-cols-2 gap-x-8 gap-y-4 px-5 py-4">' + arr.join('') + '</div>'; }
+
+  /* ---------- écrans ---------- */
+  var VIEWS = {};
+  VIEWS['accueil/tableau-de-bord'] = function(){
+    var n = nVal(), tot = EMP.length;
+    var done = [!!ST.prep, true, n === tot, !!(closed() || ST.edites.all), closed(), !!ST.ecr], act = done.indexOf(false);
+    var steps = [['Préparation', ST.prep ? 'Préparation validée' : 'À valider'], ['Calcul', tot + ' bulletin(s)'], ['Validation', n + ' validé(s)'], ['Édition', done[3] ? 'Éditée' : 'À venir'], ['Clôture', closed() ? 'Clôturée' : 'À venir'], ['Écritures', ST.ecr ? 'Générées' : 'À venir']];
+    var stepper = '<div class="flex items-start justify-between gap-2 px-5 pt-5 pb-3">' + steps.map(function(s, i){ var d = done[i], a = i === act, c = d ? 'bg-emerald-500 text-white' : a ? 'bg-navy-900 text-white' : 'bg-gray-100 text-gray-500'; return '<div class="flex-1 text-center"><div class="mx-auto w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-semibold ' + c + '">' + (d ? '✓' : (i + 1)) + '</div><div class="text-[13px] font-medium text-slate-800 mt-2">' + s[0] + '</div><div class="text-[11.5px] text-gray-400">' + s[1] + '</div></div>'; }).join('') + '</div>';
+    var mx = 7, bars = '<div class="flex items-end justify-between gap-3 px-5 pt-4" style="height:170px">' + CHART.map(function(c, i){ var v = c[1], cur = i === 5; return '<div class="flex-1 flex flex-col items-center justify-end h-full">' + (v ? '<div class="text-[11px] text-gray-500 mb-1">' + String(v).replace('.', ',') + (cur ? '*' : '') + '</div><div style="height:' + Math.round(v / mx * 100) + '%;width:100%;max-width:46px;border-radius:6px 6px 0 0;background:' + (cur ? '#1E2B5C' : '#DBE4FB') + '"></div>' : '<div class="text-gray-300 mb-1">—</div>') + '<div class="text-[11.5px] text-gray-500 mt-1.5">' + c[0] + '</div></div>'; }).join('') + '</div><div class="px-5 pb-3 pt-1 text-[11.5px] text-gray-400">* provisoire</div>';
+    var chg = table(['Organisme', '>Salarial', '>Patronal'], CHARGES.map(function(c){ return tr([c[0], [c[1] ? ar(c[1]) : '—'], [c[2] ? ar(c[2]) : '—']]); }));
+    var al = ALERTES.filter(function(a){ return a[1]; }).map(function(a){ return '<div class="flex items-center justify-between px-5 py-2.5 border-t border-gray-100 first:border-t-0 cursor-pointer hover:bg-gray-50" onclick="Payroll.go(\'accueil/alertes/' + a[2] + '\')"><span>' + pill(a[0], a[0] === 'Retours d’absence' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700') + '</span><span class="text-[12px] text-gray-400">' + a[1] + ' employé(s)</span></div>'; }).join('');
+    return head('Tableau de bord', '<button onclick="Payroll.refresh()" class="' + B2 + '">Actualiser</button><button onclick="Payroll.calc()" class="' + B1 + '">Lancer le calcul</button>') +
+      '<div class="text-[13px] text-gray-500 -mt-2 mb-4">Paie de ' + perTxt(CUR) + ' — MJN — MAJUNGA.</div>' +
+      '<div class="grid grid-cols-4 gap-4 mb-4">' + kpi('Effectif payé', tot, 'Identique à novembre') + kpi('Masse salariale brute', ar(brutTot()), '−24,3 % vs novembre · provisoire') + kpi('Bulletins validés', n + ' / ' + tot, '') + kpi('Demandes en attente', '0', 'Absences et congés') + '</div>' +
+      '<div class="grid grid-cols-3 gap-4 mb-4"><div class="col-span-2">' + card('<div class="px-5 pt-4 text-[13.5px] font-semibold text-slate-800">Avancement de la paie — ' + perTxt(CUR).toLowerCase() + '</div>' + stepper + (ST.ecr ? '' : '<div class="px-5 pb-4 text-[12px] text-gray-400">Écritures de novembre 2026 : à générer</div>')) + '</div>' + card('<div class="flex items-center justify-between px-5 pt-4 pb-2"><span class="text-[13.5px] font-semibold text-slate-800">Alertes</span><a href="#" onclick="Payroll.go(\'accueil/alertes/synthese-des-alertes\');return false" class="text-[12px] text-blue-600">Tout voir</a></div>' + al) + '</div>' +
+      '<div class="grid grid-cols-2 gap-4"><div>' + card('<div class="px-5 pt-4 text-[13.5px] font-semibold text-slate-800">Masse salariale (M Ar) <span class="text-[11.5px] font-normal text-gray-400 ml-1">6 derniers mois</span></div>' + bars) + '</div><div><div class="text-[13.5px] font-semibold text-slate-800 mb-2">Charges du mois <span class="text-[11.5px] font-normal text-gray-400 ml-1">provisoire</span></div>' + chg + '</div></div>';
+  };
+  VIEWS['paie/preparation/mois-a-traiter'] = function(){
+    var rows = Object.keys(PERIODES).sort().reverse().map(function(p){ var c = PERIODES[p].clos; return tr([perTxt(p), 'MJN — MAJUNGA', pill(c ? 'Clôturé' : 'Ouvert', c ? 'bg-gray-100 text-gray-600' : 'bg-emerald-100 text-emerald-700'), [c ? '' : '<span class="text-[12px] text-gray-400">Mois en cours</span>']]); });
+    return head('Mois à traiter') + table(['Mois', 'Établissement', 'État', ''], rows);
+  };
+  VIEWS['paie/preparation/liste-des-employes'] = function(){
+    return head('Salariés du mois', '<button onclick="Payroll.exp()" class="' + B2 + '">Exporter</button><button onclick="window.print()" class="' + B2 + '">Imprimer</button>') +
+      '<div class="grid grid-cols-3 gap-4 mb-4">' + kpi('À régulariser', '0', 'Dossier incomplet') + kpi('Exclus ce mois', '0', 'Non repris dans la paie') + kpi('Prêts pour la paie', EMP.length, '100 %') + '</div>' +
+      table(['Salarié', 'Établissement', 'Contrat', 'Situation'], EMP.map(function(e){ return tr(['<div class="font-medium">' + esc(e.nom) + '</div><div class="text-[11.5px] text-gray-400">' + e.mat + ' · ' + e.fn + '</div>', 'ETAB-01 ETABLISSEMENT FANIRY', e.ct, pill('Prêt', 'bg-emerald-100 text-emerald-700')]); }));
+  };
+  VIEWS['paie/preparation/variable-du-mois'] = function(){
+    var L = lots(), rows = L.map(function(l){ var ok = ST.integres[l.id]; return tr([esc(l.id), 'Paie de ' + perTxt(l.per || CUR), (l.lines || []).length + ' ligne(s)', pill(ok ? 'Intégré' : 'Reçu', ok ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700')]); });
+    var pend = L.filter(function(l){ return !ST.integres[l.id]; }).length;
+    return head('Variable du mois', (pend ? '<button onclick="Payroll.integrer()" class="' + B1 + '">Intégrer les lots reçus</button>' : '') + '<button onclick="Payroll.go(\'paie/calcul/preparation\')" class="' + B2 + '">Ouvrir la préparation</button>') +
+      '<div class="flex items-center gap-3 mb-4"><span class="text-[15px] font-semibold text-slate-800">' + perTxt(CUR) + '</span>' + pill(closed() ? 'Clôturé' : 'Ouvert', closed() ? 'bg-gray-100 text-gray-600' : 'bg-emerald-100 text-emerald-700') + '</div>' +
+      (L.length ? table(['Lot SoftTime', 'Période', 'Lignes', 'État'], rows) : card('<div class="px-5 py-10 text-center text-[13.5px] text-gray-400">Aucune variable pour ' + perTxt(CUR) + '</div>'));
+  };
+  VIEWS['paie/calcul/preparation'] = function(){
+    var b = ST.prep;
+    return head('Préparation', b ? '<button onclick="Payroll.prep(false)" class="' + B2 + '">Annuler la préparation</button>' : '<button onclick="Payroll.prep(true)" class="' + B1 + '">Valider la préparation</button>') +
+      card(grid2([fld('Période', perTxt(CUR)), fld('État', pill(b ? 'Préparation validée' : 'À valider', b ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700')), fld('Salariés prêts', EMP.length + ' sur ' + EMP.length), fld('Variables SoftTime intégrées', lots().filter(function(l){ return ST.integres[l.id]; }).length + ' lot(s)')]));
+  };
+  VIEWS['paie/bulletins/validation'] = function(){
+    var rows = EMP.filter(function(e){ return ST.filtre === 'tous' || (ST.filtre === 'valide' ? ST.valides[e.mat] : !ST.valides[e.mat]); }).map(function(e){
+      var can = !ST.valides[e.mat] && !closed();
+      return tr([(can ? '<input type="checkbox" ' + (ST.sel[e.mat] ? 'checked ' : '') + 'onclick="event.stopPropagation();Payroll.pick(\'' + e.mat + '\',this.checked)"> ' : '') + '<span class="font-medium">' + esc(e.nom) + '</span><div class="text-[11.5px] text-gray-400">' + e.mat + '</div>', [ar(e.brut)], [ar(e.net)], etatPill(e)], 'Payroll.fiche(\'' + e.mat + '\')');
+    });
+    var nsel = Object.keys(ST.sel).filter(function(k){ return ST.sel[k]; }).length;
+    return head('Validation', '<button onclick="Payroll.histo()" class="' + B2 + '">Historique</button><button onclick="Payroll.valider()" class="' + B1 + (nsel ? '' : ' opacity-50') + '">Valider la sélection</button>') +
+      '<div class="flex items-center gap-3 mb-4">' + sel('pp-f-et', [['calcule', 'À valider · Calculé'], ['valide', 'Validé par RRH'], ['tous', 'Tous les bulletins']], ST.filtre, 'Payroll.filtre(this.value)') + '<span class="text-[12.5px] text-gray-500">' + perTxt(CUR) + '</span></div>' +
+      table(['Salarié', '>Brut', '>Net à payer', 'État'], rows);
+  };
+  VIEWS['paie/bulletins/edition'] = function(){
+    return head('Édition', '<button onclick="Payroll.editAll()" class="' + B1 + '">Éditer tous les bulletins</button>') +
+      table(['Salarié', '>Brut', '>Net à payer', 'État'], EMP.map(function(e){ return tr(['<span class="font-medium">' + esc(e.nom) + '</span><div class="text-[11.5px] text-gray-400">' + e.mat + '</div>', [ar(e.brut)], [ar(e.net)], etatPill(e)], 'Payroll.fiche(\'' + e.mat + '\')'); }));
+  };
+  VIEWS['paie/cloture/cloture-et-decloture'] = function(){
+    var p = ST.per, P = PERIODES[p], cur = p === CUR, n = nVal(), tot = EMP.length, blocked = cur && !closed() && n < tot;
+    var btn = !cur ? '' : closed() ? '<button onclick="Payroll.declo()" class="' + B2 + '">Déclôturer</button>' : '<button onclick="Payroll.clo()" class="' + B1 + (blocked ? ' opacity-50' : '') + '">Clôturer ce mois</button>';
+    var ctr = [['Bulletins verrouillés', cur ? (blocked ? (tot - n) + ' bulletin(s) ne sont pas verrouillés (circuit de validation non terminé).' : 'Tous les bulletins sont verrouillés.') : 'Période clôturée.', blocked ? 'b' : 'ok'], ['Ordre de virement édité', ST.edites.virement || !cur ? 'Ordre de virement édité.' : 'Aucun ordre de virement n’a été édité pour cette période.', ST.edites.virement || !cur ? 'ok' : 'i'], ['Préparation de la paie validée', 'Préparation validée.', ST.prep ? 'ok' : 'b'], ['Paie complémentaire clôturée ou annulée', 'Aucune paie complémentaire ouverte.', 'ok'], ['Bulletins à jour des données', 'Les bulletins reflètent les dernières données.', 'ok']];
+    var C = { b:['Bloquant', 'bg-red-100 text-red-700'], i:['Information', 'bg-blue-100 text-blue-700'], ok:['Conforme', 'bg-emerald-100 text-emerald-700'] };
+    var h = cur ? ST.hist : [{ v:'1', a:'Clôture', at:'30/' + (p === '2026-11' ? '11' : '10') + '/2026', by:'HERY' }];
+    return head('Clôture et déclôture', btn) +
+      '<div class="flex items-center gap-3 mb-4">' + sel('pp-f-per', Object.keys(PERIODES).sort().reverse().map(function(k){ return [k, perTxt(k)]; }), p, 'Payroll.per(this.value)') + '</div>' +
+      '<div class="grid grid-cols-4 gap-4 mb-4">' + kpi('Statut', cur ? (closed() ? 'Clôturé' : 'Ouvert') : 'Clôturé', blocked ? 'Clôture impossible pour l’instant' : cur && !closed() ? 'Prêt à clôturer' : '') + kpi('Bulletins verrouillés', cur ? (closed() ? tot : n) : '—', cur ? 'sur ' + tot + ' bulletins' : '') + kpi('Montant net', ar(cur ? netTot() : P.net), 'à payer') + kpi('Contrôles', cur ? ctr.filter(function(c){ return c[2] === 'b'; }).length : 0, 'bloquant(s)') + '</div>' +
+      '<div class="mb-4">' + table(['Contrôle', 'Détail', 'État'], ctr.map(function(c){ return tr(['<span class="font-medium">' + c[0] + '</span>', c[1], pill(C[c[2]][0], C[c[2]][1])]); })) + '</div>' +
+      '<div class="text-[13.5px] font-semibold text-slate-800 mb-2">Historique des clôtures</div>' + table(['Version', 'Action', 'Le', 'Par'], h.map(function(x){ return tr([x.v, x.a, x.at, x.by]); }));
+  };
+  VIEWS['paie/cloture/generation-des-ecritures'] = function(){
+    var ok = closed();
+    return head('Génération des écritures', ok && !ST.ecr ? '<button onclick="Payroll.ecr()" class="' + B1 + '">Générer les écritures</button>' : '') +
+      table(['Période', 'État de la paie', 'Écritures'], Object.keys(PERIODES).sort().reverse().map(function(p){ var c = PERIODES[p].clos, g = p === CUR ? ST.ecr : p !== '2026-11'; return tr([perTxt(p), pill(c ? 'Clôturée' : 'Ouverte', c ? 'bg-gray-100 text-gray-600' : 'bg-emerald-100 text-emerald-700'), pill(g ? 'Générées' : c ? 'À générer' : 'Après clôture', g ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700')]); }));
+  };
+  VIEWS['accueil/alertes/synthese-des-alertes'] = function(){
+    return head('Synthèse des alertes') + table(['Alerte', '>Salariés concernés'], ALERTES.map(function(a){ return tr([esc(a[0]), [a[1]]], 'Payroll.go(\'accueil/alertes/' + a[2] + '\')'); }));
+  };
+  ALERTES.forEach(function(a){ VIEWS['accueil/alertes/' + a[2]] = function(){ return head(a[0]) + table(['Salarié', 'Échéance', 'Établissement'], a[1] ? [tr([esc(EMP[2].nom) + '<div class="text-[11.5px] text-gray-400">' + EMP[2].mat + '</div>', a[2] === 'periode-d-essai' ? '31/12/2026' : '02/12/2026', 'ETAB-01 ETABLISSEMENT FANIRY'])] : []); }; });
+  /* listes simples (référentiels) */
+  var LISTS = {
+    'parametrage/banque/banques': ['Banques', ['Code', 'Banque', 'Pays'], [['BOA', 'Bank of Africa', 'Madagascar'], ['BNI', 'BNI Madagascar', 'Madagascar'], ['BMOI', 'BMOI', 'Madagascar']]],
+    'parametrage/banque/modes-de-paiement': ['Modes de paiement', ['Code', 'Mode', 'État'], [['VIR', 'Virement', 'Actif'], ['CHQ', 'Chèque', 'Actif'], ['ESP', 'Espèces', 'Actif'], ['MM', 'Mobile money', 'Actif']]],
+    'parametrage/referentiels-rh/types-de-contrat': ['Types de contrat', ['Code', 'Type', 'État'], [['CDI', 'Contrat à durée indéterminée', 'Actif'], ['CDD', 'Contrat à durée déterminée', 'Actif'], ['STG', 'Stage', 'Actif']]],
+    'parametrage/referentiels-rh/fonctions': ['Fonctions', ['Code', 'Fonction', 'Salariés'], [['SUP', 'Superviseur', '3']]],
+    'parametrage/referentiels-rh/civilites': ['Civilités', ['Code', 'Civilité', 'État'], [['M', 'Monsieur', 'Actif'], ['MME', 'Madame', 'Actif'], ['MLE', 'Mademoiselle', 'Actif']]],
+    'parametrage/referentiels-rh/etats-civils': ['États civils', ['Code', 'État civil', 'État'], [['C', 'Célibataire', 'Actif'], ['M', 'Marié(e)', 'Actif'], ['D', 'Divorcé(e)', 'Actif'], ['V', 'Veuf(ve)', 'Actif']]],
+    'parametrage/etablissement-de-cotisation/cotisations': ['Cotisations (organismes)', ['Organisme', 'Salarial', 'Patronal'], [['CNaPS', '1 %', '13 %'], ['OSTIE', '1 %', '5 %'], ['FMFP', '—', '1 %'], ['IRSA', 'Barème', '—']]],
+    'parametrage/organisation/organisation': ['Organisation', ['Code', 'Établissement', 'Salariés'], [['ETAB-01', 'ETABLISSEMENT FANIRY', '3']]],
+    'personnel/employes/fiche-employe': ['Fiche employé', ['Salarié', 'Fonction', 'Contrat'], EMP.map(function(e){ return [e.nom + ' · ' + e.mat, e.fn, e.ct]; })],
+    'etats/etats-de-paie/livre-de-paie': ['Livre de paie', ['Salarié', '>Brut', '>Net à payer'], EMP.map(function(e){ return [e.nom, '>' + ar(e.brut), '>' + ar(e.net)]; })],
+    'etats/etats-de-paie/ordre-de-virement': ['Ordre de virement', ['Salarié', 'Mode', '>Net à payer'], EMP.map(function(e){ return [e.nom, 'Virement', '>' + ar(e.net)]; })],
+    'etats/etats-de-paie/masse-salariale': ['Masse salariale', ['Mois', '>Masse brute'], [['Octobre 2026', '>' + ar(4843581.10)], ['Novembre 2026', '>' + ar(6602249.02)], ['Décembre 2026', '>' + ar(4998000)]]]
+  };
+  Object.keys(LISTS).forEach(function(k){ if(VIEWS[k]) return; VIEWS[k] = function(){ var d = LISTS[k], exp = /etats-de-paie/.test(k) ? '<button onclick="Payroll.exp()" class="' + B2 + '">Exporter</button>' : ''; return head(d[0], exp) + table(d[1].map(function(c){ return c; }), d[2].map(function(r){ return tr(r.map(function(c){ return /^>/.test(c) ? [esc(c.slice(1))] : esc(c); })); })); }; });
+  VIEWS['__fiche'] = function(){
+    var e = EMP.filter(function(x){ return x.mat === ST.fiche; })[0] || EMP[0], ret = e.brut - e.net, cn = Math.round(e.brut * 0.01), os = Math.round(e.brut * 0.01);
+    return head('Bulletin de paie', '<button onclick="Payroll.go(\'paie/bulletins/edition\')" class="' + B2 + '">Retour</button><button onclick="Payroll.pdf()" class="' + B1 + '">Exporter en PDF</button>') +
+      card(grid2([fld('Salarié', esc(e.nom)), fld('Matricule', e.mat), fld('Période', perTxt(CUR)), fld('État', etatPill(e)), fld('Établissement', 'ETAB-01 ETABLISSEMENT FANIRY'), fld('Modèle de bulletin', 'CALLIDUS')]), 'mb-4') +
+      table(['Rubrique', '>Gains', '>Retenues'], [tr(['Salaire de base', [ar(e.brut)], ['']]), tr(['CNaPS salarié', [''], [ar(cn)]]), tr(['OSTIE salarié', [''], [ar(os)]]), tr(['IRSA et autres retenues', [''], [ar(ret - cn - os)]]), '<tr class="border-t border-gray-200 bg-gray-50"><td class="px-4 py-3 text-[13px] font-semibold text-slate-800">Net à payer</td><td></td><td class="px-4 py-3 text-[13px] font-semibold text-slate-800 text-right">' + ar(e.net) + '</td></tr>']);
+  };
+  function generic(path){ var t = LABEL[path] || path; return head(t) + card('<div class="px-5 py-10 text-center text-[13.5px] text-gray-400">' + esc(t) + ' · à venir dans cette maquette</div>'); }
+
+  /* ---------- affichage ---------- */
+  var CUR_VIEW = 'accueil/tableau-de-bord';
+  function render(path){
+    CUR_VIEW = path; var sec = $(pid(path)); if(!sec) return;
+    var fn = path === '__fiche' ? VIEWS.__fiche : VIEWS[path];
+    sec.innerHTML = '<div class="p-6">' + (fn ? fn() : generic(path)) + '</div>';
+  }
+  function go(path){
+    var b = document.querySelector('#nav-paie [data-panel="' + pid(path) + '"]');
+    if(b){ var p = b.parentNode; while(p && p.id !== 'nav-paie'){ if(p.classList && p.classList.contains('submenu')){ p.classList.add('open'); var t = p.previousElementSibling; if(t && t.querySelector('.chev')) t.querySelector('.chev').classList.add('open'); } p = p.parentNode; } }
+    show(path);
+  }
+  function show(path){
+    render(path); showPanel(pid(path));
+    var cm = $('crumb-module'), cp = $('crumb-page'); if(cm) cm.textContent = (GROUP[path] ? 'SoftPayroll · ' + GROUP[path] : 'SoftPayroll'); if(cp) cp.textContent = LABEL[path] || 'Bulletin de paie';
+  }
+  function again(){ render(CUR_VIEW); }
+
+  /* ---------- actions ---------- */
+  function refresh(){ A.toast('Tableau de bord actualisé.'); again(); }
+  function calc(){ A.toast(EMP.length + ' bulletin(s) calculés pour ' + perTxt(CUR) + '.'); again(); }
+  function exp(){ A.toast('Export généré.'); }
+  function pdf(){ A.toast('Bulletin exporté en PDF.'); }
+  function prep(v){ if(closed()) return; ST.prep = v; again(); A.toast(v ? 'Préparation validée.' : 'Préparation annulée : la saisie des variables est de nouveau ouverte.'); }
+  function integrer(){ lots().forEach(function(l){ ST.integres[l.id] = true; }); again(); A.toast('Variables de SoftTime intégrées à la préparation.'); }
+  function pick(m, on){ ST.sel[m] = on; again(); }
+  function filtre(v){ ST.filtre = v; again(); }
+  function valider(){
+    var L = EMP.filter(function(e){ return ST.sel[e.mat] && !ST.valides[e.mat]; }); if(!L.length){ A.toast('Sélectionnez au moins un bulletin à valider.'); return; }
+    L.forEach(function(e){ ST.valides[e.mat] = true; ST.sel[e.mat] = false; ST.hist.unshift({ v:String(ST.hist.length + 1), a:'Validation de ' + e.mat, at:A.nowStr().slice(8, 10) + '/' + A.nowStr().slice(5, 7) + '/' + A.nowStr().slice(0, 4), by:'HERY' }); });
+    again(); A.toast(L.length + ' bulletin(s) validé(s) par la RRH.');
+  }
+  function histo(){
+    var h = EMP.filter(function(e){ return ST.valides[e.mat]; });
+    A.modal('<div class="flex items-center justify-between mb-4"><h3 class="text-[15px] font-semibold text-slate-800">Historique des validations</h3><button onclick="Temps.closeM()" class="text-gray-400 text-xl leading-none">×</button></div>' + (h.length ? h.map(function(e){ return '<div class="py-2 border-t border-gray-100 text-[13px]"><b>' + esc(e.nom) + '</b><div class="text-[12px] text-gray-400">Validé par RRH · ' + perTxt(CUR) + '</div></div>'; }).join('') : '<div class="text-[13px] text-gray-400 py-4">Aucune validation pour l’instant.</div>'), 480);
+  }
+  function fiche(m){ ST.fiche = m; go('paie/bulletins/edition'); render('__fiche'); show('__fiche'); }
+  function editAll(){ ST.edites.all = true; ST.edites.virement = true; again(); A.toast('Bulletins édités. Ordre de virement généré.'); }
+  function per(v){ ST.per = v; again(); }
+  function clo(){
+    if(nVal() < EMP.length){ A.toast('Clôture impossible : ' + (EMP.length - nVal()) + ' bulletin(s) ne sont pas verrouillés.'); return; }
+    A.modal('<h3 class="text-[15px] font-semibold text-slate-800 mb-3">Clôturer ' + perTxt(CUR) + ' ?</h3><div class="text-[13px] text-slate-600 mb-4">La période sera verrouillée et les bulletins passeront en lecture seule. Les bulletins pourront être publiés sur le portail salarié.</div><div class="flex justify-end gap-2"><button onclick="Temps.closeM()" class="' + B2 + '">Annuler</button><button onclick="Payroll.cloGo()" class="' + B1 + '">Clôturer</button></div>', 460);
+  }
+  function stamp(){ var n = A.nowStr(); return n.slice(8, 10) + '/' + n.slice(5, 7) + '/' + n.slice(0, 4) + ' ' + n.slice(11); }
+  function cloGo(){ A.closeM(); PERIODES[CUR].clos = true; ST.hist.unshift({ v:String(ST.hist.length + 1), a:'Clôture', at:stamp(), by:'HERY' }); again(); A.toast(perTxt(CUR) + ' clôturé.'); }
+  function declo(){
+    A.modal('<h3 class="text-[15px] font-semibold text-slate-800 mb-3">Déclôturer ' + perTxt(CUR) + '</h3><label class="text-[12px] text-gray-500">Motif</label><input id="pp-mot" class="' + A.INP + ' mb-4" placeholder="Motif de la déclôture"><div class="flex justify-end gap-2"><button onclick="Temps.closeM()" class="' + B2 + '">Annuler</button><button onclick="Payroll.decloGo()" class="' + B1 + '">Déclôturer</button></div>', 460);
+  }
+  function decloGo(){ var m = ($('pp-mot') || {}).value || ''; if(!m.trim()){ A.toast('Le motif est obligatoire.'); return; } A.closeM(); PERIODES[CUR].clos = false; ST.ecr = false; ST.hist.unshift({ v:String(ST.hist.length + 1), a:'Déclôture · ' + esc(m), at:stamp(), by:'HERY' }); again(); A.toast(perTxt(CUR) + ' rouvert.'); }
+  function ecr(){ ST.ecr = true; again(); A.toast('Écritures comptables de ' + perTxt(CUR) + ' générées.'); }
+
+  /* ---------- montage ---------- */
+  function mount(){
+    var host = $('tp-dashboard').parentNode;
+    var nav = document.createElement('nav'); nav.id = 'nav-paie'; nav.className = 'flex-1 overflow-y-auto py-2 hidden'; nav.innerHTML = navHtml(TREE, 0, '');
+    $('nav-temps').parentNode.insertBefore(nav, $('nav-temps').nextSibling);
+    var hd = document.createElement('div'); hd.className = 'p-4 border-b border-white/10 hidden items-center gap-2.5'; hd.setAttribute('data-module-panel', 'paie');
+    hd.innerHTML = '<div class="w-8 h-8 rounded-md bg-white flex items-center justify-center text-navy-900 font-bold text-sm">S</div><div><div class="text-white font-semibold text-[13.5px] leading-tight">SoftPayroll</div><div class="text-[10.5px] text-slate-400 leading-tight">Gestion de la paie</div><div class="text-[9.5px] text-slate-500 leading-tight">par Softwell Group</div></div>';
+    var th = document.querySelector('[data-module-panel="temps"]'); th.parentNode.insertBefore(hd, th.nextSibling);
+    var paths = Object.keys(LABEL).concat(['__fiche']);
+    paths.forEach(function(p){ var s = document.createElement('section'); s.className = 'panel'; s.id = pid(p); host.appendChild(s); });
+    nav.querySelectorAll('.submenu-toggle').forEach(function(b){ b.addEventListener('click', function(){ $(b.dataset.ppt).classList.toggle('open'); b.querySelector('.chev').classList.toggle('open'); }); });
+    nav.querySelectorAll('.nav-item[data-panel]').forEach(function(b){ b.addEventListener('click', function(){ var p = Object.keys(LABEL).filter(function(k){ return pid(k) === b.dataset.panel; })[0]; if(p) show(p); }); });
+  }
+  function open(){
+    var first = $('nav-paie').querySelector('.submenu-toggle'); if(first && !$(first.dataset.ppt).classList.contains('open')) first.click();
+    show('accueil/tableau-de-bord');
+  }
+  mount();
+  return { open:open, go:go, show:show, refresh:refresh, calc:calc, exp:exp, pdf:pdf, prep:prep, integrer:integrer, pick:pick, filtre:filtre, valider:valider, histo:histo, fiche:fiche, editAll:editAll, per:per, clo:clo, cloGo:cloGo, declo:declo, decloGo:decloGo, ecr:ecr, state:function(){ return ST; } };
 })();
 </script></body>
 </html>
