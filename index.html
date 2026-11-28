@@ -28223,6 +28223,115 @@ var Payroll = (function(){
   REFS['paie/cloture/modeles-d-export-txt'] = { t:'Modèles d’export TXT', cols:[['code', 'Code'], ['lib', 'Nom du modèle'], ['orig', 'Origine']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Nom du modèle *', 't', 0, 1]], addL:'Nouveau modèle', rows:[{ code:'SAGE_PNM', lib:'Sage Compta — PNM', orig:'Système' }, { code:'TOM_CSV', lib:'Tom Compta — CSV', orig:'Système' }, { code:'MX001', lib:'Modèle d’export N°1', orig:'Utilisateur' }] };
   var _mx = refView('paie/cloture/modeles-d-export-txt');
   VIEWS['paie/cloture/modeles-d-export-txt'] = function(){ return _mx().replace('<button onclick="Payroll.add(', '<button onclick="Payroll.toast(\'Fichier CSV généré.\')" class="' + B2 + '">Générer en CSV</button><button onclick="Payroll.add('); };
+  /* ---------- Administration ---------- */
+  var JOURNAL = [
+    { at:'12/11/2026 10:02', u:'MAMYFANIRY', a:'Validation', o:'Bulletin MAT-0001 · 11/2026', m:'Paie' },
+    { at:'12/11/2026 10:15', u:'MAMYFANIRY', a:'Validation', o:'Clôture de Novembre 2026', m:'Paie' },
+    { at:'18/11/2026 09:40', u:'WINNA', a:'Création', o:'Attestation de travail · ARC0001', m:'États et documents' }
+  ];
+  function jl(a, o, m){ var n = A.nowStr(); JOURNAL.unshift({ at:n.slice(8, 10) + '/' + n.slice(5, 7) + '/' + n.slice(0, 4) + ' ' + n.slice(11), u:'HERY', a:a, o:o, m:m }); }
+  var _w1 = valider; valider = function(){ var r = _w1.apply(null, arguments); jl('Validation', 'Bulletins validés', 'Paie'); return r; };
+  var _w2 = cloGo; cloGo = function(){ var r = _w2.apply(null, arguments); jl('Validation', 'Clôture de ' + perTxt(CUR), 'Paie'); return r; };
+  var _w3 = decloGo; decloGo = function(){ var r = _w3.apply(null, arguments); jl('Modification', 'Déclôture de ' + perTxt(CUR), 'Paie'); return r; };
+  var _w4 = sendAbs; sendAbs = function(){ var r = _w4.apply(null, arguments); jl('Création', 'Demande d’absence', 'Personnel'); return r; };
+  var _w5 = ecr; ecr = function(){ var r = _w5.apply(null, arguments); jl('Création', 'Écritures de ' + perTxt(CUR), 'Paie'); return r; };
+  var U_ROWS = [['superadmin', 'Administrateur Super'], ['ANDRY', 'ANDRY'], ['ANDY', 'ANDY'], ['ANGELA', 'ANGELA'], ['CONSULTATION', 'CONSULTATION'], ['FANAMBINANA', 'FANAMBINANA'], ['FARAMALALA', 'FARAMALALA'], ['Fenohasina', 'FENOHASINA'], ['HASINA', 'HASINA'], ['HERY', 'HERY'], ['KANTO', 'KANTO'], ['MAMIHAJA', 'MAMIHAJA'], ['MAMINIRINA', 'MAMINIRINA'], ['MAMYFANIRY', 'Mamy Faniry'], ['WINNA', 'WINNA']];
+  var GROUPES = ['MED', 'PAIE_ADMIN', 'PAIE_GEST', 'PAIE_LECT'];
+  REFS['administration/utilisateurs-et-securite/utilisateurs'] = { t:'Utilisateurs', cols:[['code', 'Compte'], ['nom', 'Nom'], ['grp', 'Groupe'], ['statut', 'Statut']], f:[['code', 'Compte *', 't', 0, 1], ['nom', 'Nom *', 't', 0, 1], ['grp', 'Groupe', 's', ['—'].concat(GROUPES)], ['jusq', 'Valide jusqu’au', 't'], ['statut', 'Statut', 's', ['Actif', 'Inactif']]], addL:'Nouvel utilisateur', nb:'27 / 37 licences utilisées · 15 comptes affichés dans cette maquette',
+    rows:U_ROWS.map(function(r){ return { code:r[0], nom:r[1], grp:'—', statut:'Inactif' }; }) };
+  VIEWS['administration/utilisateurs-et-securite/utilisateurs'] = refView('administration/utilisateurs-et-securite/utilisateurs');
+  REFS['administration/utilisateurs-et-securite/groupes'] = { t:'Groupes', cols:[['code', 'Code'], ['type', 'Type'], ['desc', 'Description'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['type', 'Type', 's', ['Utilisateur', 'Administrateur']], ['desc', 'Description'], ['mdp', 'Changement de mot de passe tous les (jours)', 'n'], ['aut', 'Autorisation par défaut', 's', ['Tout', 'Saisie', 'Consultation', 'Aucun']], ['statut', 'Statut', 's', ['Actif', 'Inactif']]], addL:'Nouveau groupe',
+    rows:[{ code:'MED', type:'Utilisateur', desc:'—', statut:'Actif' }, { code:'PAIE_ADMIN', type:'Système', desc:'Accès complet au module Paie, y compris le paramétrage et l’administration.', statut:'Actif' }, { code:'PAIE_GEST', type:'Système', desc:'Accès de gestion courant, sans suppression ni paramétrage réservé.', statut:'Actif' }, { code:'PAIE_LECT', type:'Système', desc:'Consultation seule.', statut:'Actif' }] };
+  VIEWS['administration/utilisateurs-et-securite/groupes'] = refView('administration/utilisateurs-et-securite/groupes');
+  ST.aut = { g:'PAIE_ADMIN', v:{} };
+  VIEWS['administration/utilisateurs-et-securite/autorisations'] = function(){
+    var M = ['Accueil', 'Paramétrage', 'Personnel', 'Paie', 'États et documents', 'Administration'], g = ST.aut.g, def = g === 'PAIE_ADMIN' ? 'Tout' : g === 'PAIE_GEST' ? 'Saisie' : g === 'PAIE_LECT' ? 'Consultation' : 'Aucun';
+    return head('Autorisations', '<button onclick="Payroll.toast(\'Autorisations enregistrées.\')" class="' + B1 + '">Enregistrer</button>') +
+      '<div class="flex items-center gap-3 mb-4">' + sel('pp-aut', GROUPES.map(function(x){ return [x, x]; }), g, 'Payroll.autG(this.value)') + '</div>' +
+      table(['Menu', 'Accès'], M.map(function(m){ var v = (ST.aut.v[g + '|' + m]) || (m === 'Administration' && g !== 'PAIE_ADMIN' ? 'Aucun' : def); return tr([m, '<select class="' + A.INP + '" style="width:180px" onchange="Payroll.autV(\'' + g + '|' + m + '\',this.value)">' + ['Tout', 'Saisie', 'Consultation', 'Aucun'].map(function(o){ return '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>']); }));
+  };
+  function autG(v){ ST.aut.g = v; again(); } function autV(k, v){ ST.aut.v[k] = v; }
+  REFS['administration/utilisateurs-et-securite/menus-personnalises'] = { t:'Menus personnalisés', cols:[['nom', 'Menu'], ['type', 'Type'], ['statut', 'État']], f:[['nom', 'Nom du menu *', 't', 0, 1], ['statut', 'État', 's', ['Enregistré', 'Non enregistré']]], addL:'Nouveau menu', rows:[{ nom:'Menu Administrateur', type:'Système', statut:'Enregistré' }, { nom:'Menu Gestionnaire', type:'Système', statut:'Enregistré' }, { nom:'Menu Lecteur', type:'Système', statut:'Enregistré' }] };
+  VIEWS['administration/utilisateurs-et-securite/menus-personnalises'] = refView('administration/utilisateurs-et-securite/menus-personnalises');
+  REFS['administration/utilisateurs-et-securite/groupes-de-societes-et-projets'] = { t:'Groupes de sociétés et projets', cols:[['code', 'Projet'], ['nom', 'Nom'], ['site', 'Site'], ['statut', 'Statut']], ro:1, nb:'24 projets · 24 actifs · 2 affichés dans cette maquette', rows:[{ code:'ANDY', nom:'ANDY', site:'ANTANANARIVO · 01/01/2026 → 31/12/2029', statut:'Actif' }, { code:'ANGEMA', nom:'ANGELA', site:'SITE ANTANANARIVO · 26/10/2026 → 01/12/2099', statut:'Actif' }] };
+  VIEWS['administration/utilisateurs-et-securite/groupes-de-societes-et-projets'] = refView('administration/utilisateurs-et-securite/groupes-de-societes-et-projets');
+  ST.mdp = { 'Clôturer la paie':true, 'Supprimer les préparations':true, 'Supprimer une affectation':true, 'Verrouiller la garantie du net contractuel':true, 'Déverrouiller la garantie du net contractuel':true };
+  VIEWS['administration/utilisateurs-et-securite/mots-de-passe-de-securite'] = function(){
+    var D = { 'Clôturer la paie':'Demandé à la clôture et à la déclôture', 'Supprimer les préparations':'Demandé avant la suppression d’un calcul', 'Supprimer une affectation':'Demandé avant la suppression d’une affectation', 'Verrouiller la garantie du net contractuel':'Demandé pour appliquer et figer les nets', 'Déverrouiller la garantie du net contractuel':'Demandé pour défiger les nets' };
+    return head('Mots de passe de sécurité', '<button onclick="Payroll.toast(\'Mots de passe de sécurité enregistrés.\')" class="' + B1 + '">Enregistrer</button>') +
+      table(['Opération sensible', 'Demandé', 'Actif'], Object.keys(D).map(function(k){ return tr([k, D[k], A.sw(ST.mdp[k], 'Payroll.mdp(\'' + k.replace(/'/g, '') + '\')')]); }));
+  };
+  function mdp(k){ Object.keys(ST.mdp).forEach(function(x){ if(x.replace(/'/g, '') === k) ST.mdp[x] = !ST.mdp[x]; }); again(); }
+  VIEWS['administration/utilisateurs-et-securite/utilisateurs-connectes'] = function(){
+    return head('Utilisateurs connectés', '<button onclick="Payroll.exp()" class="' + B2 + '">Exporter</button><button onclick="Payroll.refresh()" class="' + B2 + '">Actualiser</button>') +
+      '<div class="grid grid-cols-4 gap-4 mb-4">' + kpi('Utilisateurs connectés', '0', 'utilisateurs uniques') + kpi('Sessions actives', '0', 'appareils connectés') + kpi('Adresses IP uniques', '0', 'réseaux identifiés') + kpi('Dernière mise à jour', '—', 'En attente') + '</div>' + table(['Utilisateur', 'Appareil', 'Adresse IP', 'Depuis'], []);
+  };
+  VIEWS['administration/utilisateurs-et-securite/historique-des-connexions'] = function(){
+    return head('Historique des connexions', '<button onclick="Payroll.exp()" class="' + B2 + '">Exporter</button>') +
+      '<div class="flex items-center gap-3 mb-4">' + sel('pp-hc', [['t', 'Tous les statuts'], ['a', 'Active'], ['r', 'Révoquée'], ['e', 'Expirée']], 't', 'Payroll.refresh()') + '</div>' + table(['Utilisateur', 'Appareil', 'Début', 'Statut'], []);
+  };
+  /* données */
+  var SAUV = [{ f:'SoftPaieDb_2026-10-15.zip', at:'15/10/2026 19:18', t:'Sauvegarde', o:'Manuelle' }];
+  VIEWS['administration/donnees/sauvegarde'] = function(){
+    var d = A.nowStr();
+    return head('Sauvegarde', '<button onclick="Payroll.sauv()" class="' + B1 + '">Lancer la sauvegarde</button>') + card('<div class="grid grid-cols-2 gap-x-8 gap-y-4 px-5 py-5">' + [inp('Base de données *', 'SoftPaieDb', ['SoftPaieDb']), '<div><label class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">Nom du fichier</label><input id="sv-nom" class="' + A.INP + '" value="SoftPaieDb_' + d.slice(0, 10) + '.zip"></div>', '<div class="flex items-center gap-3"><span class="text-[13px]">Envoyer aussi au serveur de stockage distant</span><input type="checkbox" disabled></div>'].join('') + '</div>');
+  };
+  function sauv(){ var n = A.nowStr(), nom = ($('sv-nom') || {}).value || 'sauvegarde.zip'; if(!/\.zip$/i.test(nom)) nom += '.zip'; SAUV.unshift({ f:nom, at:n.slice(8, 10) + '/' + n.slice(5, 7) + '/' + n.slice(0, 4) + ' ' + n.slice(11), t:'Sauvegarde', o:'Manuelle' }); jl('Création', 'Sauvegarde ' + nom, 'Administration'); A.toast('Sauvegarde créée : ' + nom); }
+  VIEWS['administration/donnees/restitution'] = function(){
+    return head('Restitution', '<button onclick="Payroll.resto()" class="' + B1 + '">Restituer</button>') + card('<div class="grid grid-cols-2 gap-x-8 gap-y-4 px-5 py-5">' + [inp('Répertoire source', 'Serveur local', ['Serveur local']), '<div><label class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">Fichier de sauvegarde</label><select id="rs-f" class="' + A.INP + '">' + SAUV.map(function(s){ return '<option>' + esc(s.f + ' — ' + s.at) + '</option>'; }).join('') + '</select></div>'].join('') + '</div>');
+  };
+  function resto(){ var f = $('rs-f').value; A.modal('<h3 class="text-[15px] font-semibold text-slate-800 mb-3">Restituer la base ?</h3><div class="text-[13px] text-slate-600 mb-4">La base actuelle sera remplacée par :<br><b>' + esc(f) + '</b></div><div class="flex justify-end gap-2"><button onclick="Temps.closeM()" class="' + B2 + '">Annuler</button><button onclick="Payroll.restoGo()" class="' + B1 + '">Restituer</button></div>', 460); }
+  function restoGo(){ A.closeM(); jl('Modification', 'Restitution de la base', 'Administration'); A.toast('Base restituée.'); }
+  VIEWS['administration/donnees/sauvegarde-automatique'] = function(){
+    return setting('Sauvegarde automatique', [inp('Nom *', 'SoftPaieDb'), inp('Fréquence', 'Jours', ['Jours', 'Semaines', 'Mois']), inp('Heure', '02:00'), inp('Fuseau horaire', 'Indian/Antananarivo (UTC+3)', ['Indian/Antananarivo (UTC+3)', 'Africa/Nairobi (UTC+3)', 'Europe/Paris (UTC+1 / UTC+2)', 'UTC']), inp('Répertoire (serveur de stockage local)', 'D:\\Sauvegardes\\SoftPaie'), inp('Conservation (jours)', '30')]);
+  };
+  var EXPS = [['Types de contrat', 4], ['Fonctions', 1], ['Classes légales', 5], ['Civilités', 3], ['États civils', 4]];
+  VIEWS['administration/donnees/export-et-import-des-parametrages'] = function(){
+    return head('Export et import des paramétrages', '<label class="' + B2 + ' cursor-pointer">Importer<input type="file" class="hidden" onchange="Payroll.toast(\'Fichier de paramétrages chargé.\')"></label><button onclick="Payroll.toast(\'Paramétrages exportés.\')" class="' + B1 + '">Exporter</button>') +
+      table(['Paramètres de la paie', '>Éléments', 'Exporter'], EXPS.map(function(x){ return tr([x[0], [x[1]], '<input type="checkbox" checked>']); }));
+  };
+  VIEWS['administration/donnees/maintenance-de-la-base'] = function(){
+    return head('Maintenance de la base') + table(['Opération', 'Description', ''], [tr(['Mettre à jour la base de données', 'Actualisation des tables après une mise à jour de version', ['<button onclick="Payroll.maint(\'Mise à jour de la base\')" class="' + B2 + '">Lancer</button>']]), tr(['Reconstruire les index', 'À lancer après une sauvegarde', ['<button onclick="Payroll.maint(\'Reconstruction des index\')" class="' + B2 + '">Lancer</button>']])]);
+  };
+  function maint(t){ jl('Modification', t, 'Administration'); A.toast(t + ' terminée.'); }
+  VIEWS['administration/donnees/historique-des-sauvegardes'] = function(){
+    return head('Historique des sauvegardes', '<button onclick="Payroll.exp()" class="' + B2 + '">Exporter</button>') + table(['Fichier', 'Date', 'Opération', 'Origine'], SAUV.map(function(s){ return tr([esc(s.f), s.at, s.t, s.o]); }));
+  };
+  VIEWS['administration/donnees/serveur-de-stockage-distant'] = function(){
+    return setting('Serveur de stockage distant', [inp('Nom du serveur *', ''), inp('Protocole', 'SFTP', ['FTPS explicite', 'SFTP']), inp('Serveur *', ''), inp('Port', '22'), inp('Identifiant', ''), inp('Répertoire distant', '/sauvegardes'), '<div class="flex items-center gap-3"><span class="text-[13px]">Actif</span>' + A.sw(false, 'Payroll.toast(\'Serveur désactivé : renseignez la connexion.\')') + '</div>'], '<button onclick="Payroll.toast(\'Connexion impossible : serveur non renseigné.\')" class="' + B2 + '">Tester la connexion</button>');
+  };
+  /* administration générale */
+  var APPS = ['SoftPayroll', 'Soft e-procurement', 'Soft s-Paiement', 'SoftAccounting', 'SoftBI', 'SoftBudget', 'SoftDocs', 'SoftDrive', 'SoftFinReport', 'SoftFunds', 'SoftHR', 'SoftLibrary', 'SoftProcure', 'SoftRecruit', 'SoftRoom', 'SoftShop', 'SoftSign', 'SoftSupply', 'SoftTalent', 'SoftTask', 'SoftTime', 'SoftTraining'];
+  VIEWS['administration/societes-et-licences'] = function(){
+    return head('Sociétés et licences') + '<div class="grid grid-cols-4 gap-4 mb-4">' + kpi('Sociétés', '7 / 204', '') + kpi('Sites', '14 / 276', '') + kpi('Établissements', '5 / —', '') + kpi('Utilisateurs', '27 / 37', '') + '</div>' +
+      table(['Application', 'Licence'], APPS.map(function(a){ return tr([a, pill('Incluse', 'bg-emerald-100 text-emerald-700')]); }));
+  };
+  VIEWS['administration/journal-des-actions'] = function(){
+    var fm = ST.jm || 'Tous', fa = ST.ja || 'Toutes', L = JOURNAL.filter(function(j){ return (fm === 'Tous' || j.m === fm) && (fa === 'Toutes' || j.a === fa); });
+    return head('Journal des actions', '<button onclick="Payroll.refresh()" class="' + B2 + '">Actualiser</button><button onclick="Payroll.exp()" class="' + B2 + '">Excel</button><button onclick="Payroll.pdf()" class="' + B2 + '">PDF</button><button onclick="window.print()" class="' + B2 + '">Imprimer</button>') +
+      '<div class="flex items-center gap-3 mb-4">' + sel('pp-jm', [['Tous', 'Tous les modules']].concat(['Accueil', 'Paramétrage', 'Personnel', 'Paie', 'États et documents', 'Administration'].map(function(m){ return [m, m]; })), fm, 'Payroll.jf(\'m\',this.value)') + sel('pp-ja', [['Toutes', 'Toutes les actions'], ['Création', 'Création'], ['Modification', 'Modification'], ['Suppression', 'Suppression'], ['Validation', 'Validation']], fa, 'Payroll.jf(\'a\',this.value)') + '</div>' +
+      table(['Date', 'Utilisateur', 'Action', 'Objet · module'], L.map(function(j){ return tr([j.at, j.u, pill(j.a, 'bg-gray-100 text-gray-700'), esc(j.o) + '<div class="text-[11.5px] text-gray-400">' + j.m + '</div>']); }));
+  };
+  function jf(k, v){ if(k === 'm') ST.jm = v; else ST.ja = v; again(); }
+  VIEWS['administration/parametrage-du-journal'] = function(){
+    return setting('Paramétrage du journal', [inp('Durée de conservation (jours) *', '1825'), inp('Taille maximale d’un lot de purge *', '1000'), '<div class="flex items-center gap-3"><span class="text-[13px]">Activer la politique de conservation</span>' + A.sw(true, 'Payroll.toast(\'Politique de conservation mise à jour.\')') + '</div>'], '<button onclick="Payroll.toast(\'Valeurs réinitialisées.\')" class="' + B2 + '">Réinitialiser</button>');
+  };
+  VIEWS['administration/purge-du-journal'] = function(){
+    return head('Purge du journal', '<button onclick="Payroll.purge()" class="' + B1 + '">Lancer la purge</button>') +
+      '<div class="grid grid-cols-4 gap-4 mb-4">' + kpi('Date limite', '—', '') + kpi('Lignes éligibles', '—', '') + kpi('Prochain lot', '—', '') + kpi('Plus ancienne ligne', JOURNAL[JOURNAL.length - 1].at.slice(0, 10), '') + '</div>' +
+      card('<div class="px-5 py-5"><label class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">Phrase de confirmation (PURGER AUDIT)</label><input id="pg-ph" class="' + A.INP + '" style="max-width:320px"></div>', 'mb-4') +
+      '<div class="text-[13.5px] font-semibold text-slate-800 mb-2">Dernières purges</div>' + table(['Date', 'Par', 'Lignes', 'Empreinte'], []);
+  };
+  function purge(){ if((($('pg-ph') || {}).value || '') !== 'PURGER AUDIT'){ A.toast('Saisissez exactement PURGER AUDIT.'); return; } A.toast('Aucune ligne éligible à la purge.'); }
+  var SQL = [];
+  VIEWS['administration/tracabilite-sql'] = function(){
+    return head('Traçabilité SQL', '<button onclick="Payroll.refresh()" class="' + B2 + '">Actualiser</button><button onclick="Payroll.exp()" class="' + B2 + '">Excel</button>') +
+      '<div class="flex items-center gap-3 mb-4">' + sel('pp-sqlb', [['SoftPaieDb', 'SoftPaieDb']], 'SoftPaieDb', 'Payroll.refresh()') + '<span class="text-[12.5px] text-gray-500">Conservation : 30 jours</span></div>' +
+      table(['Date d’exécution', 'Table · opération', 'Exécuté par', '>Durée'], SQL);
+  };
+  VIEWS['administration/parametres-e-mail'] = function(){
+    return setting('Paramètres d’envoi', [inp('Serveur', 'smtp.softwell.mg'), inp('Port', '587'), inp('Adresse d’expédition', 'paie@softwell.mg'), inp('Nom d’expédition', 'SoftPayroll'), inp('Identifiant', 'paie@softwell.mg'), inp('Délai (s)', '30'), inp('Adresse du portail', 'https://soft-appli-rci.softwell.cloud'), '<div class="flex items-center gap-3"><span class="text-[13px]">Envoi activé</span>' + A.sw(true, 'Payroll.toast(\'Envoi d’e-mails mis à jour.\')') + '</div>'], '<button onclick="Payroll.toast(\'E-mail de test envoyé.\')" class="' + B2 + '">Envoyer un test</button>');
+  };
   /* ---------- affichage ---------- */
   var CUR_VIEW = 'accueil/tableau-de-bord';
   function render(path){
@@ -28292,7 +28401,7 @@ var Payroll = (function(){
     show('accueil/tableau-de-bord');
   }
   mount();
-  return { open:open, go:go, show:show, refresh:refresh, calc:calc, exp:exp, pdf:pdf, prep:prep, integrer:integrer, pick:pick, filtre:filtre, valider:valider, histo:histo, fiche:fiche, editAll:editAll, per:per, clo:clo, cloGo:cloGo, declo:declo, decloGo:decloGo, ecr:ecr, hsReset:hsReset, hsSave:hsSave, hsSel:hsSel, envCalc:envCalc, simE:simE, ecP:ecP, ecLot:ecLot, ecSend:ecSend, rsel:rsel, consult:consult, msp:msp, msv:msv, attest:attest, dt:dt, gen:gen, emp:emp, fsec:fsec, imp:imp, sendAbs:sendAbs, afilt:afilt, decide:decide, add:add, edit:edit, save:save, toast:toast, lu:lu, state:function(){ return ST; } };
+  return { open:open, go:go, show:show, refresh:refresh, calc:calc, exp:exp, pdf:pdf, prep:prep, integrer:integrer, pick:pick, filtre:filtre, valider:valider, histo:histo, fiche:fiche, editAll:editAll, per:per, clo:clo, cloGo:cloGo, declo:declo, decloGo:decloGo, ecr:ecr, autG:autG, autV:autV, mdp:mdp, sauv:sauv, resto:resto, restoGo:restoGo, maint:maint, jf:jf, purge:purge, hsReset:hsReset, hsSave:hsSave, hsSel:hsSel, envCalc:envCalc, simE:simE, ecP:ecP, ecLot:ecLot, ecSend:ecSend, rsel:rsel, consult:consult, msp:msp, msv:msv, attest:attest, dt:dt, gen:gen, emp:emp, fsec:fsec, imp:imp, sendAbs:sendAbs, afilt:afilt, decide:decide, add:add, edit:edit, save:save, toast:toast, lu:lu, state:function(){ return ST; } };
 })();
 </script></body>
 </html>
