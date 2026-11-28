@@ -27817,6 +27817,120 @@ var Payroll = (function(){
   };
   function generic(path){ var t = LABEL[path] || path; return head(t) + card('<div class="px-5 py-10 text-center text-[13.5px] text-gray-400">' + esc(t) + ' · à venir dans cette maquette</div>'); }
 
+  /* ---------- Accueil : synthèse, notifications, alertes ---------- */
+  var NOTIFS = [];
+  VIEWS['accueil/notifications'] = function(){
+    return head('Notifications', NOTIFS.length ? '<button onclick="Payroll.lu()" class="' + B2 + '">Tout marquer comme lu</button>' : '') +
+      (NOTIFS.length ? table(['Notification', 'Reçue le'], NOTIFS.map(function(n){ return tr([esc(n[0]), n[1]]); })) : card('<div class="px-5 py-10 text-center text-[13.5px] text-gray-400">Aucune notification</div>'));
+  };
+  VIEWS['accueil/alertes/synthese-des-alertes'] = function(){
+    var SUB = { 'periode-d-essai':'Périodes d’essai dans le seuil configuré', 'fin-de-contrat':'Contrats actifs dans le seuil configuré', 'contrats-expires-ou-rompus':'Contrats nécessitant une régularisation', 'employes-sans-contrat':'Employés actifs sans contrat', 'matricules-en-doublon':'0 sans matricule · 0 en doublon', 'enfants-a-charge':'Dossiers à vérifier ou mettre à jour', 'conges-programmes':'Congés approuvés dans le seuil configuré', 'retours-d-absence':'Retours attendus dans le seuil configuré', 'visites-medicales':'Visites dans le seuil configuré' };
+    var T = { 'periode-d-essai':'Fins de période d’essai', 'fin-de-contrat':'Fins de contrat proches', 'matricules-en-doublon':'Anomalies de matricule' };
+    return head('Synthèse des alertes', '<button onclick="Payroll.refresh()" class="' + B2 + '">Actualiser</button>') +
+      '<div class="text-[13px] text-gray-500 -mt-2 mb-4">Anomalies et échéances RH à traiter avant le calcul des bulletins · Novembre 2026 · MJN — MAJUNGA</div>' +
+      '<div class="grid grid-cols-4 gap-4">' + ALERTES.filter(function(a){ return a[2] !== 'employes-sans-contrat'; }).map(function(a){ return '<div class="cursor-pointer" onclick="Payroll.go(\'accueil/alertes/' + a[2] + '\')">' + card('<div class="px-4 py-3"><div class="text-[12.5px] font-medium text-slate-800">' + esc(T[a[2]] || a[0]) + '</div><div class="text-[26px] font-semibold text-slate-800 mt-1">' + a[1] + '</div><div class="text-[11.5px] text-gray-400 mb-2" style="min-height:30px">' + SUB[a[2]] + '</div>' + (a[1] ? pill(a[1] + ' à traiter', 'bg-amber-100 text-amber-700') : '<span class="text-[12px] text-gray-400">Aucun élément</span>') + '</div>') + '</div>'; }).join('') + '</div>';
+  };
+  ALERTES.forEach(function(a){ VIEWS['accueil/alertes/' + a[2]] = function(){
+    var ret = a[2] === 'retours-d-absence', n = a[1], e = EMP[2];
+    var rows = n ? [tr(['<div class="font-medium">' + esc(e.nom) + '</div><div class="text-[11.5px] text-gray-400">' + e.mat + '</div>', ret ? 'Permission exceptionnelle<div class="text-[11.5px] text-gray-400">23/11/2026 → 24/11/2026 · 1,00 j</div>' : 'Fin de période d’essai<div class="text-[11.5px] text-gray-400">31/12/2026</div>', pill(ret ? 'Reprise à confirmer' : 'À confirmer', 'bg-amber-100 text-amber-700') + ' ' + pill('Haute', 'bg-red-100 text-red-700'), ret ? '<button onclick="Payroll.toast(\'Reprise confirmée.\')" class="text-blue-600 text-[12.5px]">Confirmer la reprise</button>' : '<button onclick="Payroll.toast(\'Période d’essai confirmée.\')" class="text-blue-600 text-[12.5px]">Confirmer</button>'])] : [];
+    return head(a[0], '<button onclick="Payroll.go(\'accueil/alertes/synthese-des-alertes\')" class="' + B2 + '">Synthèse des alertes</button><button onclick="Payroll.refresh()" class="' + B2 + '">Actualiser</button>') +
+      '<div class="grid grid-cols-4 gap-4 mb-4">' + kpi('Alertes à traiter', n, 'salarié(s) concerné(s)') + kpi('Bloquantes', '0', 'à sécuriser avant le calcul') + kpi('En retard', ret ? n : 0, 'échéance dépassée') + kpi('Dans les 7 jours', ret ? 0 : n, 'décision à anticiper') + '</div>' +
+      table(['Salarié', 'Dossier', 'Situation', 'Action'], rows);
+  }; });
+
+  /* ---------- Paramétrage : moteur de listes et de formulaires ---------- */
+  var ST_OPT = ['Actif', 'Inactif'], OUI = ['Oui', 'Non'];
+  var REFS = {
+    'parametrage/generaux/monnaies': { t:'Monnaies', cols:[['code', 'Code'], ['lib', 'Libellé'], ['dec', 'Décimales'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Libellé *', 't', 0, 1], ['dec', 'Décimales', 'n'], ['statut', 'Statut', 's', ST_OPT]],
+      rows:[['CDF', 'CDF'], ['CNY', 'Yuan'], ['EUR', 'Euro'], ['GBP', 'Livre Sterling'], ['KMF', 'Franc Comorien'], ['MGA', 'Ariary'], ['MUR', 'ROUPIE'], ['USD', 'Dollar Américain'], ['XOF', 'FRANC CFA']].map(function(r){ return { code:r[0], lib:r[1], dec:'2', statut:'Actif' }; }), exp:1 },
+    'parametrage/generaux/pays': { t:'Pays', cols:[['lib', 'Pays'], ['nat', 'Nationalité'], ['dev', 'Devise']], ro:1, rows:[['Comores'], ['FR'], ['Madagascar'], ['RDC']].map(function(r){ return { lib:r[0], nat:'—', dev:'—' }; }) },
+    'parametrage/generaux/signataires': { t:'Signataires', cols:[['code', 'Code'], ['nom', 'Nom et prénoms'], ['titre', 'Titre'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['nom', 'Nom et prénoms *', 't', 0, 1], ['titre', 'Titre *', 't', 0, 1], ['mention', 'Mention imprimée *', 't', 0, 1], ['statut', 'Statut', 's', ST_OPT]],
+      rows:[{ code:'DAF', nom:'Voahangy', titre:'DAF', statut:'Actif' }, { code:'RRH', nom:'Mamy', titre:'RRH', statut:'Actif' }], exp:1 },
+    'parametrage/generaux/societe': { t:'Société', cols:[['code', 'Code'], ['rs', 'Raison sociale'], ['nif', 'NIF'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['rs', 'Raison sociale *', 't', 0, 1], ['nif', 'NIF'], ['stat', 'STAT'], ['statut', 'Statut', 's', ST_OPT]],
+      rows:[{ code:'FANIRY-DEMO', rs:'FNR-DEMO', nif:'123456789', stat:'987654321', statut:'Actif' }, { code:'HERY', rs:'HERY', nif:'—', stat:'—', statut:'Actif' }], exp:1 },
+    'parametrage/generaux/exercice': { t:'Exercice', cols:[['ex', 'Exercice'], ['deb', 'Début'], ['fin', 'Fin'], ['statut', 'Statut']], f:[['ex', 'Exercice *', 't', 0, 1], ['deb', 'Début', 't'], ['fin', 'Fin', 't']], rows:[{ ex:'2026', deb:'01/01/2026', fin:'31/12/2026', statut:'Ouvert' }] },
+    'parametrage/banque/banques': { t:'Banques', cols:[['code', 'Code'], ['lib', 'Banque'], ['cb', 'Code banque'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Banque *', 't', 0, 1], ['cb', 'Code banque *', 't', 0, 1], ['swift', 'SWIFT'], ['pays', 'Pays'], ['statut', 'Statut', 's', ST_OPT]], rows:[], vide:'Aucune banque', exp:1 },
+    'parametrage/banque/comptes-bancaires': { t:'Comptes bancaires', cols:[['banque', 'Banque'], ['compte', 'Compte'], ['int', 'Intitulé'], ['statut', 'Statut']], f:[['banque', 'Banque *', 't', 0, 1], ['guichet', 'Guichet *', 't', 0, 1], ['compte', 'Compte *', 't', 0, 1], ['rib', 'Clé RIB *', 't', 0, 1], ['iban', 'IBAN'], ['int', 'Intitulé *', 't', 0, 1], ['statut', 'Statut', 's', ST_OPT]], rows:[], vide:'Aucun compte bancaire' },
+    'parametrage/banque/modes-de-paiement': { t:'Modes de paiement', cols:[['code', 'Code'], ['lib', 'Libellé'], ['type', 'Type'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Libellé *', 't', 0, 1], ['type', 'Type', 's', ['Banque', 'Caisse', 'Opérateur']], ['statut', 'Statut', 's', ST_OPT]], rows:[{ code:'VIR', lib:'Virement', type:'Banque', statut:'Actif' }], exp:1 },
+    'parametrage/referentiels-rh/types-de-contrat': { t:'Types de contrat', cols:[['code', 'Code'], ['lib', 'Libellé'], ['dd', 'Durée déterminée'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Libellé *', 't', 0, 1], ['dd', 'Durée déterminée', 's', OUI], ['stage', 'Contrat de stage', 's', OUI], ['interim', 'Contrat d’intérim', 's', OUI], ['statut', 'Statut', 's', ST_OPT]], rows:[], vide:'Aucune donnée', exp:1 },
+    'parametrage/referentiels-rh/classes-legales': { t:'Classes légales', cols:[['code', 'Classe'], ['lib', 'Libellé'], ['min', 'Salaire minimum'], ['statut', 'Statut']], f:[['code', 'Classe *', 't', 0, 1], ['lib', 'Libellé *', 't', 0, 1], ['min', 'Salaire minimum (Ar)', 'n'], ['statut', 'Statut', 's', ST_OPT]],
+      rows:[['1A', 'Manœuvre ordinaire', '262 680,00 Ar'], ['2B', 'Ouvrier qualifié', '285 320,00 Ar'], ['3A', 'Agent de maîtrise', '318 450,00 Ar'], ['4B', 'Cadre moyen', '412 900,00 Ar'], ['HC', 'Hors catégorie', '—']].map(function(r){ return { code:r[0], lib:r[1], min:r[2], statut:'Actif' }; }), exp:1 },
+    'parametrage/referentiels-rh/fonctions': { t:'Fonctions', cols:[['code', 'Code'], ['lib', 'Libellé'], ['cat', 'Catégorie'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Libellé *', 't', 0, 1], ['cat', 'Catégorie', 's', ['Aucune', '1A — Manœuvre ordinaire', '2B — Ouvrier qualifié', '3A — Agent de maîtrise', '4B — Cadre moyen', 'HC — Hors catégorie']], ['statut', 'Statut', 's', ST_OPT]], rows:[{ code:'SP', lib:'Superviseur', cat:'HC', statut:'Actif' }], exp:1 },
+    'parametrage/referentiels-rh/civilites': { t:'Civilités', cols:[['code', 'Code'], ['lib', 'Libellé'], ['abr', 'Abrégé'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Libellé *', 't', 0, 1], ['abr', 'Abrégé'], ['statut', 'Statut', 's', ST_OPT]], rows:[], vide:'Aucune donnée', exp:1 },
+    'parametrage/referentiels-rh/etats-civils': { t:'États civils', cols:[['code', 'Code'], ['lib', 'Libellé'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Libellé *', 't', 0, 1], ['statut', 'Statut', 's', ST_OPT]], rows:[], vide:'Aucune donnée', exp:1 },
+    'parametrage/referentiels-rh/motifs-d-arret-de-paie': { t:'Motifs d’arrêt de paie', cols:[['code', 'Code'], ['lib', 'Libellé'], ['imp', 'Impact congés'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Libellé *', 't', 0, 1], ['imp', 'Impact congés', 's', OUI], ['statut', 'Statut', 's', ST_OPT]], rows:[], vide:'Aucune donnée', exp:1 },
+    'parametrage/temps-de-travail/jours-feries': { t:'Jours fériés', cols:[['date', 'Date'], ['lib', 'Libellé'], ['rec', 'Récurrent'], ['statut', 'Statut']], f:[['date', 'Date *', 't', 0, 1], ['lib', 'Libellé *', 't', 0, 1], ['rec', 'Récurrent', 's', OUI], ['statut', 'Statut', 's', ST_OPT]], rows:[], vide:'Aucun jour férié pour 2026', exp:1 },
+    'parametrage/temps-de-travail/types-d-absence': { t:'Types d’absence', cols:[['code', 'Code'], ['lib', 'Libellé'], ['dec', 'Décompte'], ['paye', 'Payé']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Libellé *', 't', 0, 1], ['dec', 'Décompte', 's', ['Aucun', 'Solde congés', 'Solde permissions']], ['paye', 'Payé', 's', ['Oui', 'Non', 'Partiel']], ['rub', 'Rubrique de paie'], ['statut', 'Statut', 's', ST_OPT]],
+      rows:[['ABSI', 'Absence Injustifiée', 'Aucun', 'Non'], ['CA', 'Congé annuel', 'Solde congés', 'Oui'], ['CSS', 'Congé sans solde', 'Aucun', 'Non'], ['MAL', 'Repos maladie', 'Aucun', 'Oui'], ['MAT', 'Congé de maternité', 'Aucun', 'Partiel (50,00 %)'], ['PERM', 'Permission exceptionnelle', 'Solde permissions', 'Oui']].map(function(r){ return { code:r[0], lib:r[1], dec:r[2], paye:r[3], statut:'Actif' }; }) },
+    'parametrage/etablissement-de-cotisation/fiche-etablissement': { t:'Fiche établissement', cols:[['code', 'Code'], ['nom', 'Nom ou raison sociale'], ['ville', 'Ville'], ['statut', 'Statut']], ro:1, rows:[], vide:'Aucun établissement', exp:1 },
+    'parametrage/etablissement-de-cotisation/informations-libres': { t:'Informations libres', cols:[['lib', 'Libellé'], ['type', 'Type'], ['statut', 'Statut']], f:[['lib', 'Libellé *', 't', 0, 1], ['type', 'Type', 's', ['Texte', 'Numérique', 'Alphanumérique']], ['calc', 'Type dans les calculs', 's', ['Montant', 'Décimal', 'Entier', 'Taux (%)', 'Texte', 'Date', 'Oui / Non']], ['statut', 'Statut', 's', ST_OPT]], rows:[], vide:'Aucun champ libre', exp:1 },
+    'parametrage/etablissement-de-cotisation/cotisations': { t:'Cotisations (organismes)', cols:[['code', 'Sigle'], ['lib', 'Description'], ['imp', 'Impôt'], ['statut', 'Statut']], f:[['code', 'Sigle *', 't', 0, 1], ['lib', 'Description *', 't', 0, 1], ['imp', 'Impôt', 's', OUI], ['statut', 'Statut', 's', ST_OPT]],
+      rows:[['CNAPS', 'Caisse Nationale de Prévoyance Sociale', 'Non'], ['OSTIE', 'Organisme de santé', 'Non'], ['IRSA', 'Direction Générale des Impôts', 'Oui'], ['FMFP', 'Fonds Malgache de Formation Professionnelle', 'Non']].map(function(r){ return { code:r[0], lib:r[1], imp:r[2], statut:'Actif' }; }) },
+    'parametrage/comptabilite/plan-de-comptes': { t:'Plan de comptes', cols:[['code', 'Code'], ['lib', 'Libellé du plan'], ['niv', 'Niveaux']], ro:1, rows:[], vide:'Aucun plan n’est activé pour le projet de la société' },
+    'parametrage/comptabilite/schemas-comptables': { t:'Schémas comptables', cols:[['code', 'Code'], ['lib', 'Libellé'], ['jr', 'Journal'], ['statut', 'Statut']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Libellé *', 't', 0, 1], ['jr', 'Journal', 's', ['PAI — PAIE']], ['statut', 'Statut', 's', ST_OPT]], rows:[], vide:'Aucune donnée', exp:1 },
+    'parametrage/regles-de-paie/composantes': { t:'Composantes', cols:[['lib', 'Composante'], ['code', 'Code'], ['type', 'Type'], ['orig', 'Origine']], f:[['lib', 'Libellé *', 't', 0, 1], ['code', 'Code *', 't', 0, 1], ['calc', 'Mode de calcul', 's', ['Valeur', 'Formule', 'Barème', 'Table de référence', 'Expression avancée']], ['type', 'Type', 's', ['Montant', 'Décimal', 'Nombre entier', 'Durée', 'Taux', 'Texte', 'Date', 'Booléen', 'Cumul']]],
+      rows:[['Matricule', 'MATRICULE', 'Texte'], ['Nom', 'NOM', 'Texte'], ['Prénoms', 'PRENOMS', 'Texte'], ['Date de naissance', 'DATE_NAISS', 'Date'], ['Sexe', 'SEXE', 'Texte'], ['Situation familiale', 'SIT_FAM', 'Texte'], ['Nombre d’enfants à charge', 'NB_ENFANTS', 'Décimal'], ['Date d’entrée', 'DATE_ENTREE', 'Date']].map(function(r){ return { lib:r[0], code:r[1], type:r[2], orig:'Prédéfinie' }; }), exp:1, nb:'186 composantes · 8 affichées dans cette maquette' },
+    'parametrage/regles-de-paie/modeles-de-bulletin': { t:'Structures de bulletin', cols:[['lib', 'Modèle'], ['etab', 'Établissement'], ['nb', 'Salariés'], ['statut', 'Statut']], f:[['lib', 'Modèle *', 't', 0, 1], ['etab', 'Établissement', 's', ['Tous les établissements', 'ETAB-01 — ETABLISSEMENT FANIRY']], ['statut', 'Statut', 's', ST_OPT]],
+      rows:[{ lib:'Bulletin Standard', etab:'Tous les établissements', nb:'0', statut:'Actif' }, { lib:'CALLIDUS', etab:'ETAB-01 — ETABLISSEMENT FANIRY', nb:'3', statut:'Actif' }] },
+    'parametrage/organisation/niveaux-de-l-organisation': { t:'Niveaux de l’organisation', cols:[['lib', 'Niveau'], ['nb', 'Unités']], f:[['lib', 'Niveau *', 't', 0, 1]], rows:[{ lib:'Niveau 1', nb:'2 unités' }, { lib:'Niveau 2', nb:'3 unités' }, { lib:'Niveau 3', nb:'6 unités' }] },
+    'parametrage/organisation/organisation': { t:'Organisation', cols:[['lib', 'Unité'], ['type', 'Type'], ['par', 'Rattachée à']], f:[['lib', 'Unité *', 't', 0, 1], ['type', 'Type', 's', ['Direction', 'Département', 'Service']], ['par', 'Rattachée à']],
+      rows:[['Direction Technique', 'Direction', '—'], ['Département CISG', 'Département', 'Direction Technique'], ['CISG PME', 'Service', 'Département CISG'], ['CISG PPP', 'Service', 'Département CISG'], ['CISG SoftAppli', 'Service', 'Département CISG'], ['Département Formation', 'Département', 'Direction Technique'], ['Formateur PME', 'Service', 'Département Formation'], ['Formateur PPP', 'Service', 'Département Formation'], ['Formateur ON', 'Service', 'Département Formation'], ['Direction commerciale', 'Direction', '—']].map(function(r){ return { lib:r[0], type:r[1], par:r[2] }; }) },
+    'parametrage/organisation/plan-des-salaries': { t:'Plan des salariés', cols:[['mat', 'Matricule'], ['nom', 'Salarié'], ['serv', 'Service'], ['emb', 'Embauche']], f:[['mat', 'Matricule', 't'], ['nom', 'Salarié', 't'], ['serv', 'Service', 's', ['CISG PME', 'CISG PPP', 'CISG SoftAppli', 'Formateur PME', 'Formateur PPP', 'Formateur ON']], ['emb', 'Embauche', 't']],
+      rows:[{ mat:'MAT-0001', nom:'Mamy Faniry RANDRIANARIVO', serv:'CISG PME', emb:'12/04/2025' }, { mat:'MAT-0002', nom:'Rotsin’Ny Fitia FANJANIRINAHASIPIERA', serv:'Formateur ON', emb:'14/10/2025' }, { mat:'MAT-0003', nom:'Nomena Charly RAKOTOARIVONY', serv:'CISG PME', emb:'22/05/2025' }], nb:'3 salariés · 6 postes vacants', edit:1 }
+  };
+  var FORM = null;
+  function cellTxt(r, k){ var v = r[k]; if(k === 'statut' && /^(Actif|Inactif|Ouvert|Clôturé)$/.test(v)) return pill(v, v === 'Inactif' ? 'bg-gray-100 text-gray-500' : 'bg-emerald-100 text-emerald-700'); return esc(v == null || v === '' ? '—' : v); }
+  function refView(path){ return function(){
+    var d = REFS[path], btns = (d.exp ? '<button onclick="Payroll.exp()" class="' + B2 + '">Exporter</button>' : '') + (d.f && !d.ro && !d.edit ? '<button onclick="Payroll.add(\'' + path + '\')" class="' + B1 + '">Ajouter</button>' : '');
+    return head(d.t, btns) + (d.nb ? '<div class="text-[12.5px] text-gray-500 -mt-2 mb-3">' + d.nb + '</div>' : '') +
+      table(d.cols.map(function(c){ return c[1]; }), d.rows.map(function(r, i){ return tr(d.cols.map(function(c){ return cellTxt(r, c[0]); }), d.f && !d.ro ? 'Payroll.edit(\'' + path + '\',' + i + ')' : ''); }).concat(d.rows.length ? [] : ['<tr><td colspan="' + d.cols.length + '" class="px-4 py-8 text-center text-[13px] text-gray-400">' + (d.vide || 'Aucun élément') + '</td></tr>']).filter(function(x){ return x; }));
+  }; }
+  Object.keys(REFS).forEach(function(k){ VIEWS[k] = refView(k); });
+  function add(path){ FORM = { path:path, idx:-1, v:{} }; show('__form'); }
+  function edit(path, i){ FORM = { path:path, idx:i, v:Object.assign({}, REFS[path].rows[i]) }; show('__form'); }
+  VIEWS['__form'] = function(){
+    var d = REFS[FORM.path], f = d.f;
+    return head((FORM.idx < 0 ? 'Nouvel élément · ' : 'Modifier · ') + d.t, '<button onclick="Payroll.go(\'' + FORM.path + '\')" class="' + B2 + '">Annuler</button><button onclick="Payroll.save()" class="' + B1 + '">Enregistrer</button>') +
+      card('<div class="grid grid-cols-2 gap-x-8 gap-y-4 px-5 py-5">' + f.map(function(x){
+        var v = FORM.v[x[0]] == null ? '' : FORM.v[x[0]], l = '<label class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">' + esc(x[1]) + '</label>';
+        if(x[2] === 's') return '<div>' + l + '<select data-k="' + x[0] + '" class="' + A.INP + '">' + x[3].map(function(o){ return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div>';
+        return '<div>' + l + '<input data-k="' + x[0] + '" value="' + esc(v) + '" class="' + A.INP + '"></div>';
+      }).join('') + '</div>');
+  };
+  function save(){
+    var d = REFS[FORM.path], sec = $(pid('__form')), o = {}; sec.querySelectorAll('[data-k]').forEach(function(el){ o[el.dataset.k] = el.value; });
+    var miss = d.f.filter(function(x){ return x[4] && !String(o[x[0]] || '').trim(); })[0]; if(miss){ A.toast('Champ obligatoire : ' + miss[1].replace(' *', '') + '.'); return; }
+    if(FORM.idx < 0) d.rows.push(Object.assign({ statut:'Actif' }, o)); else d.rows[FORM.idx] = Object.assign({}, d.rows[FORM.idx], o);
+    var p = FORM.path; FORM = null; A.toast('Enregistré.'); go(p);
+  }
+  /* écrans de réglages (un seul formulaire, enregistrement en tête) */
+  function inp(l, v, t){ var h = '<label class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">' + l + '</label>'; if(t instanceof Array) return '<div>' + h + '<select class="' + A.INP + '">' + t.map(function(o){ return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div>'; return '<div>' + h + '<input class="' + A.INP + '" value="' + esc(v) + '"' + (t === 'ro' ? ' readonly style="background:#F8FAFC"' : '') + '></div>'; }
+  function setting(t, fields, extra){ return head(t, (extra || '') + '<button onclick="Payroll.toast(\'Paramètres enregistrés.\')" class="' + B1 + '">Enregistrer</button>') + card('<div class="grid grid-cols-2 gap-x-8 gap-y-4 px-5 py-5">' + fields.join('') + '</div>'); }
+  VIEWS['parametrage/temps-de-travail/jours-travailles'] = function(){
+    var J = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    return head('Jours travaillés', '<button onclick="Payroll.toast(\'Semaine type enregistrée.\')" class="' + B1 + '">Enregistrer</button>') +
+      '<div class="grid grid-cols-4 gap-4 mb-4">' + kpi('Jours ouvrés par semaine', '5,00 j', '') + kpi('Heures par semaine', '40,00 h', '') + kpi('Durée mensuelle', '173,33 h', 'h × 52 ÷ 12') + kpi('Repos hebdomadaire', 'Dimanche', '') + '</div>' +
+      table(['Jour', 'Statut', 'Horaires', '>Durée'], J.map(function(j, i){ var w = i < 5; return tr([j, pill(w ? 'Travaillé' : 'Non travaillé', w ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'), w ? '08:00 → 17:00 · pause 60 min' : '—', [w ? '8,00 h' : '—']]); }));
+  };
+  VIEWS['parametrage/temps-de-travail/heures-supplementaires'] = function(){
+    return setting('Heures supplémentaires', [inp('Durée mensuelle de référence', '173,33 h', 'ro'), inp('Base du taux horaire', 'Salaire de base du contrat', 'ro'), inp('Plafond mensuel par salarié (h)', '20'), inp('En cas de dépassement', 'Alerter', ['Alerter', 'Bloquer']), inp('Pas de saisie', '0,25 h (15 min)', ['0,25 h (15 min)', '0,5 h (30 min)', '1 h']), inp('Mois sans règle de décompte', 'Décompte par défaut', 'ro')]);
+  };
+  VIEWS['parametrage/etablissement-de-cotisation/numerotation'] = function(){
+    return setting('Numérotation', [inp('Établissement', 'ETAB-01 — ETABLISSEMENT FANIRY', 'ro'), inp('Matricules · mode', 'Automatique', ['Manuelle', 'Automatique']), inp('Matricules · préfixe', 'MAT-'), inp('Matricules · longueur', '4'), inp('Matricules · compteur courant', '3', 'ro'), inp('Matricules · prochain numéro', 'MAT-0004', 'ro'), inp('Contrats · mode', 'Automatique', ['Manuelle', 'Automatique']), inp('Contrats · préfixe', 'CTR-'), inp('Contrats · longueur', '4'), inp('Contrats · prochain numéro', 'CTR-0004', 'ro')], '<button onclick="Payroll.pdf()" class="' + B2 + '">Générer le PDF</button>');
+  };
+  VIEWS['parametrage/etablissement-de-cotisation/champs-de-la-fiche-salarie'] = function(){
+    var C = ['Établissement', 'Type de contact', 'Matricule', 'Civilité', 'Genre', 'Matricule fonctionnaire', 'Nom', 'Prénoms', 'Date de naissance', 'Lieu de naissance', 'Nationalité', 'Situation familiale', 'CIN', 'CIN délivrée le', 'CIN délivrée à', 'E-mail'], R = { 'Établissement':1, 'Matricule':1, 'Nom':1, 'Prénoms':1, 'Date de naissance':1, 'Nationalité':1, 'Situation familiale':1, 'E-mail':1 };
+    return head('Champs de la fiche salarié', '<button onclick="Payroll.toast(\'Champs obligatoires enregistrés.\')" class="' + B1 + '">Enregistrer</button>') + '<div class="text-[12.5px] text-gray-500 -mt-2 mb-3">8 champ(s) obligatoire(s) · Onglet : Identification</div>' +
+      table(['Champ', 'Obligatoire'], C.map(function(c){ return tr([c, '<input type="checkbox"' + (R[c] ? ' checked' : '') + '>']); }));
+  };
+  VIEWS['parametrage/regles-de-paie/etapes-de-validation-des-bulletins'] = function(){
+    return head('Étapes de validation des bulletins', '<button onclick="Payroll.toast(\'Circuit enregistré.\')" class="' + B1 + '">Enregistrer</button>') +
+      '<div class="flex items-center gap-3 mb-4"><span class="text-[13.5px] text-slate-800">Activer le circuit de validation des bulletins</span>' + A.sw(true, 'Payroll.toast(\'Circuit de validation mis à jour.\')') + '</div>' +
+      table(['Étape', 'État de départ', 'Action', 'Habilité'], [tr(['1 · Validation RRH', pill('Calculé', 'bg-amber-100 text-amber-700'), 'Valider → Validé par RRH', 'RANDRIANARIVO Mamy Faniry'])]);
+  };
+  function toast(m){ A.toast(m); }
+  function lu(){ NOTIFS = []; again(); A.toast('Notifications marquées comme lues.'); }
+
   /* ---------- affichage ---------- */
   var CUR_VIEW = 'accueil/tableau-de-bord';
   function render(path){
@@ -27876,7 +27990,7 @@ var Payroll = (function(){
     var hd = document.createElement('div'); hd.className = 'p-4 border-b border-white/10 hidden items-center gap-2.5'; hd.setAttribute('data-module-panel', 'paie');
     hd.innerHTML = '<div class="w-8 h-8 rounded-md bg-white flex items-center justify-center text-navy-900 font-bold text-sm">S</div><div><div class="text-white font-semibold text-[13.5px] leading-tight">SoftPayroll</div><div class="text-[10.5px] text-slate-400 leading-tight">Gestion de la paie</div><div class="text-[9.5px] text-slate-500 leading-tight">par Softwell Group</div></div>';
     var th = document.querySelector('[data-module-panel="temps"]'); th.parentNode.insertBefore(hd, th.nextSibling);
-    var paths = Object.keys(LABEL).concat(['__fiche']);
+    var paths = Object.keys(LABEL).concat(['__fiche', '__form']);
     paths.forEach(function(p){ var s = document.createElement('section'); s.className = 'panel'; s.id = pid(p); host.appendChild(s); });
     nav.querySelectorAll('.submenu-toggle').forEach(function(b){ b.addEventListener('click', function(){ $(b.dataset.ppt).classList.toggle('open'); b.querySelector('.chev').classList.toggle('open'); }); });
     nav.querySelectorAll('.nav-item[data-panel]').forEach(function(b){ b.addEventListener('click', function(){ var p = Object.keys(LABEL).filter(function(k){ return pid(k) === b.dataset.panel; })[0]; if(p) show(p); }); });
@@ -27886,7 +28000,7 @@ var Payroll = (function(){
     show('accueil/tableau-de-bord');
   }
   mount();
-  return { open:open, go:go, show:show, refresh:refresh, calc:calc, exp:exp, pdf:pdf, prep:prep, integrer:integrer, pick:pick, filtre:filtre, valider:valider, histo:histo, fiche:fiche, editAll:editAll, per:per, clo:clo, cloGo:cloGo, declo:declo, decloGo:decloGo, ecr:ecr, state:function(){ return ST; } };
+  return { open:open, go:go, show:show, refresh:refresh, calc:calc, exp:exp, pdf:pdf, prep:prep, integrer:integrer, pick:pick, filtre:filtre, valider:valider, histo:histo, fiche:fiche, editAll:editAll, per:per, clo:clo, cloGo:cloGo, declo:declo, decloGo:decloGo, ecr:ecr, add:add, edit:edit, save:save, toast:toast, lu:lu, state:function(){ return ST; } };
 })();
 </script></body>
 </html>
