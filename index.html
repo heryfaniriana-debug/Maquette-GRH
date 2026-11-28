@@ -28052,6 +28052,101 @@ var Payroll = (function(){
       '<div class="grid grid-cols-4 gap-4 mb-4">' + kpi('Alertes à traiter', '1', 'salarié(s) concerné(s)') + kpi('Bloquantes', '0', 'à sécuriser avant le calcul') + kpi('En retard', '1', 'échéance dépassée') + kpi('Dans les 7 jours', '0', 'décision à anticiper') + '</div>' +
       table(['Salarié', 'Contrat', 'Échéance', 'Action'], [tr(['<div class="font-medium">' + esc(e.nom) + '</div><div class="text-[11.5px] text-gray-400">' + e.mat + '</div>', 'CDI · CTR-0001', '15/11/2026', '<button onclick="Payroll.toast(\'Période d’essai confirmée.\')" class="text-blue-600 text-[12.5px]">Confirmer</button>'])]);
   };
+  /* ---------- États et documents ---------- */
+  var NOV = {
+    'MAT-0001': { brut:1819390.48, cnaps:18193.90, irsa:224060, net:1549845.72, cnapsP:236520.76, ostieP:90969.52, fmfp:18193.90 },
+    'MAT-0002': { brut:1660000, cnaps:16600, irsa:231200, net:1034800, cnapsP:215800, ostieP:83000, fmfp:16600 },
+    'MAT-0003': { brut:2068717.95, cnaps:20687.18, irsa:264500, net:1400000, cnapsP:268933.33, ostieP:103435.90, fmfp:20687.18 }
+  };
+  Object.keys(NOV).forEach(function(k){ var n = NOV[k]; n.cout = n.brut + n.cnapsP + n.ostieP + n.fmfp; });
+  var PERS_OPT = [['2026-12', 'Décembre 2026'], ['2026-11', 'Novembre 2026']];
+  function pd(m, p){ if(p === '2026-11') return NOV[m]; var e = EMP.filter(function(x){ return x.mat === m; })[0]; return { brut:e.brut, net:e.net, cout:e.brut * 1.19 }; }
+  function sum(arr, k){ return arr.reduce(function(a, x){ return a + x[k]; }, 0); }
+  var RPT = {
+    'etats/etats-de-paie/livre-de-paie': { t:'Livre de paie', k:'livre', f:[['Établissement', ['ETAB-01 — ETABLISSEMENT FANIRY']], ['Période', PERS_OPT], ['Indice', ['1 — Mois normal', 'Tous les indices']], ['Modèle', ['Modèle standard']], ['Signataires', ['Voahangy — SoftSign', 'Mamy — RRH']]] },
+    'etats/etats-de-paie/ordre-de-virement': { t:'Ordre de virement', k:'virement', f:[['Établissement', ['ETAB-01 — ETABLISSEMENT FANIRY']], ['Période', PERS_OPT], ['Date de virement', 'date'], ['Compte bancaire (donneur d’ordre)', ['Aucun compte bancaire']], ['Modes de paiement', ['Virement bancaire', 'Tous']], ['Signataires', ['Voahangy — SoftSign', 'Mamy — RRH']]] },
+    'etats/etats-de-paie/comparaison-de-rubriques': { t:'Comparaison de rubriques', k:'compar', f:[['Établissement', ['ETAB-01 — ETABLISSEMENT FANIRY']], ['Période', PERS_OPT], ['Mode', ['Synthétique', 'Détaillé']], ['Rubrique', ['Salaire brut', 'Net à payer', 'IRSA']], ['Signataires', ['Voahangy — SoftSign', 'Mamy — RRH']]] },
+    'etats/etats-de-paie/bilan-social': { t:'Bilan social', k:'bilan', f:[['Établissement', ['ETAB-01 — ETABLISSEMENT FANIRY']], ['Période', PERS_OPT], ['Signataires', ['Voahangy — SoftSign', 'Mamy — RRH']]], nolist:1 },
+    'etats/etats-de-paie/tableau-de-bord': { t:'Tableau de bord', k:'tdb', f:[['Établissement', ['ETAB-01 — ETABLISSEMENT FANIRY']], ['Période', PERS_OPT], ['Indice', ['1 — Mois normal', 'Tous les indices']], ['Type de tableau de bord', ['En colonne (liste)', 'En croisé dynamique (analyse)']]] }
+  };
+  ST.rsel = {};
+  Object.keys(RPT).forEach(function(path){ var d = RPT[path]; VIEWS[path] = function(){
+    var fl = d.f.map(function(f, i){ var id = 'rp-' + i, l = '<label class="block text-[11px] uppercase tracking-wider text-gray-400 mb-1">' + esc(f[0]) + '</label>'; if(f[1] === 'date') return '<div>' + l + '<input id="' + id + '" type="date" class="' + A.INP + '"></div>'; return '<div>' + l + '<select id="' + id + '" class="' + A.INP + '">' + f[1].map(function(o){ return '<option value="' + (o instanceof Array ? o[0] : o) + '">' + esc(o instanceof Array ? o[1] : o) + '</option>'; }).join('') + '</select></div>'; }).join('');
+    return head(d.t, '<button onclick="Payroll.consult(\'' + path + '\')" class="' + B1 + '">Consulter</button>') + card('<div class="grid grid-cols-2 gap-x-8 gap-y-4 px-5 py-5">' + fl + '</div>', 'mb-4') +
+      (d.nolist ? '' : table(['Salarié', 'Contrat', 'Établissement', 'Sélection'], EMP.map(function(e){ return tr([esc(e.nom) + '<div class="text-[11.5px] text-gray-400">' + e.mat + '</div>', 'CTR-' + e.mat.slice(4), 'ETABLISSEMENT FANIRY', '<input type="checkbox" ' + (ST.rsel[e.mat] ? '' : 'checked ') + 'onchange="Payroll.rsel(\'' + e.mat + '\',this.checked)">']); })));
+  }; });
+  function rsel(m, on){ ST.rsel[m] = !on; }
+  function consult(path){
+    var d = RPT[path], p = ($('rp-1') || {}).value || '2026-12', mats = EMP.filter(function(e){ return !ST.rsel[e.mat]; }).map(function(e){ return e.mat; });
+    if(!d.nolist && !mats.length){ A.toast('Sélectionnez au moins un salarié.'); return; }
+    ST.rp = { path:path, per:p, mats:mats, rub:(($('rp-3') || {}).value) || '', mode:(($('rp-2') || {}).value) || '', typ:(($('rp-3') || {}).value) || '' }; show('__etat');
+  }
+  VIEWS['__etat'] = function(){
+    var R = ST.rp, d = RPT[R.path], p = R.per, L = EMP.filter(function(e){ return R.mats.indexOf(e.mat) >= 0; }), body = '';
+    if(d.k === 'livre') body = table(['Salarié', '>Brut', '>Retenues', '>Net à payer'], L.map(function(e){ var x = pd(e.mat, p); return tr([esc(e.nom), [ar(x.brut)], [ar(x.brut - x.net)], [ar(x.net)]]); }));
+    else if(d.k === 'virement') body = table(['Salarié', 'Mode', 'Banque', '>Net à payer'], L.map(function(e){ return tr([esc(e.nom), 'Virement', '—', [ar(pd(e.mat, p).net)]]); }));
+    else if(d.k === 'compar'){ var r = R.typ || 'Salaire brut'; body = table(['Salarié', '>Novembre 2026', '>Décembre 2026', '>Écart'], L.map(function(e){ var a = NOV[e.mat], b = pd(e.mat, '2026-12'), k = r === 'Net à payer' ? 'net' : r === 'IRSA' ? 'irsa' : 'brut', x = a[k] || 0, y = b[k] || 0; return tr([esc(e.nom), [ar(x)], [ar(y)], [ar(y - x)]]); })); }
+    else if(d.k === 'bilan'){ var T = Object.keys(NOV).map(function(m){ return NOV[m]; }); body = table(['Indicateur', '>Valeur'], [tr(['Effectif à la date de fin', [EMP.length]]), tr(['Embauches (CDI / CDD)', ['0']]), tr(['Départs', ['0']]), tr(['Stagiaires et intérimaires', ['0']]), tr(['Masse salariale globale', [ar(sum(T, 'brut'))]]), tr(['Charges patronales', [ar(sum(T, 'cnapsP') + sum(T, 'ostieP') + sum(T, 'fmfp'))]])]); }
+    else body = table(['Salarié', '>Brut', '>Net à payer', '>Coût employeur'], L.map(function(e){ var x = pd(e.mat, p); return tr([esc(e.nom), [ar(x.brut)], [ar(x.net)], [ar(x.cout)]]); }));
+    return head(d.t + ' · ' + perTxt(p), '<button onclick="Payroll.go(\'' + R.path + '\')" class="' + B2 + '">Retour</button><button onclick="Payroll.exp()" class="' + B2 + '">Excel</button><button onclick="Payroll.pdf()" class="' + B2 + '">PDF</button><button onclick="window.print()" class="' + B2 + '">Imprimer</button>') + body;
+  };
+  /* masse salariale */
+  VIEWS['etats/etats-de-paie/masse-salariale'] = function(){
+    var p = ST.msp || '2026-11', L = EMP, X = L.map(function(e){ return Object.assign({ nom:e.nom, mat:e.mat }, pd(e.mat, p)); }), nov = p === '2026-11';
+    var brut = sum(X, 'brut'), net = sum(X, 'net'), cout = sum(X, 'cout'), pat = cout - brut;
+    var dec = [['Net salariés', net], ['IRSA', nov ? sum(X, 'irsa') : 0], ['CNaPS (sal. + pat.)', nov ? sum(X, 'cnaps') + sum(X, 'cnapsP') : 0], ['OSTIE (sal. + pat.)', nov ? 277405.42 : 0], ['FMFP', nov ? sum(X, 'fmfp') : 0]];
+    var v = ST.msv || 'dec';
+    return head('Masse salariale', '<button onclick="Payroll.exp()" class="' + B2 + '">Excel</button><button onclick="Payroll.pdf()" class="' + B2 + '">PDF</button><button onclick="window.print()" class="' + B2 + '">Imprimer</button>') +
+      '<div class="flex items-center gap-3 mb-4">' + sel('pp-f-msp', PERS_OPT, p, 'Payroll.msp(this.value)') + sel('pp-f-msv', [['dec', 'Décomposition du coût employeur'], ['sal', 'Par salarié']], v, 'Payroll.msv(this.value)') + '<span class="text-[12px] text-gray-400">Plafond CNaPS / OSTIE : 2 520 000,00 Ar depuis le 01/08/2026</span></div>' +
+      '<div class="grid grid-cols-4 gap-4 mb-4">' + kpi('Masse salariale brute', ar(brut), '3 salariés') + kpi('Charges patronales', ar(pat), (brut ? (pat / brut * 100).toFixed(1).replace('.', ',') : '0') + ' % du brut') + kpi('Coût total employeur', ar(cout), 'brut + charges patronales') + kpi('Net versé aux salariés', ar(net), (brut ? (net / brut * 100).toFixed(1).replace('.', ',') : '0') + ' % du brut') + '</div>' +
+      (v === 'dec' ? table(['Poste', '>Montant', '>Part du coût'], dec.map(function(r){ return tr([r[0], [ar(r[1])], [(cout ? (r[1] / cout * 100).toFixed(1).replace('.', ',') : '0') + ' %']]); })) :
+        table(['Salarié', '>Brut', '>Net à payer', '>Coût employeur'], X.map(function(x){ return tr([esc(x.nom), [ar(x.brut)], [ar(x.net)], [ar(x.cout)]]); })));
+  };
+  function msp(v){ ST.msp = v; again(); } function msv(v){ ST.msv = v; again(); }
+  /* personnalisation des modèles d'état */
+  VIEWS['etats/etats-de-paie/personnalisation-modele-d-etat'] = function(){
+    return head('Personnalisation modèle d’état') + table(['État personnalisable', '>Modèles'], ['Livre de paie', 'Ordre de virement', 'Comparaison de rubriques', 'Bilan social', 'Masse salariale', 'Tableau de bord'].map(function(x){ return tr([x, ['0']]); }));
+  };
+  /* attestations */
+  REFS['etats/attestations/creation-d-un-modele'] = { t:'Création d’un modèle', cols:[['code', 'Code'], ['lib', 'Nom du modèle']], f:[['code', 'Code *', 't', 0, 1], ['lib', 'Nom du modèle *', 't', 0, 1]], addL:'Nouveau', rows:[{ code:'MD001', lib:'Attestation de travail' }, { code:'MD002', lib:'Certificat de travail' }, { code:'MD003', lib:'Solde de tout compte' }] };
+  VIEWS['etats/attestations/creation-d-un-modele'] = refView('etats/attestations/creation-d-un-modele');
+  var ARCH = [{ n:'ARC0001', code:'MD001', lib:'Attestation de travail', date:'18/11/2026' }];
+  VIEWS['etats/attestations/edition-d-un-modele'] = function(){
+    var mod = REFS['etats/attestations/creation-d-un-modele'].rows;
+    return head('Édition d’un modèle', '<button onclick="Payroll.attest(\'print\')" class="' + B2 + '">Imprimer</button><button onclick="Payroll.attest(\'exp\')" class="' + B1 + '">Exporter</button>') +
+      '<div class="flex items-center gap-3 mb-4"><select id="at-mod" class="' + A.INP + '" style="width:320px">' + mod.map(function(m){ return '<option value="' + m.code + '">' + esc(m.code + ' - ' + m.lib) + '</option>'; }).join('') + '</select></div>' +
+      table(['Salarié', 'Département', 'Service', 'Sélection'], EMP.map(function(e){ var p = PERS[e.mat]; return tr([esc(e.nom) + '<div class="text-[11.5px] text-gray-400">' + e.mat + '</div>', esc(p.dept), esc(p.serv), '<input type="checkbox" class="at-sel" value="' + e.mat + '" checked>']); }));
+  };
+  function attest(k){
+    var m = $('at-mod'), c = m.value, lib = m.options[m.selectedIndex].text.replace(/^[^-]*- /, ''), n = [].slice.call(document.querySelectorAll('.at-sel')).filter(function(x){ return x.checked; }).length;
+    if(!n){ A.toast('Sélectionnez au moins un salarié.'); return; }
+    var d = A.nowStr(); ARCH.push({ n:'ARC' + ('000' + (ARCH.length + 1)).slice(-4), code:c, lib:lib, date:d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) });
+    A.toast(n + ' document(s) ' + (k === 'print' ? 'envoyés à l’impression' : 'exportés') + ' et archivés.');
+  }
+  VIEWS['etats/attestations/gestion-des-archives'] = function(){
+    return head('Gestion des archives') + table(['N°', 'Modèle', 'Date d’archivage', ''], ARCH.map(function(a){ return tr([a.n, esc(a.code + ' · ' + a.lib), a.date, ['<button onclick="Payroll.pdf()" class="text-blue-600 text-[12.5px]">Rééditer</button>']]); }));
+  };
+  /* déclarations */
+  var DECL = [
+    { n:'Annexe IRSA (DGI)', f:'DGI_Annexe_IRSA.xlsx', org:'Direction Générale des Impôts', per:'Mensuelle', t:'fiscale', cases:'13 / 13', gen:'Déposé le 12/11/2026 · 10/2026 · AR n° 0001', st:'Déposé' },
+    { n:'État IRSA nominatif interne', f:'ETAT_IRSA_INTERNE.xlsx', org:'Direction Générale des Impôts', per:'Mensuelle', t:'fiscale', cases:'7 / 7', gen:'—', st:'Non généré' },
+    { n:'DNWEB CNaPS', f:'DNWEB-Cnaps.xlsx', org:'CNaPS', per:'Trimestrielle', t:'sociale', cases:'22 / 22', gen:'—', st:'Non généré' },
+    { n:'Déclaration OSTIE trimestrielle', f:'OSTIE.xlsx', org:'OSTIE', per:'Trimestrielle', t:'sociale', cases:'8 / 8', gen:'—', st:'Non généré' },
+    { n:'TOTAL CNAPS', f:'Nouveau classeur.xlsx', org:'CNaPS', per:'Mensuelle', t:'sociale', cases:'4 / 119', gen:'—', st:'Non publié' }
+  ];
+  VIEWS['etats/declarations/classeurs-excel'] = function(){
+    return head('Classeurs Excel (création des états)', '<button onclick="Payroll.toast(\'Classeur vierge créé.\')" class="' + B2 + '">Classeur vierge</button><button onclick="Payroll.toast(\'Choisissez un modèle Excel ou Word à importer.\')" class="' + B1 + '">Importer un modèle</button>') +
+      '<div class="grid grid-cols-3 gap-4 mb-4">' + kpi('Déclarations fiscales', '2', '') + kpi('Déclarations sociales', '3', '') + kpi('Non publiés', '0', '') + '</div>' +
+      table(['Classeur', 'Organisme · périodicité', 'Cases lues', 'Statut'], DECL.map(function(d){ return tr(['<div class="font-medium">' + esc(d.n) + '</div><div class="text-[11.5px] text-gray-400">' + esc(d.f) + '</div>', esc(d.org) + '<div class="text-[11.5px] text-gray-400">' + d.per + '</div>', d.cases + ' remplies', pill(d.st === 'Non publié' ? 'Non publié' : 'À valider', d.st === 'Non publié' ? 'bg-gray-100 text-gray-600' : 'bg-amber-100 text-amber-700')]); }));
+  };
+  VIEWS['etats/declarations/tableau-des-declarations-fiscales-et-sociales'] = function(){
+    var t = ST.dt || 'fiscale', L = DECL.filter(function(d){ return d.t === t; });
+    return head('Tableau des déclarations fiscales et sociales', '<button onclick="Payroll.go(\'etats/declarations/classeurs-excel\')" class="' + B2 + '">Classeurs Excel</button>') +
+      '<div class="flex items-center gap-3 mb-4">' + sel('pp-f-dt', [['fiscale', 'Déclarations fiscales'], ['sociale', 'Déclarations sociales']], t, 'Payroll.dt(this.value)') + '</div>' +
+      table(['État', 'Organisme · périodicité', 'Dernière génération', 'Statut'], L.map(function(d){ var i = DECL.indexOf(d); return tr(['<div class="font-medium">' + esc(d.n) + '</div><div class="text-[11.5px] text-gray-400">' + esc(d.f) + '</div>', esc(d.org) + '<div class="text-[11.5px] text-gray-400">' + d.per + '</div>', esc(d.gen), pill(d.st, d.st === 'Déposé' ? 'bg-emerald-100 text-emerald-700' : d.st === 'Généré' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600') + (d.st === 'Déposé' ? '' : ' <button onclick="Payroll.gen(' + i + ')" class="text-blue-600 text-[12px] ml-2">Générer</button>')]); }));
+  };
+  function dt(v){ ST.dt = v; again(); }
+  function gen(i){ var d = DECL[i], n = A.nowStr(); d.st = 'Généré'; d.gen = 'Généré le ' + n.slice(8, 10) + '/' + n.slice(5, 7) + '/' + n.slice(0, 4); again(); A.toast(d.n + ' générée.'); }
   /* ---------- affichage ---------- */
   var CUR_VIEW = 'accueil/tableau-de-bord';
   function render(path){
@@ -28066,7 +28161,7 @@ var Payroll = (function(){
   }
   function show(path){
     render(path); showPanel(pid(path));
-    var cm = $('crumb-module'), cp = $('crumb-page'); if(cm) cm.textContent = (GROUP[path] ? 'SoftPayroll · ' + GROUP[path] : 'SoftPayroll'); if(cp) cp.textContent = LABEL[path] || (path === '__emp' ? 'Fiche employé' : path === '__form' ? 'Formulaire' : 'Bulletin de paie');
+    var cm = $('crumb-module'), cp = $('crumb-page'); if(cm) cm.textContent = (GROUP[path] ? 'SoftPayroll · ' + GROUP[path] : 'SoftPayroll'); if(cp) cp.textContent = LABEL[path] || (path === '__emp' ? 'Fiche employé' : path === '__form' ? 'Formulaire' : path === '__etat' ? 'État' : 'Bulletin de paie');
   }
   function again(){ render(CUR_VIEW); }
 
@@ -28111,7 +28206,7 @@ var Payroll = (function(){
     var hd = document.createElement('div'); hd.className = 'p-4 border-b border-white/10 hidden items-center gap-2.5'; hd.setAttribute('data-module-panel', 'paie');
     hd.innerHTML = '<div class="w-8 h-8 rounded-md bg-white flex items-center justify-center text-navy-900 font-bold text-sm">S</div><div><div class="text-white font-semibold text-[13.5px] leading-tight">SoftPayroll</div><div class="text-[10.5px] text-slate-400 leading-tight">Gestion de la paie</div><div class="text-[9.5px] text-slate-500 leading-tight">par Softwell Group</div></div>';
     var th = document.querySelector('[data-module-panel="temps"]'); th.parentNode.insertBefore(hd, th.nextSibling);
-    var paths = Object.keys(LABEL).concat(['__fiche', '__form', '__emp']);
+    var paths = Object.keys(LABEL).concat(['__fiche', '__form', '__emp', '__etat']);
     paths.forEach(function(p){ var s = document.createElement('section'); s.className = 'panel'; s.id = pid(p); host.appendChild(s); });
     nav.querySelectorAll('.submenu-toggle').forEach(function(b){ b.addEventListener('click', function(){ $(b.dataset.ppt).classList.toggle('open'); b.querySelector('.chev').classList.toggle('open'); }); });
     nav.querySelectorAll('.nav-item[data-panel]').forEach(function(b){ b.addEventListener('click', function(){ var p = Object.keys(LABEL).filter(function(k){ return pid(k) === b.dataset.panel; })[0]; if(p) show(p); }); });
@@ -28121,7 +28216,7 @@ var Payroll = (function(){
     show('accueil/tableau-de-bord');
   }
   mount();
-  return { open:open, go:go, show:show, refresh:refresh, calc:calc, exp:exp, pdf:pdf, prep:prep, integrer:integrer, pick:pick, filtre:filtre, valider:valider, histo:histo, fiche:fiche, editAll:editAll, per:per, clo:clo, cloGo:cloGo, declo:declo, decloGo:decloGo, ecr:ecr, emp:emp, fsec:fsec, imp:imp, sendAbs:sendAbs, afilt:afilt, decide:decide, add:add, edit:edit, save:save, toast:toast, lu:lu, state:function(){ return ST; } };
+  return { open:open, go:go, show:show, refresh:refresh, calc:calc, exp:exp, pdf:pdf, prep:prep, integrer:integrer, pick:pick, filtre:filtre, valider:valider, histo:histo, fiche:fiche, editAll:editAll, per:per, clo:clo, cloGo:cloGo, declo:declo, decloGo:decloGo, ecr:ecr, rsel:rsel, consult:consult, msp:msp, msv:msv, attest:attest, dt:dt, gen:gen, emp:emp, fsec:fsec, imp:imp, sendAbs:sendAbs, afilt:afilt, decide:decide, add:add, edit:edit, save:save, toast:toast, lu:lu, state:function(){ return ST; } };
 })();
 </script></body>
 </html>
