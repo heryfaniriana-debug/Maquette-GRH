@@ -29899,10 +29899,7 @@ var Payroll = (function(){
     /* groupes devenus vides dans SoftPayroll : masqués ; renvoi vers les paramètres communs */
     if(pn){
       function hideEmpty(){ [].slice.call(pn.querySelectorAll('.submenu')).forEach(function(sm){ var any = [].slice.call(sm.children).some(function(c){ return c.style.display !== 'none' && (c.matches('button.nav-item') || c.matches('.submenu-toggle') || c.matches('.submenu')); }); if(!any){ sm.style.display = 'none'; var t = sm.previousElementSibling; if(t && t.classList.contains('submenu-toggle')) t.style.display = 'none'; } }); }
-      hideEmpty(); hideEmpty(); hideEmpty();
-      var pt = [].slice.call(pn.querySelectorAll('.submenu-toggle')).filter(function(t){ return /Paramétrage/.test(t.textContent); })[0];
-      if(pt){ var psm = pt.nextElementSibling; var l = document.createElement('button'); l.className = 'nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white border-transparent'; l.style.paddingLeft = '40px'; l.style.color = '#93C5FD'; l.textContent = 'Paramètres communs →'; l.addEventListener('click', function(){ switchModule('parametres'); }); psm.insertBefore(l, psm.firstChild); }
-    }
+      hideEmpty(); hideEmpty(); hideEmpty();    }
     var byTxt = {}; nav.querySelectorAll('button.nav-item').forEach(function(b){ byTxt[b.textContent.trim()] = b; });
     if(byTxt['Utilisateurs']){ byTxt['Utilisateurs'].textContent = 'Accès au portail salarié'; byTxt['Accès au portail salarié'] = byTxt['Utilisateurs']; delete byTxt['Utilisateurs']; }
     if(byTxt['Niveaux']){ byTxt['Niveaux'].textContent = 'Niveaux hiérarchiques'; byTxt['Niveaux hiérarchiques'] = byTxt['Niveaux']; delete byTxt['Niveaux']; }
