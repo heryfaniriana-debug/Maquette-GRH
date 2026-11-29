@@ -29913,6 +29913,14 @@ var Payroll = (function(){
     var _sp = window.showPanel; if(typeof _sp === 'function') window.showPanel = function(id){ var r = _sp.apply(this, arguments); var b = nav.querySelector('button.nav-item[data-panel="' + id + '"]'); if(b){ var sm = b.closest('.submenu'); if(sm) openOf(sm); } return r; };
   })();
 
+  /* ----- menus fermés par défaut dans toutes les applications ----- */
+  (function(){
+    function closeAll(root){ [].slice.call((root || document).querySelectorAll('.submenu.open')).forEach(function(s){ s.classList.remove('open'); }); [].slice.call((root || document).querySelectorAll('.chev.open')).forEach(function(c){ c.classList.remove('open'); }); }
+    var _sw = window.switchModule;
+    if(typeof _sw === 'function') window.switchModule = function(){ var r = _sw.apply(this, arguments); closeAll(document.querySelector('nav[id^="nav-"]:not(.hidden)') || document); return r; };
+    closeAll(document);
+  })();
+
   /* ----- barre « Données SoftPayroll » sur les écrans Organisation ----- */
   ['p-niveaux', 'p-organisation'].forEach(function(id){ var s = $(id); if(!s || s.querySelector('.pcm-bar')) return; var d = document.createElement('div'); d.className = 'pcm-bar ' + CARD + ' px-4 py-3 mb-4 flex items-center justify-between'; d.innerHTML = '<div><div class="text-[11px] uppercase tracking-wider text-gray-400">Données SoftPayroll</div><div class="text-[13px] text-slate-700">Société de paie · <b>FANIRY-DEMO — FNR-DEMO</b></div></div><button class="rounded-md border border-gray-300 px-3 py-1.5 text-[12.5px] bg-white hover:bg-gray-50" onclick="PCm.toast(\'Société de paie : FANIRY-DEMO — FNR-DEMO (seule société disponible).\')">Changer</button>'; s.insertBefore(d, s.firstChild); });
 })();
