@@ -27731,20 +27731,18 @@ var Payroll = (function(){
       { l:'Règles de paie', k:[['parametrage/regles-de-paie/composantes', 'Composantes'], ['parametrage/regles-de-paie/modeles-de-bulletin', 'Structures de bulletin'], ['parametrage/regles-de-paie/etapes-de-validation-des-bulletins', 'Étapes de validation des bulletins'], ['parametrage/etablissement-de-cotisation/cotisations', 'Cotisations (organismes)'], ['paie/avances-et-prets/parametres-des-avances-et-prets', 'Avances et prêts']] },
       { l:'Banque', k:[['parametrage/banque/banques', 'Banques'], ['parametrage/banque/comptes-bancaires', 'Comptes bancaires'], ['parametrage/banque/modes-de-paiement', 'Modes de paiement']] },
       { l:'Comptabilité', k:[['parametrage/comptabilite/plan-de-comptes', 'Plan de comptes'], ['parametrage/comptabilite/schemas-comptables', 'Schémas comptables']] } ] },
-    { l:'Personnel', ico:'perso', k:[
-      { l:'Employés', k:[['personnel/employes/fiche-employe', 'Fiche employé'], ['personnel/employes/importation', 'Importation'], ['personnel/employes/affectations', 'Affectations']] } ] },
-    { l:'Éléments du mois', ico:'elem', k:[
-      { l:'Absences et congés', k:[['personnel/absences-et-conges/demande-d-absence', 'Saisie des absences'], ['personnel/absences-et-conges/journal-des-absences', 'Journal des absences'], ['personnel/absences-et-conges/situation-des-conges', 'Situation des congés'], ['personnel/absences-et-conges/situation-des-permissions', 'Situation des permissions'], ['personnel/absences-et-conges/conge-additionnel', 'Congé additionnel']] },
-      { l:'Variables', k:[['paie/preparation/variable-du-mois', 'Variable du mois'], ['paie/preparation/heures-supplementaires', 'Heures supplémentaires'], ['paie/preparation/suspension-de-salaire', 'Blocages de paie']] },
-      { l:'Avances et prêts', k:[['paie/avances-et-prets/avances', 'Avances'], ['paie/avances-et-prets/prets', 'Prêts']] } ] },
-    { l:'Paie', ico:'paie', k:[
-      { l:'Ouverture', k:[['paie/preparation/mois-a-traiter', 'Mois à traiter'], ['paie/preparation/liste-des-employes', 'Salariés du mois']] },
-      { l:'Calcul', k:[['paie/calcul/ecart-net-net-fixe', 'Écart net / net fixe'], ['paie/calcul/calcul-a-l-envers', 'Calcul à l’envers'], ['paie/calcul/simulation', 'Simulation'], ['paie/calcul/preparation', 'Validation de la préparation']] },
+    { l:'Dossiers du personnel', ico:'perso', k:[
+      { l:'Employés', k:[['personnel/employes/fiche-employe', 'Fiche employé'], ['personnel/employes/importation', 'Importation'], ['personnel/employes/affectations', 'Affectations']] },
+      { l:'Absences et congés', k:[['personnel/absences-et-conges/journal-des-absences', 'Journal des absences'], ['personnel/absences-et-conges/situation-des-conges', 'Situation des congés'], ['personnel/absences-et-conges/situation-des-permissions', 'Situation des permissions'], ['personnel/absences-et-conges/conge-additionnel', 'Congé additionnel']] } ] },
+    { l:'Paie du mois', ico:'paie', k:[
+      { l:'Ouvrir le mois', k:[['paie/preparation/mois-a-traiter', 'Mois à traiter'], ['paie/preparation/liste-des-employes', 'Salariés du mois']] },
+      { l:'Saisir', k:[['personnel/absences-et-conges/demande-d-absence', 'Absences'], ['paie/preparation/heures-supplementaires', 'Heures supplémentaires'], ['paie/preparation/variable-du-mois', 'Variable du mois'], ['paie/avances-et-prets/avances', 'Avances'], ['paie/avances-et-prets/prets', 'Prêts'], ['paie/preparation/suspension-de-salaire', 'Blocages de paie']] },
+      { l:'Calculer', k:[['paie/calcul/preparation', 'Validation de la préparation'], ['paie/calcul/ecart-net-net-fixe', 'Écart net / net fixe'], ['paie/calcul/calcul-a-l-envers', 'Calcul à l’envers'], ['paie/calcul/simulation', 'Simulation']] },
       { l:'Bulletins', k:[['paie/bulletins/validation', 'Validation'], ['paie/bulletins/edition', 'Édition']] },
-      { l:'Clôture', k:[['paie/cloture/cloture-et-decloture', 'Clôture et déclôture'], ['paie/cloture/generation-des-ecritures', 'Génération des écritures'], ['paie/cloture/modeles-d-export-txt', 'Modèles d’export TXT']] } ] },
+      { l:'Clôturer', k:[['paie/cloture/cloture-et-decloture', 'Clôture et déclôture'], ['paie/cloture/generation-des-ecritures', 'Génération des écritures'], ['paie/cloture/modeles-d-export-txt', 'Modèles d’export TXT']] },
+      { l:'Déclarer', k:[['etats/etats-de-paie/livre-de-paie', 'Livre de paie'], ['etats/etats-de-paie/ordre-de-virement', 'Ordre de virement'], ['etats/declarations/tableau-des-declarations-fiscales-et-sociales', 'Tableau des déclarations fiscales et sociales'], ['etats/declarations/classeurs-excel', 'Classeurs Excel (création des états)']] } ] },
     { l:'États et documents', ico:'etats', k:[
-      { l:'États de paie', k:[['etats/etats-de-paie/livre-de-paie', 'Livre de paie'], ['etats/etats-de-paie/ordre-de-virement', 'Ordre de virement'], ['etats/etats-de-paie/comparaison-de-rubriques', 'Comparaison de rubriques'], ['etats/etats-de-paie/bilan-social', 'Bilan social'], ['etats/etats-de-paie/masse-salariale', 'Masse salariale'], ['etats/etats-de-paie/tableau-de-bord', 'Tableau de bord'], ['etats/etats-de-paie/personnalisation-modele-d-etat', 'Personnalisation modèle d’état']] },
-      { l:'Déclarations', k:[['etats/declarations/tableau-des-declarations-fiscales-et-sociales', 'Tableau des déclarations fiscales et sociales'], ['etats/declarations/classeurs-excel', 'Classeurs Excel (création des états)']] },
+      { l:'États de paie', k:[['etats/etats-de-paie/comparaison-de-rubriques', 'Comparaison de rubriques'], ['etats/etats-de-paie/bilan-social', 'Bilan social'], ['etats/etats-de-paie/masse-salariale', 'Masse salariale'], ['etats/etats-de-paie/tableau-de-bord', 'Tableau de bord'], ['etats/etats-de-paie/personnalisation-modele-d-etat', 'Personnalisation modèle d’état']] },
       { l:'Attestations', k:[['etats/attestations/creation-d-un-modele', 'Création d’un modèle'], ['etats/attestations/edition-d-un-modele', 'Édition d’un modèle'], ['etats/attestations/gestion-des-archives', 'Gestion des archives']] } ] },
     { l:'Administration', ico:'admin', k:[
       { l:'Utilisateurs et sécurité', k:[['administration/utilisateurs-et-securite/utilisateurs', 'Utilisateurs'], ['administration/utilisateurs-et-securite/groupes', 'Groupes'], ['administration/utilisateurs-et-securite/autorisations', 'Autorisations'], ['administration/utilisateurs-et-securite/menus-personnalises', 'Menus personnalisés'], ['administration/utilisateurs-et-securite/groupes-de-societes-et-projets', 'Groupes de sociétés et projets'], ['administration/utilisateurs-et-securite/mots-de-passe-de-securite', 'Mots de passe de sécurité'], ['administration/utilisateurs-et-securite/utilisateurs-connectes', 'Utilisateurs connectés'], ['administration/utilisateurs-et-securite/historique-des-connexions', 'Historique des connexions']] },
@@ -30343,6 +30341,58 @@ var Payroll = (function(){
     if(path === 'personnel/employes/affectations') add(lk('talpaie'), '⇩ Importer les mouvements SoftTalent', 'Payroll.mvImport()');
   }
   var _r9 = render; render = function(path){ _r9(path); try { yAction(path); } catch(e){} };
+  /* ---------- parcours guidé « Paie du mois » : bandeau d'étapes, étape suivante, plus de renvois entre écrans ---------- */
+  var STEPS = ['Ouvrir', 'Saisir', 'Calculer', 'Bulletins', 'Clôturer', 'Déclarer'];
+  var STEP_OF = { 'paie/preparation/mois-a-traiter':0, 'paie/preparation/liste-des-employes':0, 'personnel/absences-et-conges/demande-d-absence':1, 'paie/preparation/heures-supplementaires':1, 'paie/preparation/variable-du-mois':1, 'paie/avances-et-prets/avances':1, 'paie/avances-et-prets/prets':1, 'paie/preparation/suspension-de-salaire':1, 'paie/calcul/preparation':2, 'paie/calcul/ecart-net-net-fixe':2, 'paie/calcul/calcul-a-l-envers':2, 'paie/calcul/simulation':2, 'paie/bulletins/validation':3, 'paie/bulletins/edition':3, 'paie/cloture/cloture-et-decloture':4, 'paie/cloture/generation-des-ecritures':4, 'paie/cloture/modeles-d-export-txt':4, 'etats/etats-de-paie/livre-de-paie':5, 'etats/etats-de-paie/ordre-de-virement':5, 'etats/declarations/tableau-des-declarations-fiscales-et-sociales':5, 'etats/declarations/classeurs-excel':5 };
+  var STEP_FIRST = ['paie/preparation/mois-a-traiter', 'personnel/absences-et-conges/demande-d-absence', 'paie/calcul/preparation', 'paie/bulletins/validation', 'paie/cloture/cloture-et-decloture', 'etats/etats-de-paie/livre-de-paie'];
+  function stepDone(i){ var tot = EMP.length; return [true, ST.prep || closed(), ST.prep || closed(), closed() || (nVal() === tot && !!ST.edites.all && !!ST.edites.virement), closed(), closed() && !!ST.ecr][i]; }
+  function stepCur(){ for(var i = 0; i < 6; i++) if(!stepDone(i)) return i; return 5; }
+  /* étape suivante : [écran, libellé, raison de blocage ou ''] */
+  function nextOf(path){
+    var tot = EMP.length, ed = !!(ST.edites.all && ST.edites.virement);
+    var M = {
+      'paie/preparation/mois-a-traiter':['paie/preparation/liste-des-employes', 'Salariés du mois', ''],
+      'paie/preparation/liste-des-employes':['personnel/absences-et-conges/demande-d-absence', 'Saisir les éléments du mois', closed() ? 'La période est clôturée : ouvrez le mois suivant.' : ''],
+      'personnel/absences-et-conges/demande-d-absence':['paie/preparation/heures-supplementaires', 'Heures supplémentaires', ''],
+      'paie/preparation/heures-supplementaires':['paie/preparation/variable-du-mois', 'Variable du mois', ''],
+      'paie/preparation/variable-du-mois':['paie/avances-et-prets/avances', 'Avances', ''],
+      'paie/avances-et-prets/avances':['paie/avances-et-prets/prets', 'Prêts', ''],
+      'paie/avances-et-prets/prets':['paie/preparation/suspension-de-salaire', 'Blocages de paie', ''],
+      'paie/preparation/suspension-de-salaire':['paie/calcul/preparation', 'Calculer', ''],
+      'paie/calcul/preparation':['paie/bulletins/validation', 'Valider les bulletins', ST.prep ? '' : 'Validez d’abord la préparation.'],
+      'paie/calcul/ecart-net-net-fixe':['paie/calcul/preparation', 'Validation de la préparation', ''],
+      'paie/calcul/calcul-a-l-envers':['paie/calcul/preparation', 'Validation de la préparation', ''],
+      'paie/calcul/simulation':['paie/calcul/preparation', 'Validation de la préparation', ''],
+      'paie/bulletins/validation':['paie/bulletins/edition', 'Éditer les bulletins', nVal() < tot ? (tot - nVal()) + ' bulletin(s) restent à valider.' : ''],
+      'paie/bulletins/edition':['paie/cloture/cloture-et-decloture', 'Clôturer le mois', ed || closed() ? '' : 'Éditez les bulletins et l’ordre de virement.'],
+      'paie/cloture/cloture-et-decloture':['paie/cloture/generation-des-ecritures', 'Écritures comptables', closed() ? '' : 'Clôturez d’abord le mois.'],
+      'paie/cloture/generation-des-ecritures':['etats/etats-de-paie/livre-de-paie', 'Déclarer', ''],
+      'paie/cloture/modeles-d-export-txt':['etats/etats-de-paie/livre-de-paie', 'Déclarer', ''],
+      'etats/etats-de-paie/livre-de-paie':['etats/etats-de-paie/ordre-de-virement', 'Ordre de virement', ''],
+      'etats/etats-de-paie/ordre-de-virement':['etats/declarations/tableau-des-declarations-fiscales-et-sociales', 'Déclarations', ''],
+      'etats/declarations/tableau-des-declarations-fiscales-et-sociales':['paie/preparation/mois-a-traiter', 'Ouvrir le mois suivant', closed() ? '' : 'Clôturez le mois avant d’ouvrir le suivant.'],
+      'etats/declarations/classeurs-excel':['paie/preparation/mois-a-traiter', 'Ouvrir le mois suivant', closed() ? '' : 'Clôturez le mois avant d’ouvrir le suivant.']
+    };
+    return M[path];
+  }
+  function yFlow(path){
+    var sec = $(pid(path)); if(!sec) return;
+    var s = STEP_OF[path], isDash = path === 'accueil/tableau-de-bord', cur = stepCur();
+    var h = sec.querySelector('h1'), right = null; if(h){ var row = h.parentNode && h.parentNode.parentNode; right = row && row.lastElementChild; if(!right || right === h.parentNode) right = h.parentNode.nextElementSibling; }
+    if(s === undefined && !isDash) return;
+    var strip = sec.querySelector('.p-6 > div'), html = '';
+    if(s !== undefined){
+      html = '<div class="flex items-center gap-2 mb-3 flex-wrap">' + STEPS.map(function(n, i){ var d = stepDone(i), on = i === s; return '<span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px]" style="' + (on ? 'background:#1F1B5C;color:#fff;font-weight:600' : d ? 'background:#ECFDF5;color:#047857' : 'background:#F1F5F9;color:#64748B') + '">' + (d && !on ? '✓' : (i + 1)) + ' ' + n + '</span>' + (i < 5 ? '<span class="text-gray-300">›</span>' : ''); }).join('') + '</div>';
+      var nx = nextOf(path);
+      if(nx){ if(nx[2]) html += '<div class="text-[12px] text-amber-700 mb-3">' + nx[2] + '</div>'; if(right) right.insertAdjacentHTML('beforeend', nx[2] ? '<button disabled title="' + nx[2].replace(/"/g, '&quot;') + '" class="rounded-md px-3 py-1.5 text-[13px] bg-gray-200 text-gray-400 cursor-not-allowed">' + nx[1] + ' →</button>' : '<button onclick="Payroll.go(\'' + nx[0] + '\')" data-next="1" class="' + BP + '">' + nx[1] + ' →</button>'); }
+    }
+    if(isDash && right){ var c = cur === 5 && stepDone(5) ? null : STEP_FIRST[cur]; if(c) right.insertAdjacentHTML('beforeend', '<button onclick="Payroll.go(\'' + c + '\')" class="' + BP + '">Continuer : ' + STEPS[cur].toLowerCase() + ' →</button>'); }
+    if(html && strip) strip.insertAdjacentHTML('afterend', html);
+    /* plus de renvois entre écrans : les outils de calcul passent en menu déroulant, les boutons de saut disparaissent */
+    if(path === 'paie/calcul/preparation' && right){ [].slice.call(right.querySelectorAll('button[onclick*="paie/calcul/"]')).forEach(function(b){ b.parentNode.removeChild(b); }); right.insertAdjacentHTML('afterbegin', yMenu('Outils', [['Écart net / net fixe', 'Payroll.go(\'paie/calcul/ecart-net-net-fixe\')'], ['Calcul à l’envers', 'Payroll.go(\'paie/calcul/calcul-a-l-envers\')'], ['Simulation', 'Payroll.go(\'paie/calcul/simulation\')']])); }
+    if(path === 'paie/preparation/mois-a-traiter'){ [].slice.call(sec.querySelectorAll('button[onclick*="Payroll.go("]')).forEach(function(b){ if(!b.dataset.next) b.parentNode.removeChild(b); }); }
+  }
+  var _r10 = render; render = function(path){ _r10(path); try { yFlow(path); } catch(e){} };
   /* ---------- affichage ---------- */
   var CUR_VIEW = 'accueil/tableau-de-bord';
   function render(path){
