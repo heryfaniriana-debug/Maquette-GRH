@@ -2924,9 +2924,6 @@ renderAppLauncher();
           <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-calendrier">
             <span class="block">Calendrier <span class="text-[10px] bg-red-500 text-white rounded-full px-1.5 py-0.5 align-middle">1</span></span>
           </button>
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-communications">
-            <span class="block">Communications</span>
-          </button>
         </div>
 
         <button class="submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-target="sub-r-embauche">
@@ -4726,54 +4723,6 @@ renderAppLauncher();
           </div>
         </section>
 
-        <!-- ============ R-COMMUNICATIONS (Sélection) ============ -->
-        <section class="panel" id="r-communications">
-          <div class="flex items-start justify-between mb-4">
-            <div><h1 class="text-[17px] font-semibold text-slate-800">Communications</h1><p class="text-[12.5px] text-gray-400 mt-0.5">Centralisez et suivez les échanges avec les candidats</p></div>
-            <button onclick="openModal('modal-message')" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-md px-3 py-1.5 text-[13px]">+ Nouveau message</button>
-          </div>
-          <div class="flex items-center gap-5 border-b border-gray-200 mb-4 text-[12.5px]">
-            <button class="tab-btn pb-2 border-b-2 border-emerald-600 text-emerald-700 font-medium" data-group="comm">Boîte de réception</button>
-            <button class="tab-btn pb-2 text-gray-500" data-group="comm">Modèles</button>
-            <button class="tab-btn pb-2 text-gray-500" data-group="comm">Campagnes</button>
-            <button class="tab-btn pb-2 text-gray-500" data-group="comm">Automatisations</button>
-            <button class="tab-btn pb-2 text-gray-500" data-group="comm">Historique</button>
-            <button class="tab-btn pb-2 text-gray-500" data-group="comm">Paramètres</button>
-          </div>
-          <div class="grid grid-cols-5 gap-3 mb-4">
-            <div class="rounded-lg border border-gray-200 bg-white p-3"><div class="text-[11px] text-gray-400 mb-1">Messages envoyés</div><div class="text-xl font-semibold text-slate-800">18</div></div>
-            <div class="rounded-lg border border-gray-200 bg-white p-3"><div class="text-[11px] text-gray-400 mb-1">Ouvertures uniques</div><div class="text-xl font-semibold text-slate-800">12</div></div>
-            <div class="rounded-lg border border-gray-200 bg-white p-3"><div class="text-[11px] text-gray-400 mb-1">Réponses reçues</div><div class="text-xl font-semibold text-slate-800">6</div></div>
-            <div class="rounded-lg border border-gray-200 bg-white p-3"><div class="text-[11px] text-gray-400 mb-1">En attente</div><div class="text-xl font-semibold text-slate-800">0</div></div>
-            <div class="rounded-lg border border-gray-200 bg-white p-3"><div class="text-[11px] text-gray-400 mb-1">Délivrabilité</div><div class="text-xl font-semibold text-emerald-600">100%</div></div>
-          </div>
-          <div class="grid grid-cols-[1fr_300px] gap-4">
-            <div class="border border-gray-200 rounded-md bg-white">
-              <table class="w-full text-left">
-                <thead><tr class="bg-hdr text-white text-[11px] uppercase tracking-wide"><th class="px-3 py-2 font-medium">Communication</th><th class="px-3 py-2 font-medium">Candidat</th><th class="px-3 py-2 font-medium">Canal</th><th class="px-3 py-2 font-medium">Statut</th><th class="px-3 py-2 font-medium">Envoyé le</th></tr></thead>
-                <tbody class="text-[12.3px] text-gray-700 divide-y divide-gray-100" id="comm-rows">
-                  <tr class="cursor-pointer hover:bg-gray-50 bg-gray-50" onclick="selectMessage(0,this)"><td class="px-3 py-2"><div class="font-medium text-slate-800">Test technique à compléter</div><div class="text-[10.5px] text-gray-400">Bonjour Lucas, merci de compléter le test transm...</div></td><td class="px-3 py-2 flex items-center gap-1.5"><span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 inline-flex items-center justify-center text-[9.5px] font-semibold">TR</span>Lucas Dubois</td><td class="px-3 py-2">✉ EMAIL</td><td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-700 text-[11px]">RÉPONDU</span></td><td class="px-3 py-2">25/08 09:15</td></tr>
-                  <tr class="cursor-pointer hover:bg-gray-50" onclick="selectMessage(1,this)"><td class="px-3 py-2"><div class="font-medium text-slate-800">Invitation à un entretien</div><div class="text-[10.5px] text-gray-400">Bonjour Sophie, nous souhaitons vous rencontrer le...</div></td><td class="px-3 py-2 flex items-center gap-1.5"><span class="w-6 h-6 rounded-full bg-sky-100 text-sky-700 inline-flex items-center justify-center text-[9.5px] font-semibold">LS</span>Sophie Rolland</td><td class="px-3 py-2">✉ EMAIL</td><td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-[11px]">OUVERT</span></td><td class="px-3 py-2">24/08 09:15</td></tr>
-                  <tr class="cursor-pointer hover:bg-gray-50" onclick="selectMessage(2,this)"><td class="px-3 py-2"><div class="font-medium text-slate-800">Suite à votre candidature</div><div class="text-[10.5px] text-gray-400">Bonjour Julien, votre candidature a été présélec...</div></td><td class="px-3 py-2 flex items-center gap-1.5"><span class="w-6 h-6 rounded-full bg-orange-100 text-orange-700 inline-flex items-center justify-center text-[9.5px] font-semibold">AR</span>Julien Leroy</td><td class="px-3 py-2">✉ EMAIL</td><td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px]">ENVOYÉ</span></td><td class="px-3 py-2">23/08 09:15</td></tr>
-                  <tr class="cursor-pointer hover:bg-gray-50" onclick="selectMessage(3,this)"><td class="px-3 py-2"><div class="font-medium text-slate-800">Nous avons bien reçu votre candidature</div><div class="text-[10.5px] text-gray-400">Bonjour Olivier, nous avons reçu votre candidatu...</div></td><td class="px-3 py-2 flex items-center gap-1.5"><span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 inline-flex items-center justify-center text-[9.5px] font-semibold">LA</span>Olivier Durand</td><td class="px-3 py-2">💬 WHATSAPP</td><td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-700 text-[11px]">RÉPONDU</span></td><td class="px-3 py-2">22/08 09:15</td></tr>
-                  <tr class="cursor-pointer hover:bg-gray-50" onclick="selectMessage(4,this)"><td class="px-3 py-2"><div class="font-medium text-slate-800">Proposition d'embauche</div><div class="text-[10.5px] text-gray-400">Félicitations Benoit, nous souhaitons vous fair...</div></td><td class="px-3 py-2 flex items-center gap-1.5"><span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 inline-flex items-center justify-center text-[9.5px] font-semibold">TR</span>Benoit Roux</td><td class="px-3 py-2">✉ EMAIL</td><td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-[11px]">OUVERT</span></td><td class="px-3 py-2">21/08 09:15</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="bg-white border border-gray-200 rounded-md p-4">
-              <div class="flex items-center justify-between mb-3"><span class="text-[13px] font-medium text-slate-700" id="comm-subject">Test technique à compléter</span><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-700 text-[10.5px]" id="comm-badge">RÉPONDU</span></div>
-              <div class="flex items-center gap-2 mb-4"><span class="w-8 h-8 rounded-full bg-purple-100 text-purple-700 inline-flex items-center justify-center text-[11px] font-semibold" id="comm-avatar">TR</span><div><div class="font-medium text-slate-800 text-[12.5px]" id="comm-name">Lucas Dubois</div><div class="text-[11px] text-gray-400" id="comm-email">tiana.ratsimbahiny.18@email.com</div></div></div>
-              <div class="text-[11.5px] text-gray-500 space-y-1.5 mb-4">
-                <div class="flex justify-between"><span>Canal</span><span class="text-slate-700 font-medium" id="comm-canal">EMAIL</span></div>
-                <div class="flex justify-between"><span>Type</span><span class="text-slate-700 font-medium" id="comm-type">TEST_ASSIGNED</span></div>
-                <div class="flex justify-between"><span>Envoyé le</span><span class="text-slate-700 font-medium" id="comm-envoye">25/08/2026 09:15</span></div>
-                <div class="flex justify-between"><span>Statut</span><span class="text-purple-600 font-medium" id="comm-statut">RÉPONDU</span></div>
-              </div>
-              <div class="text-[12px] font-medium text-slate-700 mb-1">Contenu du message</div>
-              <div class="bg-gray-50 border border-gray-200 rounded-md p-3 text-[12px] text-gray-600" id="comm-content">Bonjour Lucas,<br>Merci de compléter le test transmis.</div>
-            </div>
-          </div>
-        </section>
 
         <section class="panel" id="r-etapes-config">
           <div class="flex items-start justify-between mb-4">
@@ -8728,7 +8677,6 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
     'r-fiches-poste':['Préparation','Fiches de poste'], 'r-postes-vacants':['Préparation','Postes vacants'], 'r-offres-emploi':['Préparation',"Offres d'emploi"], 'r-offre-detail':['Préparation',"Offres d'emploi"],
     'r-candidats':['Recrutement','Candidats'], 'r-ocr':['Recrutement',"File d'import"], 'r-candidatures':['Recrutement','Candidatures par poste'],
     'r-matching':['Sélection','Matching CV'], 'r-pipeline':['Sélection','Pipeline recrutement'], 'r-calendrier':['Sélection','Calendrier'], 'r-recaps':['Récapitulatifs','Récapitulatifs'], 'r-recap-designer':['Récapitulatifs','Concepteur de récap'],
-    'r-communications':['Sélection','Communications'],
     
     'r-referentiel':['Paramétrages',''], 'r-etapes-config':['Paramétrages','Étapes de recrutement'], 'r-profils':['Paramétrages','Profils & comptes'], 'r-liaison':['Paramétrages','Liaison SoftAppli'],
     't-dashboard':['softtalent','Tableau de bord'],
@@ -14105,35 +14053,6 @@ function confirmerRattachement(){
   }
 
 
-  // ---- Communications: click a message row to update the detail panel ----
-  const MSG_DATA = [
-    { subject:'Test technique à compléter', badge:'RÉPONDU', badgeClass:'bg-purple-100 text-purple-700', avatar:'TR', avatarColor:'purple', name:'Lucas Dubois', email:'tiana.ratsimbahiny.18@email.com', canal:'EMAIL', type:'TEST_ASSIGNED', envoye:'25/08/2026 09:15', statut:'RÉPONDU', statutColor:'text-purple-600', content:'Bonjour Lucas,<br>Merci de compléter le test transmis.' },
-    { subject:'Invitation à un entretien', badge:'OUVERT', badgeClass:'bg-blue-100 text-blue-700', avatar:'LS', avatarColor:'sky', name:'Sophie Rolland', email:'liva.rolland.24@email.com', canal:'EMAIL', type:'INTERVIEW_SCHEDULED', envoye:'24/08/2026 09:15', statut:'OUVERT', statutColor:'text-blue-600', content:'Bonjour Sophie,<br>Nous souhaitons vous rencontrer le 02/09 à 15:00 en visioconférence.' },
-    { subject:'Suite à votre candidature', badge:'ENVOYÉ', badgeClass:'bg-emerald-100 text-emerald-700', avatar:'AR', avatarColor:'orange', name:'Julien Leroy', email:'andry.rasoamanana.9@email.com', canal:'EMAIL', type:'PRESELECTED', envoye:'23/08/2026 09:15', statut:'ENVOYÉ', statutColor:'text-emerald-600', content:'Bonjour Julien,<br>Votre candidature a été présélectionnée, nous revenons vers vous rapidement.' },
-    { subject:'Nous avons bien reçu votre candidature', badge:'RÉPONDU', badgeClass:'bg-purple-100 text-purple-700', avatar:'LA', avatarColor:'blue', name:'Olivier Durand', email:'lalaina.andrianasolo.15@email.com', canal:'WHATSAPP', type:'APPLICATION_RECEIVED', envoye:'22/08/2026 09:15', statut:'RÉPONDU', statutColor:'text-purple-600', content:'Bonjour Olivier,<br>Nous avons bien reçu votre candidature, merci de votre intérêt.' },
-    { subject:"Proposition d'embauche", badge:'OUVERT', badgeClass:'bg-blue-100 text-blue-700', avatar:'TR', avatarColor:'purple', name:'Benoit Roux', email:'tahina.razanakoto.20@email.com', canal:'EMAIL', type:'HIRED', envoye:'21/08/2026 09:15', statut:'OUVERT', statutColor:'text-blue-600', content:"Félicitations Benoit,<br>Nous souhaitons vous faire une proposition d'embauche." },
-  ];
-  function selectMessage(i, el){
-    const d = MSG_DATA[i]; if(!d) return;
-    document.querySelectorAll('#comm-rows tr').forEach(r=> r.classList.remove('bg-gray-50'));
-    if(el) el.classList.add('bg-gray-50');
-    document.getElementById('comm-subject').textContent = d.subject;
-    const badge = document.getElementById('comm-badge');
-    badge.textContent = d.badge;
-    badge.className = 'px-2 py-0.5 rounded text-[10.5px] '+d.badgeClass;
-    document.getElementById('comm-avatar').textContent = d.avatar;
-    document.getElementById('comm-avatar').className = 'w-8 h-8 rounded-full bg-'+d.avatarColor+'-100 text-'+d.avatarColor+'-700 inline-flex items-center justify-center text-[11px] font-semibold';
-    document.getElementById('comm-name').textContent = d.name;
-    document.getElementById('comm-email').textContent = d.email;
-    document.getElementById('comm-canal').textContent = d.canal;
-    document.getElementById('comm-type').textContent = d.type;
-    document.getElementById('comm-envoye').textContent = d.envoye;
-    const statutEl = document.getElementById('comm-statut');
-    statutEl.textContent = d.statut;
-    statutEl.className = 'font-medium '+d.statutColor;
-    document.getElementById('comm-content').innerHTML = d.content;
-  }
-
 
   // ---- Module switching (SoftTraining / SofRecruit) ----
   const appSwitchBtn = document.getElementById('app-switch-btn');
@@ -16922,34 +16841,50 @@ var EMB = (function(){
     var row = function(label, hint, right){ return '<div class="flex items-center justify-between py-3 border-t border-gray-100 first:border-t-0"><div><div class="text-[13px] text-slate-800">' + esc(label) + '</div>' + (hint ? '<div class="text-[11.5px] text-gray-400">' + hint + '</div>' : '') + '</div><div class="flex items-center gap-3">' + right + '</div></div>'; };
     var tog = function(on, h){ return '<span class="text-[12px] w-20 text-right ' + (on ? 'text-slate-700' : 'text-gray-400') + '">' + (on ? 'Obligatoire' : 'Facultatif') + '</span>' + sw(on, h); };
     var fixed = function(t){ return '<span class="text-[12px] text-gray-400">' + t + '</span>'; };
+    var CI = 'border border-gray-200 rounded-md px-2.5 py-1.5 text-[12.5px] bg-white';
     var fRows = PD.fields.map(function(f, i){
       if(f.sys) return row(f.l, 'Champ fixe : alimente le contrat et le Plan des salariés', fixed(f.k === 'essai' ? 'Facultatif' : f.k === 'fin' ? 'Si CDD, stage ou intérim' : 'Obligatoire'));
-      return row(f.l, '', tog(!!f.req, 'EMB.pField(' + i + ',\'req\',' + (!f.req) + ')'));
-    }).join('');
+      var typ = ['Texte', 'Nombre', 'Date', 'Choix'].map(function(t){ return '<option' + (t === f.type ? ' selected' : '') + '>' + t + '</option>'; }).join('');
+      return '<div class="flex items-center gap-2 py-2.5 border-t border-gray-100"><input class="' + CI + ' flex-1" value="' + esc(f.l) + '" placeholder="Nom du champ" onchange="EMB.pField(' + i + ',\'l\',this.value)">' +
+        '<select class="' + CI + ' w-28" onchange="EMB.pField(' + i + ',\'type\',this.value)">' + typ + '</select>' +
+        (f.type === 'Choix' ? '<input class="' + CI + ' w-56" value="' + esc((f.opts || []).join(', ')) + '" placeholder="Options séparées par des virgules" onchange="EMB.pField(' + i + ',\'opts\',this.value)">' : '') +
+        tog(!!f.req, 'EMB.pField(' + i + ',\'req\',' + (!f.req) + ')') +
+        '<button type="button" onclick="EMB.pFieldDel(' + i + ')" class="text-gray-400 hover:text-red-500" title="Supprimer le champ">🗑</button></div>';
+    }).join('') + '<div class="py-3 border-t border-gray-100"><button type="button" onclick="EMB.pFieldAdd()" class="text-blue-600 text-[12.5px] font-medium">+ Ajouter un champ</button></div>';
     var pRows = PD.pieces.map(function(p, i){
       var on = p.niveau === 'bloquant';
-      return row(p.l, '', tog(on, 'EMB.pPiece(' + i + ',\'niveau\',\'' + (on ? 'facultatif' : 'bloquant') + '\')'));
-    }).join('');
-    host.innerHTML = '<div class="flex items-start justify-between mb-5"><div><h1 class="text-[18px] font-semibold text-slate-800">Embauche : dossier à remplir</h1><p class="text-[12.5px] text-gray-400 mt-1">Les informations et les pièces sont fixes. Indiquez seulement celles qui sont obligatoires ; une embauche se confirme quand tous les éléments obligatoires sont remplis.</p></div><button onclick="EMB.pSave()" class="' + B1 + '">Enregistrer</button></div>' +
-      sec('Informations du candidat', 'Les informations obligatoires doivent être remplies pour confirmer l’embauche.', fRows) +
+      return '<div class="flex items-center gap-2 py-2.5 border-t border-gray-100"><input class="' + CI + ' flex-1" value="' + esc(p.l) + '" placeholder="Nom de la pièce" onchange="EMB.pPiece(' + i + ',\'l\',this.value)">' +
+        tog(on, 'EMB.pPiece(' + i + ',\'niveau\',\'' + (on ? 'facultatif' : 'bloquant') + '\')') +
+        '<button type="button" onclick="EMB.pDel(' + i + ')" class="text-gray-400 hover:text-red-500" title="Supprimer la pièce">🗑</button></div>';
+    }).join('') + '<div class="py-3 border-t border-gray-100"><button type="button" onclick="EMB.pAdd()" class="text-blue-600 text-[12.5px] font-medium">+ Ajouter une pièce</button></div>';
+    host.innerHTML = '<div class="flex items-start justify-between mb-5"><div><h1 class="text-[18px] font-semibold text-slate-800">Embauche : dossier à remplir</h1><p class="text-[12.5px] text-gray-400 mt-1">Créez les champs et les pièces du dossier, et indiquez ceux qui sont obligatoires : une embauche se confirme quand tous les éléments obligatoires sont remplis.</p></div><button onclick="EMB.pSave()" class="' + B1 + '">Enregistrer</button></div>' +
+      sec('Informations du candidat', 'Les champs fixes alimentent le contrat et le Plan des salariés ; les autres sont à votre main.', fRows) +
       sec('Pièces jointes', 'Les pièces obligatoires doivent être reçues pour confirmer l’embauche.', pRows) +
       '<div id="eb-p-err" class="text-[12px] text-red-600 mb-3 hidden"></div>';
   }
   function pField(i, k, v){ var f = PD.fields[i]; if(k === 'opts') f.opts = String(v).split(',').map(function(x){ return x.trim(); }).filter(Boolean); else f[k] = v; if(k === 'type' || k === 'req') renderParams(); }
   function pFieldDel(i){ PD.fields.splice(i, 1); renderParams(); }
-  function pFieldAdd(){ PD.fields.push({ k:'f' + Date.now(), l:'', type:'Texte', req:false, map:'' }); renderParams(); }
-  function pPiece(i, k, v){ PD.pieces[i][k] = v; renderParams(); }
+  function pFieldAdd(){ PD.fields.push({ k:'f' + Date.now() + PD.fields.length, l:'', type:'Texte', req:false, map:'' }); renderParams(); }
+  function pPiece(i, k, v){ PD.pieces[i][k] = v; if(k !== 'l') renderParams(); }
   function pDel(i){ PD.pieces.splice(i, 1); renderParams(); }
-  function pAdd(){ PD.pieces.push({ k:'p' + Date.now(), l:'', niveau:'delai', delai:15 }); renderParams(); }
+  function pAdd(){ PD.pieces.push({ k:'p' + Date.now() + PD.pieces.length, l:'', niveau:'facultatif', delai:0 }); renderParams(); }
   function pRel(k, v){ PD.rel[k] = k === 'alerte' ? v : (parseInt(v, 10) || 0); }
   function pTxt(k, v){ PD[k] = v; }
   function pTpl(t, k, v){ PD[t][k] = v; }
   function pMotifAdd(){ var v = $('eb-p-motif').value.trim(); if(!v || PD.motifs.indexOf(v) > -1) return; PD.motifs.push(v); renderParams(); }
   function pMotifDel(i){ PD.motifs.splice(i, 1); renderParams(); }
   function pSave(){
+    var er = function(m){ var e = $('eb-p-err'); if(e){ e.textContent = m; e.classList.remove('hidden'); } };
+    if(PD.fields.some(function(f){ return !f.sys && !String(f.l).trim(); })) return er('Donnez un nom à chaque champ.');
+    if(PD.pieces.some(function(p){ return !String(p.l).trim(); })) return er('Donnez un nom à chaque pièce.');
+    if(PD.fields.some(function(f){ return !f.sys && f.type === 'Choix' && !(f.opts || []).length; })) return er('Indiquez les options de chaque champ de type Choix.');
     FIELDS_CFG = PD.fields.map(function(f){ return clone(f); });
-    PIECES_CFG = PD.pieces.map(function(p){ return { k:p.k, l:p.l, niveau:p.niveau, delai:0 }; });
-    CANDS.forEach(function(c){ var r = R[c.id]; if(r.hire) return; r.pieces.forEach(function(p){ var cf = PIECES_CFG.filter(function(x){ return x.k === p.k; })[0]; if(cf) p.niveau = cf.niveau; }); });
+    PIECES_CFG = PD.pieces.map(function(p){ return { k:p.k, l:String(p.l).trim(), niveau:p.niveau, delai:0 }; });
+    CANDS.forEach(function(c){ var r = R[c.id]; if(r.hire) return;
+      r.pieces = r.pieces.filter(function(p){ return PIECES_CFG.some(function(x){ return x.k === p.k; }); });
+      PIECES_CFG.forEach(function(cf){ var p = r.pieces.filter(function(x){ return x.k === cf.k; })[0];
+        if(p){ p.niveau = cf.niveau; p.l = cf.l; } else r.pieces.push({ k:cf.k, l:cf.l, niveau:cf.niveau, delai:0, etat:'todo', fichier:'', depose:'', deposeLe:'', demandeLe:'', echeance:'', relances:0, derniere:'', rejet:'', escalade:false, transmis:false }); });
+    });
     PD = null; renderParams(); renderAll(); toast('Paramètres enregistrés : ils s’appliquent aux dossiers en cours.');
   }
 
