@@ -29881,6 +29881,38 @@ var Payroll = (function(){
   });
   Object.keys(R).forEach(function(id){ var s = document.createElement('section'); s.className = 'panel'; s.id = id; host.appendChild(s); });
 
+  /* ----- menu réorganisé : généraux, comptabilité, organisation, RH, plateforme ----- */
+  (function(){
+    var byTxt = {}; nav.querySelectorAll('button.nav-item').forEach(function(b){ byTxt[b.textContent.trim()] = b; });
+    if(byTxt['Niveaux']) byTxt['Niveaux'].textContent = 'Niveaux hiérarchiques';
+    byTxt['Niveaux hiérarchiques'] = byTxt['Niveaux hiérarchiques'] || byTxt['Niveaux']; delete byTxt['Niveaux'];
+    var G = [
+      ['Généraux', 'pcm-gen', ['Pays', 'Devise', 'Signataires', 'Exercice comptable', 'Liste des banques', 'Mode de règlement', 'Formats de compte']],
+      ['Comptabilité', 'pcm-cpt', ['Configuration des plans', 'Saisie des plans']],
+      ['Organisation', 'pcm-org', ['Niveaux de l\'organisation', 'Organisation', 'Lieux de travail', 'Plan des salariés', 'Effectif', 'Niveaux hiérarchiques', 'Services']],
+      ['Ressources humaines', 'pcm-rh', ['~Référentiel RH', 'Calendrier', 'Types de contrat', 'Catégories professionnelles', 'Années d\'expérience', 'Diplômes', 'Domaines d\'étude', 'Langues', 'Certifications', '~Compétences', 'Référentiel', 'Échelle de maîtrise', 'Hard skills', 'Soft skills']],
+      ['Plateforme', 'pcm-pf', ['Liaisons', 'Utilisateurs']],
+      ['Commerce & Stock', 'pcm-com', ['Contenu à venir']]
+    ];
+    var used = [];
+    var frag = document.createDocumentFragment(), groups = [];
+    G.forEach(function(g){
+      var th = document.createElement('button'); th.className = 'submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5'; th.innerHTML = '<span class="flex items-center gap-2.5">' + SVG + g[0].replace('&', '&amp;') + '</span>' + CH;
+      var sm = document.createElement('div'); sm.className = 'submenu pl-11 pr-2'; sm.id = g[1] + '-n';
+      g[2].forEach(function(t){
+        if(t.charAt(0) === '~'){ var l = document.createElement('div'); l.className = 'text-[10.5px] uppercase tracking-wider text-slate-500 mt-2 mb-0.5'; l.textContent = t.slice(1); sm.appendChild(l); return; }
+        var b = byTxt[t]; if(!b){ return; } used.push(b); sm.appendChild(b);
+      });
+      th.addEventListener('click', function(){ sm.classList.toggle('open'); var c = th.querySelector('.chev'); if(c) c.classList.toggle('open'); });
+      frag.appendChild(th); frag.appendChild(sm); groups.push([th, sm]);
+    });
+    [].slice.call(nav.children).forEach(function(c){ nav.removeChild(c); });
+    nav.appendChild(frag);
+    function openOf(sm){ sm.classList.add('open'); var th = sm.previousElementSibling, c = th && th.querySelector('.chev'); if(c) c.classList.add('open'); }
+    nav.addEventListener('click', function(e){ var b = e.target.closest('button.nav-item'); if(!b) return; var sm = b.closest('.submenu'); if(sm) openOf(sm); });
+    var _sp = window.showPanel; if(typeof _sp === 'function') window.showPanel = function(id){ var r = _sp.apply(this, arguments); var b = nav.querySelector('button.nav-item[data-panel="' + id + '"]'); if(b){ var sm = b.closest('.submenu'); if(sm) openOf(sm); } return r; };
+  })();
+
   /* ----- barre « Données SoftPayroll » sur les écrans Organisation ----- */
   ['p-niveaux', 'p-organisation'].forEach(function(id){ var s = $(id); if(!s || s.querySelector('.pcm-bar')) return; var d = document.createElement('div'); d.className = 'pcm-bar ' + CARD + ' px-4 py-3 mb-4 flex items-center justify-between'; d.innerHTML = '<div><div class="text-[11px] uppercase tracking-wider text-gray-400">Données SoftPayroll</div><div class="text-[13px] text-slate-700">Société de paie · <b>FANIRY-DEMO — FNR-DEMO</b></div></div><button class="rounded-md border border-gray-300 px-3 py-1.5 text-[12.5px] bg-white hover:bg-gray-50" onclick="PCm.toast(\'Société de paie : FANIRY-DEMO — FNR-DEMO (seule société disponible).\')">Changer</button>'; s.insertBefore(d, s.firstChild); });
 })();
