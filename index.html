@@ -3144,6 +3144,7 @@ renderAppLauncher();
 <div class="submenu open pl-11 pr-2" id="sub-p-orga">
 <button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="p-niveaux">Niveaux de l'organisation</button>
 <button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="p-organisation">Organisation</button>
+<button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="p-societes">Sociétés et établissements</button>
 <button class="ref-item nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-ref="sites">Lieux de travail</button>
 <button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="t-effectif">Effectif</button>
 <button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="p-plan-salaries">Plan des salariés</button>
@@ -5846,6 +5847,15 @@ renderAppLauncher();
           </div>
         </section>
 
+        <!-- ============ P-SOCIETES (sociétés et établissements, organisation commune) ============ -->
+        <section class="panel" id="p-societes">
+          <div class="flex items-start justify-between mb-4">
+            <div><h1 class="text-[17px] font-semibold text-slate-800">Sociétés et établissements</h1></div>
+            <div class="flex items-center gap-2"><button onclick="Org.openEtab()" class="border border-gray-300 hover:bg-gray-50 text-slate-700 rounded-md px-3 py-1.5 text-[13px]">+ Établissement</button><button onclick="Org.openSoc()" class="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 text-[13px]">+ Société</button></div>
+          </div>
+          <div id="org-soc-list" class="space-y-4"></div>
+        </section>
+
         <!-- ============ P-ORGANISATION ============ -->
                 <section class="panel" id="p-niveaux">
           <div class="flex items-start justify-between mb-4">
@@ -5884,7 +5894,7 @@ renderAppLauncher();
           </div>
           <div class="border border-gray-200 rounded-md bg-white overflow-x-auto">
             <table class="w-full text-left">
-              <thead><tr class="bg-hdr text-white text-[11px] uppercase tracking-wide"><th class="px-3 py-2.5 font-medium">Matricule</th><th class="px-3 py-2.5 font-medium">Salarié</th><th class="px-3 py-2.5 font-medium">Poste</th><th class="px-3 py-2.5 font-medium">Service</th><th class="px-3 py-2.5 font-medium">Département</th><th class="px-3 py-2.5 font-medium">Email</th><th class="px-3 py-2.5 font-medium">Téléphone</th><th class="px-3 py-2.5 font-medium text-right">Actions</th></tr></thead>
+              <thead><tr class="bg-hdr text-white text-[11px] uppercase tracking-wide"><th class="px-3 py-2.5 font-medium">Matricule</th><th class="px-3 py-2.5 font-medium">Salarié</th><th class="px-3 py-2.5 font-medium">Poste</th><th class="px-3 py-2.5 font-medium">Service</th><th class="px-3 py-2.5 font-medium">Département</th><th class="px-3 py-2.5 font-medium">Établissement</th><th class="px-3 py-2.5 font-medium">Email</th><th class="px-3 py-2.5 font-medium">Téléphone</th><th class="px-3 py-2.5 font-medium text-right">Actions</th></tr></thead>
               <tbody id="pl-body" class="text-[12.3px] text-gray-700 divide-y divide-gray-100"></tbody>
             </table>
           </div>
@@ -8846,7 +8856,7 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
   };
 
   const breadcrumbLabels = { 't-competences-poste':['Compétences','Compétences par poste'], 't-competences-situation':['Compétences','Situation individuelle'], 't-evaluations-camp':['Évaluation','Campagne'], 't-evaluations-saisie':['Évaluation','Saisie des résultats'], 'r-eb-candidats':['Embauche','Candidats retenus'], 'r-eb-generer':['Embauche','Plan et dossiers e-RH'], 'r-eb-candidat':['Embauche','Fiche candidat'], 'r-eb-params':['Paramétrages','Embauche : dossier à remplir'], 'e-rapports':['softerh','Rapports'], 'u-recrutement':['Paramétrages','Gestion des utilisateurs'], 'u-formation':['Paramétrages','Gestion des utilisateurs'], 'u-talent':['Paramètres','Gestion des utilisateurs'], 'u-erh':['Paramétrages','Gestion des utilisateurs'], 'u-temps':['Paramétrage','Profils d’accès'], 'tp-collaborateurs':['Paramétrage','Salariés'], 'tp-horaires':['Paramétrage','Horaires et plannings'], 'tp-regles':['Paramétrage','Règles de calcul'], 'tp-pointeuses':['Paramétrage','Pointeuses'], 'tp-circuits':['Paramétrage','Circuits de validation'], 'tp-dashboard':['SoftTime','Tableau de bord'], 'tp-pointages':['Temps de travail','Pointages'], 'tp-presences':['Temps de travail','Présences'], 'tp-heures':['Temps de travail','Heures'], 'tp-ind':['Suivi du temps','Individuel'], 'tp-jour':['Suivi du temps','Journée'], 'tp-sem':['Suivi du temps','Semaine'], 'tp-mois':['Suivi du temps','Mois'], 'tp-etats':['Suivi du temps','États du temps'], 'tp-taches':['Paramétrage','Catégories'], 'tp-recherche':['SoftTime','Recherche'], 'tp-int-types':['Paramétrage','Types d’intervention'], 'tp-ind-etat':['Temps de travail','Indemnités'], 'tp-ind-regles':['Paramétrage','Indemnités'], 'tp-ind-groupes':['Paramétrage','Groupes'], 'tp-traiter':['SoftTime','Validations'], 'tp-sanctions':['Temps de travail','Sanctions'], 'tp-san-regles':['Paramétrage','Règles de sanction'], 'tp-sync':['Paramétrage','Synchronisations'], 'tp-hs':['Temps de travail','Heures supplémentaires'], 'tp-cloture':['Temps de travail','Clôture de période'], 'tp-suivi':['Activités','Réalisation'], 'tp-act-plan':['Activités','Planification'], 'tp-act-ind':['Activités','Individuel'], 'tp-act-etats':['Activités','États des activités'], 'tp-analyse':['Activités','Répartition'], 'tp-rap-pres':['Rapports','Présences'], 'tp-rap-heures':['Rapports','Heures'], 'tp-rap-hs':['Rapports','Heures supplémentaires'], 'tp-rap-act':['Activités','Détail des activités'], 'tp-rap-analyse':['Activités','Analyse croisée'], 'e-mouvements':['Parcours du salarié','Mouvements'], 'r-eb-offres':['Embauche',"Offres d'embauche"], 'r-eb-verif':['Embauche','Vérifications'], 'r-eb-integ':['Embauche','Intégration'],
-    'p-generaux':['Paramètres','Paramètres généraux'], 'p-sites':['Paramètres','Sites'], 'p-etablissements':['Paramètres','Établissements'], 'p-niveaux':['Paramètres','Niveaux de l\'organisation'], 'p-organisation':['Paramètres','Organisation'], 'p-plan-salaries':['Paramètres','Plan des salariés'], 'p-plan-comptes':['Paramètres','Plan des comptes'], 'p-rh':['Paramètres','Ressources humaines'], 'p-logistique':['Paramètres','Logistique'],
+    'p-generaux':['Paramètres','Paramètres généraux'], 'p-sites':['Paramètres','Sites'], 'p-etablissements':['Paramètres','Établissements'], 'p-societes':['Paramètres','Sociétés et établissements'], 'p-niveaux':['Paramètres','Niveaux de l\'organisation'], 'p-organisation':['Paramètres','Organisation'], 'p-plan-salaries':['Paramètres','Plan des salariés'], 'p-plan-comptes':['Paramètres','Plan des comptes'], 'p-rh':['Paramètres','Ressources humaines'], 'p-logistique':['Paramètres','Logistique'],
     'f-dashboard':['softformation','Tableau de bord'],
     'f-themes':['Catalogue','Thèmes de formation'], 'f-formateurs':['Catalogue','Organismes de formation'], 'f-employes':['Catalogue','Fiches formation des collaborateurs'],
     'f-plan-vue-ensemble':['Plan de formation',"Vue d'ensemble"], 'f-plan-cadrage':['Plan de formation','Cadrage annuel'],
@@ -14652,9 +14662,25 @@ function confirmerRattachement(){
     <div class="space-y-3">
       <div><label class="block text-[12px] text-gray-500 mb-1">Nom</label><input id="oe-nom" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div>
       <div><label class="block text-[12px] text-gray-500 mb-1">Code</label><input id="oe-code" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div>
+      <div><label class="block text-[12px] text-gray-500 mb-1">Société</label><select id="oe-soc" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px] bg-white"></select></div>
       <div><label class="block text-[12px] text-gray-500 mb-1">Site (centre de saisie)</label><select id="oe-site" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px] bg-white"></select></div>
     </div>
     <div class="flex justify-end gap-2 mt-5"><button onclick="closeModal('modal-org-etab')" class="border border-gray-300 rounded-md px-3 py-1.5 text-[13px] text-slate-700">Annuler</button><button onclick="Org.saveEtab()" class="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 text-[13px]">Enregistrer</button></div>
+  </div>
+</div>
+<div class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] items-center justify-center z-50" id="modal-org-soc" onclick="if(event.target===this) closeModal('modal-org-soc')">
+  <div class="bg-white rounded-lg shadow-xl w-[520px] max-h-[88vh] overflow-y-auto p-6">
+    <div class="flex items-center justify-between mb-4"><h3 class="text-[15px] font-semibold text-slate-800" id="os2-title">Société</h3><button onclick="closeModal('modal-org-soc')" class="text-gray-400 hover:text-gray-600">✕</button></div>
+    <div class="grid grid-cols-2 gap-3">
+      <div><label class="block text-[12px] text-gray-500 mb-1">Code</label><input id="so-code" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div>
+      <div><label class="block text-[12px] text-gray-500 mb-1">Raison sociale</label><input id="so-nom" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div>
+      <div><label class="block text-[12px] text-gray-500 mb-1">NIF</label><input id="so-nif" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div>
+      <div><label class="block text-[12px] text-gray-500 mb-1">STAT</label><input id="so-stat" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div>
+      <div><label class="block text-[12px] text-gray-500 mb-1">N° employeur CNaPS</label><input id="so-cnaps" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div>
+      <div><label class="block text-[12px] text-gray-500 mb-1">N° adhérent OSTIE</label><input id="so-ostie" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div>
+      <div class="col-span-2"><label class="block text-[12px] text-gray-500 mb-1">Dossier SoftPayroll (facultatif)</label><select id="so-paie" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px] bg-white"><option value="">Aucun (sans paie)</option><option value="PAIE-SW">Softwell Group — dossier de paie</option><option value="PAIE-TOA">Softwell Toamasina — dossier de paie</option></select></div>
+    </div>
+    <div class="flex justify-end gap-2 mt-5"><button onclick="closeModal('modal-org-soc')" class="border border-gray-300 rounded-md px-3 py-1.5 text-[13px] text-slate-700">Annuler</button><button onclick="Org.saveSoc()" class="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 text-[13px]">Enregistrer</button></div>
   </div>
 </div>
 <div class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] items-center justify-center z-50" id="modal-org-site" onclick="if(event.target===this) closeModal('modal-org-site')">
@@ -14688,13 +14714,17 @@ function confirmerRattachement(){
       { id:'s1', code:'CS-TNR', nom:'Antananarivo' },
       { id:'s2', code:'CS-TOA', nom:'Toamasina' }
     ],
+    socs: [
+      { id:'so1', code:'SOFTWELL', nom:'Softwell Group',      nif:'3000123456', stat:'62010 11 2005 0 00123', cnaps:'C-104522', ostie:'O-20871', paie:'PAIE-SW' },
+      { id:'so2', code:'SW-TOA',   nom:'Softwell Toamasina',  nif:'3000765432', stat:'62010 11 2012 0 00456', cnaps:'C-118830', ostie:'O-31204', paie:'' }
+    ],
     etabs: [
-      { id:'e1', code:'ETB-01', nom:'Softwell Group – Siège', site:'s1' },
-      { id:'e2', code:'ETB-02', nom:'Filiale Fianarantsoa',        site:'s1' },
-      { id:'e3', code:'ETB-03', nom:'Filiale Toamasina',           site:'s2' }
+      { id:'e1', code:'ETB-01', nom:'Softwell Group – Siège', site:'s1', soc:'so1' },
+      { id:'e2', code:'ETB-02', nom:'Filiale Fianarantsoa',        site:'s1', soc:'so1' },
+      { id:'e3', code:'ETB-03', nom:'Filiale Toamasina',           site:'s2', soc:'so2' }
     ],
     units: [
-      { id:'u1',  nom:'Direction Générale',     type:'t1', parent:null },
+      { id:'u1',  nom:'Direction Générale',     type:'t1', parent:null, etab:'e1' },
       { id:'a1',  nom:'Assistante de direction',parent:'u1', ass:true },
       { id:'u2',  nom:'Ressources Humaines',    type:'t2', parent:'u1' },
       { id:'u3',  nom:'Finance & Comptabilité', type:'t2', parent:'u1' },
@@ -14703,8 +14733,8 @@ function confirmerRattachement(){
       { id:'u6',  nom:'Commercial',             type:'t2', parent:'u1' },
       { id:'a2',  nom:'Assistante commerciale', parent:'u6', ass:true },
       { id:'u7',  nom:'Opérations',             type:'t2', parent:'u1' },
-      { id:'u8',  nom:'Antenne Fianarantsoa',   type:'t3', parent:'u7' },
-      { id:'u9',  nom:'Antenne Toamasina',      type:'t3', parent:'u7' },
+      { id:'u8',  nom:'Antenne Fianarantsoa',   type:'t3', parent:'u7', etab:'e2' },
+      { id:'u9',  nom:'Antenne Toamasina',      type:'t3', parent:'u7', etab:'e3' },
       { id:'p_dg',    nom:'Directeur Général',         parent:'u1', poste:true, chef:true },
       { id:'p_rrh',   nom:'Responsable RH',            parent:'u2', poste:true, chef:true },
       { id:'p_paie',  nom:'Chargé(e) de paie',         parent:'u2', poste:true },
@@ -14747,6 +14777,7 @@ function confirmerRattachement(){
   const U = id => ORG.units.find(u => u.id === id);
   const E = id => ORG.etabs.find(e => e.id === id);
   const S = id => ORG.sites.find(s => s.id === id);
+  const SO = id => ORG.socs.find(s => s.id === id);
   const isP = u => !!(u && (u.ass || u.poste));            // un poste (ou assistant) n'est pas une unité
   const kids = id => ORG.units.filter(u => u.parent === id && !isP(u));
   const assOf = id => ORG.units.filter(u => u.parent === id && u.ass);
@@ -14764,12 +14795,15 @@ function confirmerRattachement(){
     }
     return null;
   }
+  // établissement d'une unité : le sien, sinon celui du plus proche parent qui en porte un (la société s'en déduit)
+  function etabOf(unitId){ var x = unitId ? U(unitId) : null, n = 0; while(x && n++ < 50){ if(x.etab && E(x.etab)) return E(x.etab); x = x.parent ? U(x.parent) : null; } return null; }
   function upType(unitId, rx){ var x = unitId ? U(unitId) : null, n = 0; while(x && n++ < 50){ var t = TY(x.type); if(t && rx.test(t.nom)) return x; x = x.parent ? U(x.parent) : null; } return null; }
   function locate(pid){
     var p = U(pid); if(!p || !isP(p)) return null;
     var rp = respPoste(p), h = rp ? holders(rp.id) : [];
     var sv = upType(p.parent, /^service$/i), dp = upType(p.parent, /^d[eé]partement$/i);
-    return { poste:p.nom, unite:(U(p.parent) || {}).nom || '', service: sv ? sv.nom : '', departement: dp ? dp.nom : '',
+    var eb = etabOf(p.parent), sc = eb ? SO(eb.soc) : null;
+    return { poste:p.nom, unite:(U(p.parent) || {}).nom || '', service: sv ? sv.nom : '', departement: dp ? dp.nom : '', etablissement: eb ? eb.nom : '', societe: sc ? sc.nom : '',
              respPoste: rp ? rp.nom : '', responsable: h[0] ? fullName(h[0]) : '', titulaires: holders(pid).map(fullName) };
   }
   function desc(id){ let r = []; kids(id).forEach(k => { r.push(k.id); r = r.concat(desc(k.id)); }); return r; }
@@ -14800,7 +14834,7 @@ function confirmerRattachement(){
     $('org-v-arbre').classList.toggle('hidden', ORG.vue !== 'arbre');
     $('org-v-graphique').classList.toggle('hidden', ORG.vue !== 'graphique');
     ORG.vue === 'arbre' ? renderTree() : renderChart();
-    renderDetail(); renderEtabs(); renderSites(); renderPlan(); renderNiveaux();
+    renderDetail(); renderEtabs(); renderSites(); renderSocs(); renderPlan(); renderNiveaux();
   }
 
   /* Arbre */
@@ -14853,6 +14887,7 @@ function confirmerRattachement(){
       '<div><label class="' + lbl + '">Libellé</label><input id="od-nom" class="' + inp + '" value="' + esc(u.nom) + '"></div>' +
       (post ? '' : '<div><label class="' + lbl + '">Type <span id="od-niv" class="text-gray-400">· niveau ' + reqLevel(par) + '</span></label><select id="od-type" onchange="Org.typeChange(this)" class="' + inp + ' bg-white">' + typeOpts(reqLevel(par), u.type) + '<option value="__new">＋ Nouveau type…</option></select></div>') +
       '<div class="' + (post ? '' : 'col-span-2') + '"><label class="' + lbl + '">Rattachée à</label><select id="od-parent"' + (post ? '' : ' onchange="Org.parentChange()"') + ' class="' + inp + ' bg-white">' + opts(parents, u.parent, post ? null : (lvl(u) === 1 || !desc(u.id).length ? '— Aucune (racine) —' : null)) + '</select></div>' +
+      (post ? '' : '<div class="col-span-2"><label class="' + lbl + '">Établissement <span class="text-gray-400">· ' + (function(){ var eb = etabOf(u.id), so = eb ? SO(eb.soc) : null; return eb ? esc(eb.nom) + (so ? ' — ' + esc(so.nom) : '') : 'aucun'; })() + '</span></label><select id="od-etab" class="' + inp + ' bg-white">' + opts(ORG.etabs, u.etab, par ? '— Hérité de « ' + esc(par.nom) + ' » —' : '— Aucun —') + '</select></div>') +
       (u.poste ? '<label class="col-span-2 flex items-center gap-2 text-[12.5px] text-gray-700"><input type="checkbox" id="od-chef"' + (u.chef ? ' checked' : '') + '> Responsable de l\'unité</label>' : '') + '</div>';
     if(post) h += '<div class="mb-5"><div class="text-[12px] text-gray-500 mb-1">Occupé par</div>' + (hs.length ? hs.map(s => '<div class="text-[12.5px] text-slate-800">' + esc(fullName(s)) + ' <span class="text-gray-400">· ' + esc(s.mat) + '</span></div>').join('') : '<div class="text-[12.5px] text-amber-600">Vacant <span class="text-gray-400">— à renseigner dans le Plan des salariés</span></div>') + '</div>';
     h += '<div class="flex items-center justify-between pt-4 border-t border-gray-100"><div class="flex items-center gap-4">' +
@@ -14874,6 +14909,7 @@ function confirmerRattachement(){
       u.type = t.id;
     }
     u.nom = nom; u.parent = par;
+    if($('od-etab')){ if($('od-etab').value) u.etab = $('od-etab').value; else delete u.etab; }
     if(u.poste && $('od-chef')){ u.chef = $('od-chef').checked; if(u.chef) ORG.units.forEach(x => { if(x.poste && x.id !== u.id && x.parent === u.parent) x.chef = false; }); }
     if(u.parent) ORG.collapsed[u.parent] = false;
     render();
@@ -14912,9 +14948,10 @@ function confirmerRattachement(){
       const l = locate(s.poste) || {}, p = U(s.poste);
       return '<tr class="hover:bg-gray-50"><td class="px-3 py-2.5 text-gray-500">' + esc(s.mat) + '</td><td class="px-3 py-2.5 font-medium text-slate-800 whitespace-nowrap">' + esc(fullName(s)) + (s.dossier === false ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px]">Dossier à créer</span>' : '') + (s.sorti ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-[10px]">Sorti le ' + dtFr(s.sorti) + '</span>' : '') + '</td>' +
         '<td class="px-3 py-2.5">' + (p ? esc(p.nom) : (s.sorti ? '<span class="text-gray-400">—</span>' : '<span class="text-amber-600">Sans poste</span>')) + '</td><td class="px-3 py-2.5">' + (l.service ? esc(l.service) : '<span class="text-gray-300">—</span>') + '</td><td class="px-3 py-2.5">' + (l.departement ? esc(l.departement) : '<span class="text-gray-300">—</span>') + '</td>' +
+        '<td class="px-3 py-2.5">' + (l.etablissement ? esc(l.etablissement) + (ORG.socs.length > 1 && l.societe ? '<div class="text-[10.5px] text-gray-400">' + esc(l.societe) + '</div>' : '') : '<span class="text-gray-300">—</span>') + '</td>' +
         '<td class="px-3 py-2.5 text-gray-500">' + esc(s.email) + '</td><td class="px-3 py-2.5 text-gray-500 whitespace-nowrap">' + esc(s.tel) + '</td>' +
         '<td class="px-3 py-2.5 text-right whitespace-nowrap">' + (window.PortailAcces ? PortailAcces.rowAction(s.id) : '') + '<button onclick="Org.openSal(\'' + s.id + '\')" class="text-blue-600 text-[11.5px] mr-3">Modifier</button><button onclick="Org.delSal(\'' + s.id + '\')" class="text-red-500 text-[11.5px]">Supprimer</button></td></tr>';
-    }).join('') || '<tr><td colspan="8" class="px-3 py-8 text-center text-gray-400">Aucun salarié.</td></tr>';
+    }).join('') || '<tr><td colspan="9" class="px-3 py-8 text-center text-gray-400">Aucun salarié.</td></tr>';
   }
   let salEdit = null;
   function salInfo(){
@@ -14951,8 +14988,8 @@ function confirmerRattachement(){
   /* Établissements */
   function renderEtabs(){
     $('org-etab-body').innerHTML = ORG.etabs.map(e => {
-      const s = S(e.site);
-      return '<tr class="hover:bg-gray-50"><td class="px-3 py-2.5 text-gray-500">' + esc(e.code) + '</td><td class="px-3 py-2.5 font-medium text-slate-800">' + esc(e.nom) + '</td><td class="px-3 py-2.5">' + (s ? esc(s.nom) : '<span class="text-amber-600">Non rattaché</span>') + '</td>' +
+      const s = S(e.site), so = SO(e.soc);
+      return '<tr class="hover:bg-gray-50"><td class="px-3 py-2.5 text-gray-500">' + esc(e.code) + '</td><td class="px-3 py-2.5 font-medium text-slate-800">' + esc(e.nom) + (so ? ' <span class="text-[11px] text-gray-400">· ' + esc(so.nom) + '</span>' : '') + '</td><td class="px-3 py-2.5">' + (s ? esc(s.nom) : '<span class="text-amber-600">Non rattaché</span>') + '</td>' +
         '<td class="px-3 py-2.5 text-right"><button onclick="Org.openEtab(\'' + e.id + '\')" class="text-blue-600 text-[11.5px] mr-3">Modifier</button><button onclick="Org.delEtab(\'' + e.id + '\')" class="text-red-500 text-[11.5px]">Supprimer</button></td></tr>';
     }).join('') || '<tr><td colspan="4" class="px-3 py-6 text-center text-gray-400">Aucun établissement.</td></tr>';
   }
@@ -14962,19 +14999,61 @@ function confirmerRattachement(){
     $('oe-title').textContent = e ? 'Modifier l\'établissement' : 'Nouvel établissement';
     $('oe-nom').value = e ? e.nom : ''; $('oe-code').value = e ? e.code : '';
     $('oe-site').innerHTML = opts(ORG.sites, e && e.site);
+    $('oe-soc').innerHTML = opts(ORG.socs, e && e.soc);
     openModal('modal-org-etab');
   }
   function saveEtab(){
     const nom = $('oe-nom').value.trim(), code = $('oe-code').value.trim().toUpperCase();
     if(!nom || !code){ alert('Le nom et le code sont obligatoires.'); return; }
     if(ORG.etabs.some(x => x.id !== ORG.etabEdit && x.code === code)){ alert('Ce code existe déjà.'); return; }
-    const d = { nom: nom, code: code, site: $('oe-site').value };
+    if(!$('oe-soc').value){ alert('Choisissez la société de l\'établissement.'); return; }
+    const d = { nom: nom, code: code, site: $('oe-site').value, soc: $('oe-soc').value };
     if(ORG.etabEdit) Object.assign(E(ORG.etabEdit), d); else ORG.etabs.push(Object.assign({ id:'e' + Date.now() }, d));
     closeModal('modal-org-etab'); render();
   }
   function delEtab(id){
+    const n = ORG.units.filter(u => u.etab === id).length;
+    if(n){ alert('Cet établissement est porté par ' + n + ' unité' + (n > 1 ? 's' : '') + ' de l\'organisation. Rattachez-les à un autre établissement d\'abord.'); return; }
     if(!confirm('Supprimer cet établissement ?')) return;
     ORG.etabs = ORG.etabs.filter(e => e.id !== id); render();
+  }
+
+  /* Sociétés : entité juridique, racine de l'organisation ; la paie est un lien facultatif */
+  function renderSocs(){
+    const box = $('org-soc-list'); if(!box) return;
+    box.innerHTML = ORG.socs.map(so => {
+      const es = ORG.etabs.filter(e => e.soc === so.id);
+      const nb = ORG.salaries.filter(s => { const eb = etabOf((U(s.poste) || {}).parent); return eb && eb.soc === so.id; }).length;
+      const f = (l, v) => '<div><div class="text-[10.5px] text-gray-400">' + l + '</div><div class="text-[12.5px] text-slate-800">' + (v ? esc(v) : '<span class="text-gray-300">—</span>') + '</div></div>';
+      return '<div class="bg-white border border-gray-200 rounded-lg"><div class="flex items-center justify-between px-4 py-3 border-b border-gray-100"><div><span class="text-[14px] font-semibold text-slate-800">' + esc(so.nom) + '</span> <span class="text-[11px] text-gray-400">' + esc(so.code) + ' · ' + nb + ' salarié' + (nb > 1 ? 's' : '') + '</span></div>' +
+        '<div><button onclick="Org.openSoc(\'' + so.id + '\')" class="text-blue-600 text-[11.5px] mr-3">Modifier</button><button onclick="Org.delSoc(\'' + so.id + '\')" class="text-red-500 text-[11.5px]">Supprimer</button></div></div>' +
+        '<div class="grid grid-cols-5 gap-3 px-4 py-3">' + f('NIF', so.nif) + f('STAT', so.stat) + f('CNaPS', so.cnaps) + f('OSTIE', so.ostie) + f('Dossier SoftPayroll', so.paie ? ({ 'PAIE-SW':'Softwell Group', 'PAIE-TOA':'Softwell Toamasina' }[so.paie] || so.paie) : '') + '</div>' +
+        '<table class="w-full text-left"><thead><tr class="bg-hdr text-white text-[11px] uppercase tracking-wide"><th class="px-3 py-2 font-medium">Code</th><th class="px-3 py-2 font-medium">Établissement</th><th class="px-3 py-2 font-medium">Site</th><th class="px-3 py-2 font-medium text-right">Actions</th></tr></thead><tbody class="text-[12.3px] text-gray-700 divide-y divide-gray-100">' +
+        (es.map(e => '<tr class="hover:bg-gray-50"><td class="px-3 py-2 text-gray-500">' + esc(e.code) + '</td><td class="px-3 py-2 font-medium text-slate-800">' + esc(e.nom) + '</td><td class="px-3 py-2">' + (S(e.site) ? esc(S(e.site).nom) : '—') + '</td><td class="px-3 py-2 text-right"><button onclick="Org.openEtab(\'' + e.id + '\')" class="text-blue-600 text-[11.5px] mr-3">Modifier</button><button onclick="Org.delEtab(\'' + e.id + '\')" class="text-red-500 text-[11.5px]">Supprimer</button></td></tr>').join('') || '<tr><td colspan="4" class="px-3 py-4 text-center text-gray-400">Aucun établissement.</td></tr>') +
+        '</tbody></table></div>';
+    }).join('') || '<div class="text-[12.5px] text-gray-400">Aucune société.</div>';
+  }
+  let socEdit = null;
+  function openSoc(id){
+    socEdit = id || null; const so = id ? SO(id) : null;
+    $('os2-title').textContent = so ? 'Modifier la société' : 'Nouvelle société';
+    const v = (i, x) => { $(i).value = x == null ? '' : x; };
+    v('so-code', so && so.code); v('so-nom', so && so.nom); v('so-nif', so && so.nif); v('so-stat', so && so.stat); v('so-cnaps', so && so.cnaps); v('so-ostie', so && so.ostie); v('so-paie', so && so.paie);
+    openModal('modal-org-soc');
+  }
+  function saveSoc(){
+    const g = i => $(i).value.trim(), code = g('so-code').toUpperCase();
+    if(!code || !g('so-nom')){ alert('Le code et la raison sociale sont obligatoires.'); return; }
+    if(ORG.socs.some(x => x.id !== socEdit && x.code === code)){ alert('Ce code existe déjà.'); return; }
+    const d = { code: code, nom: g('so-nom'), nif: g('so-nif'), stat: g('so-stat'), cnaps: g('so-cnaps'), ostie: g('so-ostie'), paie: $('so-paie').value };
+    if(socEdit) Object.assign(SO(socEdit), d); else ORG.socs.push(Object.assign({ id:'so' + Date.now() }, d));
+    closeModal('modal-org-soc'); render();
+  }
+  function delSoc(id){
+    const n = ORG.etabs.filter(e => e.soc === id).length;
+    if(n){ alert('Cette société a ' + n + ' établissement' + (n > 1 ? 's' : '') + '. Supprimez-les ou rattachez-les à une autre société d\'abord.'); return; }
+    if(!confirm('Supprimer cette société ?')) return;
+    ORG.socs = ORG.socs.filter(s => s.id !== id); render();
   }
 
   /* Sites */
@@ -15084,7 +15163,7 @@ function confirmerRattachement(){
   }
 
   window.Org = { nvAddLevel: nvAddLevel, nvAddType: nvAddType, nvDel: nvDel, typeNom: typeNom, typeColor: (id, v) => { TY(id).couleur = v; render(); }, typeDel: typeDel, typeChange: typeChange, parentChange: parentChange, setVue: v => { ORG.vue = v; render(); }, save: save, del: del, addChild: id => create(id, 'unit'), addPoste: id => create(id, 'poste'), addAss: id => create(id, 'ass'), addTop: addTop, renderPlan: renderPlan, openSal: openSal, saveSal: saveSal, delSal: delSal, salInfo: salInfo,
-    openEtab: openEtab, saveEtab: saveEtab, delEtab: delEtab, openSite: openSite, saveSite: saveSite, delSite: delSite };
+    openSoc: openSoc, saveSoc: saveSoc, delSoc: delSoc, openEtab: openEtab, saveEtab: saveEtab, delEtab: delEtab, openSite: openSite, saveSite: saveSite, delSite: delSite };
   window.Plan = {
     postes: () => allPostes().map(p => ({ id:p.id, nom:p.nom, ass:!!p.ass, chef:!!p.chef, unite:(U(p.parent) || {}).nom || '' })),
     locate: locate,
@@ -30890,10 +30969,11 @@ var Payroll = (function(){
     var byTxt = {}; nav.querySelectorAll('button.nav-item').forEach(function(b){ byTxt[b.textContent.trim()] = b; });
     if(byTxt['Utilisateurs']){ byTxt['Utilisateurs'].textContent = 'Accès au portail salarié'; byTxt['Accès au portail salarié'] = byTxt['Utilisateurs']; delete byTxt['Utilisateurs']; }
     if(byTxt['Niveaux']){ byTxt['Niveaux'].textContent = 'Niveaux hiérarchiques'; byTxt['Niveaux hiérarchiques'] = byTxt['Niveaux']; delete byTxt['Niveaux']; }
+    if(byTxt['Établissements']){ byTxt['Établissements'].textContent = 'Fiches établissement (paie)'; byTxt['Fiches établissement (paie)'] = byTxt['Établissements']; delete byTxt['Établissements']; }
     var G = [
       ['Généraux', 'pcm-gen', ['Pays', 'Devise', 'Signataires', 'Exercice comptable', 'Liste des banques', 'Comptes bancaires', 'Mode de règlement', 'Formats de compte', 'Numérotation']],
       ['Comptabilité', 'pcm-cpt', ['Configuration des plans', 'Saisie des plans']],
-      ['Organisation', 'pcm-org', ['Niveaux de l\'organisation', 'Organisation', 'Lieux de travail', 'Établissements', 'Fonctions', 'Plan des salariés', 'Effectif', 'Niveaux hiérarchiques', 'Services']],
+      ['Organisation', 'pcm-org', ['Niveaux de l\'organisation', 'Organisation', 'Sociétés et établissements', 'Lieux de travail', 'Fiches établissement (paie)', 'Fonctions', 'Plan des salariés', 'Effectif', 'Niveaux hiérarchiques', 'Services']],
       ['Ressources humaines', 'pcm-rh', ['~Référentiel RH', 'Calendrier', 'Types de contrat', 'Catégories professionnelles', 'Années d\'expérience', 'Civilités', 'États civils', 'Diplômes', 'Domaines d\'étude', 'Langues', 'Certifications', '~Temps de travail', 'Types d\'absence', 'Jours travaillés', 'Heures supplémentaires', '~Fiche salarié', 'Champs de la fiche salarié', 'Informations libres', '~Compétences', 'Référentiel', 'Échelle de maîtrise', 'Hard skills', 'Soft skills']],
       ['Plateforme', 'pcm-pf', ['~Sociétés et projets', 'Sociétés de paie', 'Sociétés et licences', 'Groupes de sociétés et projets', '~Accès', 'Comptes utilisateurs', 'Groupes', 'Autorisations', 'Menus personnalisés', 'Utilisateurs connectés', 'Historique des connexions', 'Accès au portail salarié', '~Applications', 'Liaisons']],
       ['Commerce & Stock', 'pcm-com', ['Contenu à venir']]
