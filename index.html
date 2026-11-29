@@ -30266,6 +30266,25 @@ var Payroll = (function(){
   }
   var _r7 = render; render = function(path){ _r7(path); try { yClean($(pid(path)), path); } catch(e){} };
   var _go7 = go; go = function(p){ if(p !== CUR_VIEW) ST.pn = null; return _go7.apply(this, arguments); };
+  /* ---------- import réel des lots SoftTime : heures supplémentaires (liaison SoftTime → SoftPayroll) et absences non payées ---------- */
+  integrer = function(){
+    var L = lots().filter(function(l){ return !ST.integres[l.id]; });
+    if(!L.length){ A.toast('Aucun lot SoftTime à intégrer.'); return; }
+    if(closed() || ST.prep){ A.toast('Saisie verrouillée : annulez la préparation (ou rouvrez la période) pour intégrer les lots.'); return; }
+    var H = 0, J = 0, rej = 0; SIMV[CUR] = SIMV[CUR] || {};
+    L.forEach(function(l){
+      (l.ok && l.ok.length ? l.ok : l.lines || []).forEach(function(x){
+        var s = SIM.filter(function(q){ return q.mat === x.mat; })[0]; if(!s){ rej++; return; }
+        var o = SIMV[CUR][x.mat] = SIMV[CUR][x.mat] || {};
+        if(x.rub === 'hse' && lk('tmpaie')){ o.hs130 = (o.hs130 || 0) + x.qte; o.hsSrc = 'SoftTime'; H += x.qte; }
+        else if((x.rub === 'hsi' || x.rub === 'nuit' || x.rub === 'dimf') && lk('tmpaie')){ o.hs150 = (o.hs150 || 0) + x.qte; o.hsSrc = 'SoftTime'; H += x.qte; }
+        else if(x.rub === 'absnp' && lk('tmabs')){ var key = x.mat + '|' + CUR + '|SoftTime|' + l.id; if(!ABS.some(function(a){ return a.key === key; })){ var d = new Date(+CUR.slice(0, 4), +CUR.slice(5) - 1, 20, 12), q = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); ABS.unshift({ id:ABS.length + 1, emp:x.mat, type:'Absence Injustifiée', du:dfr(q), au:dfr(q), j:x.qte, st:'Approuvée', src:'SoftTime', key:key }); J += x.qte; } }
+      });
+      ST.integres[l.id] = true;
+    });
+    syncEmp(); jl('Création', L.length + ' lot(s) SoftTime intégré(s)', 'Paie');
+    A.toast(L.length + ' lot(s) intégré(s) : ' + String(H).replace('.', ',') + ' h supplémentaires, ' + String(J).replace('.', ',') + ' j d’absence non payée' + (rej ? ', ' + rej + ' ligne(s) rejetée(s) (matricule inconnu)' : '') + '.'); again();
+  };
   /* ---------- affichage ---------- */
   var CUR_VIEW = 'accueil/tableau-de-bord';
   function render(path){
