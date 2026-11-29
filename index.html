@@ -15881,6 +15881,7 @@ function confirmerRattachement(){
     var rb = $('valider-attente-body'); if(rb) rb.insertAdjacentHTML('afterbegin', rh);
     if(typeof updateValiderCount === 'function') updateValiderCount();
     closeModal('modal-nouvelle-demande-absence');
+    if(window.TempsPortal && TempsPortal.renderAll){ try { TempsPortal.renderAll(); } catch(e){} }
     $('dabs-comm').value = ''; $('dabs-urgent').checked = false;
     alert('Votre demande d\'absence (' + objet + ', ' + detail + ') a été envoyée. ' + USER.nom.split(' ')[0] + ', elle apparaît maintenant dans « Demandes d\'absence » côté RH.');
   }
@@ -26850,14 +26851,16 @@ var TableKit = (function(){
         var b = '', last = 0; nums.forEach(function(p){ if(p - last > 1) b += '<span>…</span>'; b += btn(p, p, false, p === st.page); last = p; });
         pg.innerHTML = '<span>' + (from + 1) + '–' + Math.min(to, vis.length) + ' sur ' + vis.length + '</span><div class="tk-pb">' + btn('‹ Précédent', st.page - 1, st.page === 1) + b + btn('Suivant ›', st.page + 1, st.page === pages) + '</div>'; pg.style.display = '';
       } else { pg.innerHTML = ''; pg.style.display = 'none'; }
+      t._tkN = tb.rows.length;
     }
+    t._tkApply = apply;
     bar.querySelector('input').addEventListener('input', function(){ st.q = norm(this.value); st.page = 1; apply(); });
     bar.querySelector('select').addEventListener('change', function(){ st.size = +this.value; st.page = 1; apply(); });
     bar.querySelector('.tk-fb').addEventListener('click', function(){ st.f = !st.f; this.setAttribute('aria-pressed', st.f); fr.style.display = st.f ? '' : 'none'; if(!st.f){ st.col = {}; [].slice.call(fr.querySelectorAll('input')).forEach(function(i){ i.value = ''; }); apply(); } });
     pg.addEventListener('click', function(e){ var b = e.target.closest('button[data-p]'); if(!b || b.disabled) return; st.page = +b.dataset.p; apply(); });
     apply();
   }
-  function scan(){ [].slice.call(document.querySelectorAll('table:not([data-tk])')).forEach(function(t){ try { if(eligible(t)) enhance(t); else t.dataset.tk = 'x'; } catch(e){} }); }
+  function scan(){ [].slice.call(document.querySelectorAll('table[data-tk="1"]')).forEach(function(t){ try { if(t._tkApply && t.tBodies[0] && t.tBodies[0].rows.length !== t._tkN) t._tkApply(); } catch(e){} }); [].slice.call(document.querySelectorAll('table:not([data-tk])')).forEach(function(t){ try { if(eligible(t)) enhance(t); else t.dataset.tk = 'x'; } catch(e){} }); }
   function plan(){ clearTimeout(timer); timer = setTimeout(scan, 150); }
   document.addEventListener('DOMContentLoaded', function(){ new MutationObserver(plan).observe(document.body, { childList:true, subtree:true }); plan(); });
   return { scan:scan };
