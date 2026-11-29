@@ -6442,23 +6442,17 @@ renderAppLauncher();
         </button>
         <button onclick="selectEmailTemplate('creneau-candidat')" class="email-item w-full text-left px-4 py-3 border-b border-gray-100 hover:bg-gray-50" data-email="creneau-candidat">
           <div class="flex items-center justify-between mb-0.5"><span class="text-[12.5px] font-semibold text-slate-800">SofRecruit</span><span class="text-[10.5px] text-gray-400">Auto</span></div>
-          <div class="text-[12.5px] text-slate-700 font-medium mb-0.5">📅 Proposition de créneau (candidat)</div>
-          <div class="text-[11.5px] text-gray-400 truncate">Merci de choisir un créneau d'entretien parmi les 3 proposés...</div>
-        </button>
-        <button onclick="selectEmailTemplate('creneau-validateur')" class="email-item w-full text-left px-4 py-3 border-b border-gray-100 hover:bg-gray-50" data-email="creneau-validateur">
-          <div class="flex items-center justify-between mb-0.5"><span class="text-[12.5px] font-semibold text-slate-800">SofRecruit</span><span class="text-[10.5px] text-gray-400">Auto</span></div>
-          <div class="text-[12.5px] text-slate-700 font-medium mb-0.5">🧑‍💼 Créneau — validateur externe</div>
-          <div class="text-[11.5px] text-gray-400 truncate">Vous êtes sollicité(e) pour un entretien, merci de proposer un créneau...</div>
-        </button>
-        <button onclick="selectEmailTemplate('indisponible')" class="email-item w-full text-left px-4 py-3 border-b border-gray-100 hover:bg-gray-50" data-email="indisponible">
-          <div class="flex items-center justify-between mb-0.5"><span class="text-[12.5px] font-semibold text-slate-800">SofRecruit</span><span class="text-[10.5px] text-gray-400">Auto</span></div>
-          <div class="text-[12.5px] text-slate-700 font-medium mb-0.5">⚠️ Candidat indisponible (manager)</div>
-          <div class="text-[11.5px] text-gray-400 truncate">Le candidat n'est disponible à aucun des créneaux proposés...</div>
+          <div class="text-[12.5px] text-slate-700 font-medium mb-0.5">📅 Convocation à l'entretien (candidat)</div>
+          <div class="text-[11.5px] text-gray-400 truncate">Vous êtes convoqué(e) à un entretien : date, heure et responsable...</div>
         </button>
         <button onclick="selectEmailTemplate('decision')" class="email-item w-full text-left px-4 py-3 border-b border-gray-100 hover:bg-gray-50" data-email="decision">
           <div class="flex items-center justify-between mb-0.5"><span class="text-[12.5px] font-semibold text-slate-800">SofRecruit</span><span class="text-[10.5px] text-gray-400">Auto</span></div>
-          <div class="text-[12.5px] text-slate-700 font-medium mb-0.5">✅ Décision finale de recrutement</div>
-          <div class="text-[11.5px] text-gray-400 truncate">Le rapport d'entretien et la décision finale sont disponibles...</div>
+          <div class="text-[12.5px] text-slate-700 font-medium mb-0.5">📝 Compte-rendu d'entretien (responsable)</div>
+          <div class="text-[11.5px] text-gray-400 truncate">Le jour de l'entretien : décision et commentaire, directement dans l'e-mail...</div>$1
+        <button onclick="selectEmailTemplate('compte-rendu-lien')" class="email-item w-full text-left px-4 py-3 border-b border-gray-100 hover:bg-gray-50" data-email="compte-rendu-lien">
+          <div class="flex items-center justify-between mb-0.5"><span class="text-[12.5px] font-semibold text-slate-800">SofRecruit</span><span class="text-[10.5px] text-gray-400">Auto</span></div>
+          <div class="text-[12.5px] text-slate-700 font-medium mb-0.5">📝 Compte-rendu d'entretien — formulaire complet</div>
+          <div class="text-[11.5px] text-gray-400 truncate">Le compte-rendu comporte plusieurs champs : ouvrez le formulaire...</div>
         </button>
         <button onclick="selectEmailTemplate('formulaire-distance')" class="email-item w-full text-left px-4 py-3 border-b border-gray-100 hover:bg-gray-50" data-email="formulaire-distance">
           <div class="flex items-center justify-between mb-0.5"><span class="text-[12.5px] font-semibold text-slate-800">SoftTalent</span><span class="text-[10.5px] text-gray-400">Auto</span></div>
@@ -6573,90 +6567,36 @@ renderAppLauncher();
         </div>
 
         <div class="max-w-xl mx-auto py-8 px-6 hidden" id="email-preview-creneau-candidat">
-          <div class="text-[11px] text-gray-400 mb-3">SofRecruit — le candidat choisit son créneau parmi ceux proposés par RH</div>
+          <div class="text-[11px] text-gray-400 mb-3">SofRecruit — le RH a fixé la date et l'heure : le candidat est informé, sans choix à faire</div>
           <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
             <div class="px-5 py-4 text-[12.5px] text-gray-500 border-b border-gray-100">
               <div><span class="text-gray-400">De :</span> SofRecruit &lt;noreply@softwell.mg&gt;</div>
               <div><span class="text-gray-400">À :</span> Julien Dupont</div>
-              <div><span class="text-gray-400">Objet :</span> Choisissez votre créneau d'entretien</div>
+              <div><span class="text-gray-400">Objet :</span> Convocation à votre entretien</div>
             </div>
-            <div id="epcc-etat-choix" class="px-5 py-5">
-              <p class="text-[13px] text-gray-700 mb-4">Bonjour Julien Dupont,<br><br>Merci de choisir un créneau d'1 heure parmi les propositions ci-dessous pour votre entretien "Développeur React Senior" :</p>
-              <div class="space-y-2 mb-2">
-                <button onclick="choisirCreneauCandidatInline(this,'Mardi 10/09 — 10h00 à 11h00')" class="w-full text-left border border-gray-200 hover:border-blue-400 hover:bg-blue-50 rounded-md px-3 py-2.5 text-[13px] text-slate-700">Mardi 10/09 — 10h00 à 11h00</button>
-                <button onclick="choisirCreneauCandidatInline(this,'Mercredi 11/09 — 14h00 à 15h00')" class="w-full text-left border border-gray-200 hover:border-blue-400 hover:bg-blue-50 rounded-md px-3 py-2.5 text-[13px] text-slate-700">Mercredi 11/09 — 14h00 à 15h00</button>
-                <button onclick="choisirCreneauCandidatInline(this,'Jeudi 12/09 — 09h00 à 10h00')" class="w-full text-left border border-gray-200 hover:border-blue-400 hover:bg-blue-50 rounded-md px-3 py-2.5 text-[13px] text-slate-700">Jeudi 12/09 — 09h00 à 10h00</button>
+            <div class="px-5 py-5">
+              <p class="text-[13px] text-gray-700 mb-4">Bonjour Julien Dupont,<br><br>Vous êtes convoqué(e) à un entretien pour le poste "Développeur React Senior" :</p>
+              <div class="bg-gray-50 border border-gray-200 rounded-md p-3 text-[12.5px] mb-3">
+                <div><span class="text-gray-400">Date :</span> Mardi 10/09/2026</div>
+                <div><span class="text-gray-400">Heure :</span> 10h00 (durée 1 heure)</div>
+                <div><span class="text-gray-400">Avec :</span> Admin SoftAppli</div>
               </div>
-              <button onclick="marquerCandidatIndisponibleInline()" class="text-[11.5px] text-gray-400 hover:text-gray-600 underline mt-1">Aucun de ces créneaux ne me convient</button>
-            </div>
-            <div id="epcc-etat-confirme" class="hidden px-5 py-8 text-center">
-              <div class="text-[28px] mb-2">✓</div>
-              <div class="text-[14px] font-medium text-slate-800 mb-1">Créneau confirmé : <span id="epcc-creneau-choisi"></span></div>
-              <p class="text-[12.5px] text-gray-400">Le recruteur et le manager sont notifiés. RH reste en copie et peut consulter l'historique dans le pipeline.</p>
+              <p class="text-[12.5px] text-gray-400">En cas d'empêchement, répondez à ce message : le RH vous recontactera.</p>
             </div>
           </div>
         </div>
 
-        <div class="max-w-xl mx-auto py-8 px-6 hidden" id="email-preview-creneau-validateur">
-          <div class="text-[11px] text-gray-400 mb-3">SofRecruit — un interviewer hors SoftERH renseigne lui-même la date/heure</div>
-          <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
-            <div class="px-5 py-4 text-[12.5px] text-gray-500 border-b border-gray-100">
-              <div><span class="text-gray-400">De :</span> SofRecruit &lt;noreply@softwell.mg&gt;</div>
-              <div><span class="text-gray-400">À :</span> Évaluateur externe</div>
-              <div><span class="text-gray-400">Objet :</span> Proposez un créneau d'entretien</div>
-            </div>
-            <div id="epcv-etat-choix" class="px-5 py-5">
-              <p class="text-[13px] text-gray-700 mb-4">Bonjour, merci de renseigner directement votre disponibilité pour l'entretien de <b>Charlotte Morin</b> (DevOps Engineer) :</p>
-              <div class="grid grid-cols-2 gap-3 mb-4">
-                <div><label class="block text-[11.5px] text-gray-500 mb-1">Date</label><input type="date" id="epcv-date" class="w-full border border-gray-200 rounded-md px-2 py-1.5 text-[13px]"></div>
-                <div><label class="block text-[11.5px] text-gray-500 mb-1">Heure</label><input type="time" id="epcv-heure" class="w-full border border-gray-200 rounded-md px-2 py-1.5 text-[13px]"></div>
-              </div>
-              <label class="block text-[11.5px] text-gray-500 mb-1">Durée</label>
-              <select id="epcv-duree" class="w-full border border-gray-200 rounded-md px-2 py-1.5 text-[13px] mb-4"><option>30 minutes</option><option selected>1 heure</option><option>1h30</option></select>
-              <button onclick="validerCreneauValidateurInline()" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-md py-2.5 text-[13.5px] font-medium">Valider ce créneau</button>
-            </div>
-            <div id="epcv-etat-confirme" class="hidden px-5 py-8 text-center">
-              <div class="text-[28px] mb-2">✓</div>
-              <div class="text-[14px] font-medium text-slate-800 mb-1">Créneau transmis</div>
-              <p class="text-[12.5px] text-gray-400">Le candidat a été notifié de ce créneau. RH reste en copie.</p>
-            </div>
-          </div>
-        </div>
 
-        <div class="max-w-xl mx-auto py-8 px-6 hidden" id="email-preview-indisponible">
-          <div class="text-[11px] text-gray-400 mb-3">SofRecruit — le manager est notifié et peut reprogrammer</div>
-          <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
-            <div class="px-5 py-4 text-[12.5px] text-gray-500 border-b border-gray-100">
-              <div><span class="text-gray-400">De :</span> SofRecruit &lt;noreply@softwell.mg&gt;</div>
-              <div><span class="text-gray-400">À :</span> Manager recruteur</div>
-              <div><span class="text-gray-400">Objet :</span> Candidat indisponible</div>
-            </div>
-            <div id="epci-etat-notif" class="px-5 py-5">
-              <p class="text-[13px] text-gray-700 mb-4">Bonjour, <b>Julien Dupont</b> n'est disponible à aucun des créneaux proposés pour son entretien "Développeur React Senior".</p>
-              <div class="rounded-md border border-gray-200 bg-gray-50 text-gray-500 text-[12px] px-3 py-2 mb-4">RH est en copie de cet e-mail et peut consulter l'historique complet des échanges dans le pipeline du candidat.</div>
-              <button onclick="reprogrammerEntretienInline()" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-md py-2.5 text-[13.5px] font-medium">🔁 Reprogrammer — proposer de nouveaux créneaux</button>
-            </div>
-            <div id="epci-etat-reprogramme" class="hidden px-5 py-8 text-center">
-              <div class="text-[28px] mb-2">✓</div>
-              <div class="text-[14px] font-medium text-slate-800 mb-1">Nouveaux créneaux envoyés au candidat</div>
-              <p class="text-[12.5px] text-gray-400">Le candidat va recevoir une nouvelle proposition de créneaux.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="max-w-xl mx-auto py-8 px-6 hidden" id="email-preview-decision">
-          <div class="text-[11px] text-gray-400 mb-3">SofRecruit — le responsable joint un rapport et statue le jour J</div>
+<div class="max-w-xl mx-auto py-8 px-6 hidden" id="email-preview-decision">
+          <div class="text-[11px] text-gray-400 mb-3">SofRecruit — le responsable statue directement dans l'e-mail le jour de l'entretien (décision et commentaire seulement)</div>
           <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
             <div class="px-5 py-4 text-[12.5px] text-gray-500 border-b border-gray-100">
               <div><span class="text-gray-400">De :</span> SofRecruit &lt;noreply@softwell.mg&gt;</div>
               <div><span class="text-gray-400">À :</span> Responsable d'entretien</div>
-              <div><span class="text-gray-400">Objet :</span> Décision d'entretien — le jour J</div>
+              <div><span class="text-gray-400">Objet :</span> Compte-rendu d'entretien — à remplir aujourd'hui</div>
             </div>
             <div id="epdr-etat-form" class="px-5 py-5">
-              <p class="text-[13px] text-gray-700 mb-4">Bonjour, l'entretien de <b>Mathis Dupont</b> (Développeur React Senior) a lieu aujourd'hui. Merci de statuer une fois terminé :</p>
-              <label class="block text-[11.5px] text-gray-500 mb-1">Rapport d'entretien (optionnel)</label>
-              <label class="flex items-center justify-center gap-2 border border-dashed border-gray-300 rounded-md py-3 text-[12.5px] text-gray-500 cursor-pointer hover:bg-gray-50 mb-3">⭱ Joindre un fichier<input type="file" class="hidden" onchange="document.getElementById('epdr-fichier-nom').textContent = this.files[0] ? this.files[0].name : 'Aucun fichier'"></label>
-              <div id="epdr-fichier-nom" class="text-[11px] text-gray-400 -mt-2 mb-3">Aucun fichier</div>
+              <p class="text-[13px] text-gray-700 mb-4">Bonjour, l'entretien de <b>Mathis Dupont</b> (Développeur React Senior) a lieu aujourd'hui. Une fois terminé, indiquez votre décision et un commentaire ci-dessous, sans quitter ce message :</p>
               <label class="block text-[11.5px] text-gray-500 mb-1">Commentaire</label>
               <textarea id="epdr-commentaire" class="w-full border border-gray-200 rounded-md px-3 py-2 text-[13px] h-20 mb-3" placeholder="Vos observations sur l'entretien..."></textarea>
               <label class="block text-[11.5px] text-gray-500 mb-1">Décision</label>
@@ -6676,7 +6616,23 @@ renderAppLauncher();
           </div>
         </div>
 
-        <div class="max-w-xl mx-auto py-8 px-6 hidden" id="email-preview-formulaire-distance">
+        <div class="max-w-xl mx-auto py-8 px-6 hidden" id="email-preview-compte-rendu-lien">
+          <div class="text-[11px] text-gray-400 mb-3">SofRecruit — quand le compte-rendu comporte plusieurs champs (grille, pièce jointe…), l'e-mail contient un lien vers le formulaire complet</div>
+          <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+            <div class="px-5 py-4 text-[12.5px] text-gray-500 border-b border-gray-100">
+              <div><span class="text-gray-400">De :</span> SofRecruit &lt;noreply@softwell.mg&gt;</div>
+              <div><span class="text-gray-400">À :</span> Responsable d'entretien</div>
+              <div><span class="text-gray-400">Objet :</span> Compte-rendu d'entretien — formulaire à remplir</div>
+            </div>
+            <div class="px-5 py-5">
+              <p class="text-[13px] text-gray-700 mb-4">Bonjour, l'entretien de <b>Charlotte Morin</b> (DevOps Engineer) a lieu aujourd'hui. Le compte-rendu comporte une grille d'évaluation et une pièce jointe : merci de remplir le formulaire complet.</p>
+              <div class="text-center"><button onclick="alert('Ouverture du formulaire complet de compte-rendu (simulation).')" class="inline-block bg-blue-600 hover:bg-blue-700 text-white rounded-md px-5 py-2.5 text-[13.5px] font-medium">Ouvrir le formulaire de compte-rendu</button></div>
+            </div>
+          </div>
+        </div>
+
+
+$1
           <div class="text-[11px] text-gray-400 mb-3">SoftTalent — c'est ce que reçoit et voit l'évaluateur quand un formulaire est envoyé « à distance »</div>
           <div class="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm mb-3">
             <div class="px-5 py-4 text-[12.5px] text-gray-500 border-b border-gray-100">
@@ -6804,62 +6760,13 @@ renderAppLauncher();
   </div>
 </div>
 
-<!-- ============ MODAL PROPOSITION DE CRÉNEAU — CANDIDAT (SofRecruit) ============ -->
+<!-- ============ MODAL CONVOCATION À L'ENTRETIEN — CANDIDAT (SofRecruit) ============ -->
 <div class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] items-center justify-center z-50" id="modal-email-creneau-candidat" onclick="if(event.target===this) closeModal('modal-email-creneau-candidat')">
   <div class="bg-white rounded-lg shadow-xl w-[460px] p-0 overflow-hidden">
-    <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-gray-50"><h3 class="text-[13.5px] font-semibold text-slate-700">📅 Choisissez votre créneau d'entretien</h3><button onclick="closeModal('modal-email-creneau-candidat')" class="text-gray-400 hover:text-gray-600">✕</button></div>
-    <div id="cc-etat-choix" class="px-5 py-5">
-      <p class="text-[13px] text-gray-700 mb-4">Bonjour Julien Dupont,<br><br>Merci de choisir un créneau d'1 heure parmi les propositions ci-dessous pour votre entretien "Développeur React Senior" :</p>
-      <div class="space-y-2 mb-2">
-        <button onclick="choisirCreneauCandidat(this,'Mardi 10/09 — 10h00')" class="w-full text-left border border-gray-200 hover:border-blue-400 hover:bg-blue-50 rounded-md px-3 py-2.5 text-[13px] text-slate-700">Mardi 10/09 — 10h00 à 11h00</button>
-        <button onclick="choisirCreneauCandidat(this,'Mercredi 11/09 — 14h00')" class="w-full text-left border border-gray-200 hover:border-blue-400 hover:bg-blue-50 rounded-md px-3 py-2.5 text-[13px] text-slate-700">Mercredi 11/09 — 14h00 à 15h00</button>
-        <button onclick="choisirCreneauCandidat(this,'Jeudi 12/09 — 09h00')" class="w-full text-left border border-gray-200 hover:border-blue-400 hover:bg-blue-50 rounded-md px-3 py-2.5 text-[13px] text-slate-700">Jeudi 12/09 — 09h00 à 10h00</button>
-      </div>
-      <button onclick="marquerCandidatIndisponible()" class="text-[11.5px] text-gray-400 hover:text-gray-600 underline mt-1">Aucun de ces créneaux ne me convient</button>
-    </div>
-    <div id="cc-etat-confirme" class="hidden px-5 py-6 text-center">
-      <div class="text-[28px] mb-2">✓</div>
-      <div class="text-[14px] font-medium text-slate-800 mb-1">Créneau confirmé : <span id="cc-creneau-choisi"></span></div>
-      <p class="text-[12.5px] text-gray-400">Le recruteur et le manager sont notifiés. RH reste en copie et peut consulter l'historique dans le pipeline.</p>
-    </div>
-  </div>
-</div>
-
-<!-- ============ MODAL CRÉNEAU — VALIDATEUR EXTERNE (SofRecruit) ============ -->
-<div class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] items-center justify-center z-50" id="modal-email-creneau-validateur" onclick="if(event.target===this) closeModal('modal-email-creneau-validateur')">
-  <div class="bg-white rounded-lg shadow-xl w-[440px] p-0 overflow-hidden">
-    <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-gray-50"><h3 class="text-[13.5px] font-semibold text-slate-700">🧑‍💼 Proposez un créneau d'entretien</h3><button onclick="closeModal('modal-email-creneau-validateur')" class="text-gray-400 hover:text-gray-600">✕</button></div>
-    <div id="cv-etat-choix" class="px-5 py-5">
-      <p class="text-[13px] text-gray-700 mb-4">Bonjour, merci de renseigner directement votre disponibilité pour l'entretien de <b>Charlotte Morin</b> (DevOps Engineer) :</p>
-      <div class="grid grid-cols-2 gap-3 mb-4">
-        <div><label class="block text-[11.5px] text-gray-500 mb-1">Date</label><input type="date" id="cv-date" class="w-full border border-gray-200 rounded-md px-2 py-1.5 text-[13px]"></div>
-        <div><label class="block text-[11.5px] text-gray-500 mb-1">Heure</label><input type="time" id="cv-heure" class="w-full border border-gray-200 rounded-md px-2 py-1.5 text-[13px]"></div>
-      </div>
-      <label class="block text-[11.5px] text-gray-500 mb-1">Durée</label>
-      <select id="cv-duree" class="w-full border border-gray-200 rounded-md px-2 py-1.5 text-[13px] mb-4"><option>30 minutes</option><option selected>1 heure</option><option>1h30</option></select>
-      <button onclick="validerCreneauValidateur()" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-md py-2.5 text-[13.5px] font-medium">Valider ce créneau</button>
-    </div>
-    <div id="cv-etat-confirme" class="hidden px-5 py-6 text-center">
-      <div class="text-[28px] mb-2">✓</div>
-      <div class="text-[14px] font-medium text-slate-800 mb-1">Créneau transmis</div>
-      <p class="text-[12.5px] text-gray-400">Le candidat a été notifié de ce créneau. RH reste en copie.</p>
-    </div>
-  </div>
-</div>
-
-<!-- ============ MODAL CANDIDAT INDISPONIBLE — MANAGER (SofRecruit) ============ -->
-<div class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] items-center justify-center z-50" id="modal-email-candidat-indisponible" onclick="if(event.target===this) closeModal('modal-email-candidat-indisponible')">
-  <div class="bg-white rounded-lg shadow-xl w-[440px] p-0 overflow-hidden">
-    <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-gray-50"><h3 class="text-[13.5px] font-semibold text-slate-700">⚠️ Candidat indisponible</h3><button onclick="closeModal('modal-email-candidat-indisponible')" class="text-gray-400 hover:text-gray-600">✕</button></div>
-    <div id="ci-etat-notif" class="px-5 py-5">
-      <p class="text-[13px] text-gray-700 mb-4">Bonjour, <b>Julien Dupont</b> n'est disponible à aucun des créneaux proposés pour son entretien "Développeur React Senior".</p>
-      <div class="rounded-md border border-gray-200 bg-gray-50 text-gray-500 text-[12px] px-3 py-2 mb-4">RH est en copie de cet e-mail et peut consulter l'historique complet des échanges dans le pipeline du candidat.</div>
-      <button onclick="reprogrammerEntretien()" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-md py-2.5 text-[13.5px] font-medium">🔁 Reprogrammer — proposer de nouveaux créneaux</button>
-    </div>
-    <div id="ci-etat-reprogramme" class="hidden px-5 py-6 text-center">
-      <div class="text-[28px] mb-2">✓</div>
-      <div class="text-[14px] font-medium text-slate-800 mb-1">Nouveaux créneaux envoyés au candidat</div>
-      <p class="text-[12.5px] text-gray-400">Le candidat va recevoir une nouvelle proposition de créneaux.</p>
+    <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-gray-50"><h3 class="text-[13.5px] font-semibold text-slate-700">📅 Convocation à votre entretien</h3><button onclick="closeModal('modal-email-creneau-candidat')" class="text-gray-400 hover:text-gray-600">✕</button></div>
+    <div class="px-5 py-5">
+      <p class="text-[13px] text-gray-700 mb-4">Bonjour Julien Dupont,<br><br>Vous êtes convoqué(e) à un entretien pour le poste "Développeur React Senior" :</p>
+      <div class="bg-gray-50 border border-gray-200 rounded-md p-3 text-[12.5px]"><div><span class="text-gray-400">Date :</span> Mardi 10/09/2026</div><div><span class="text-gray-400">Heure :</span> 10h00 (durée 1 heure)</div><div><span class="text-gray-400">Avec :</span> Admin SoftAppli</div></div>
     </div>
   </div>
 </div>
@@ -6867,12 +6774,9 @@ renderAppLauncher();
 <!-- ============ MODAL DÉCISION FINALE DE RECRUTEMENT (SofRecruit) ============ -->
 <div class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] items-center justify-center z-50" id="modal-email-decision-recrutement" onclick="if(event.target===this) closeModal('modal-email-decision-recrutement')">
   <div class="bg-white rounded-lg shadow-xl w-[460px] p-0 overflow-hidden">
-    <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-gray-50"><h3 class="text-[13.5px] font-semibold text-slate-700">✅ Décision d'entretien — le jour J</h3><button onclick="closeModal('modal-email-decision-recrutement')" class="text-gray-400 hover:text-gray-600">✕</button></div>
+    <div class="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-gray-50"><h3 class="text-[13.5px] font-semibold text-slate-700">📝 Compte-rendu d'entretien — à remplir aujourd'hui</h3><button onclick="closeModal('modal-email-decision-recrutement')" class="text-gray-400 hover:text-gray-600">✕</button></div>
     <div id="dr-etat-form" class="px-5 py-5">
-      <p class="text-[13px] text-gray-700 mb-4">Bonjour, l'entretien de <b>Mathis Dupont</b> (Développeur React Senior) a lieu aujourd'hui. Merci de statuer une fois terminé :</p>
-      <label class="block text-[11.5px] text-gray-500 mb-1">Rapport d'entretien (optionnel)</label>
-      <label class="flex items-center justify-center gap-2 border border-dashed border-gray-300 rounded-md py-3 text-[12.5px] text-gray-500 cursor-pointer hover:bg-gray-50 mb-3">⭱ Joindre un fichier<input type="file" class="hidden" onchange="document.getElementById('dr-fichier-nom').textContent = this.files[0] ? this.files[0].name : 'Aucun fichier'"></label>
-      <div id="dr-fichier-nom" class="text-[11px] text-gray-400 -mt-2 mb-3">Aucun fichier</div>
+      <p class="text-[13px] text-gray-700 mb-4">Bonjour, l'entretien de <b>Mathis Dupont</b> (Développeur React Senior) a lieu aujourd'hui. Une fois terminé, indiquez votre décision et un commentaire ci-dessous, sans quitter ce message :</p>
       <label class="block text-[11.5px] text-gray-500 mb-1">Commentaire</label>
       <textarea id="dr-commentaire" class="w-full border border-gray-200 rounded-md px-3 py-2 text-[13px] h-20 mb-3" placeholder="Vos observations sur l'entretien..."></textarea>
       <label class="block text-[11.5px] text-gray-500 mb-1">Décision</label>
@@ -9247,8 +9151,7 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
     { id:'col1', nom:'Présélection', type:'Décision', responsable:'RH', couleur:'#455D9C', duree:'48 heures', momentNotification:'Immédiat (à la réception)', voirHistorique:false,
       champsValidation:[ { label:'Commentaire', type:'Texte', obligatoire:false } ],
       config:{ actions:[ {label:'Accepté', destination:'col2'}, {label:'Refusé', destination:null} ] } },
-    { id:'col2', nom:'Entretien RH', type:'Rencontre', responsable:'RH', couleur:'#a855f7', duree:'7 jours', momentNotification:'Immédiat (à la réception)', planificationActive:true, acteurRealisation:'RH', voirHistorique:true,
-      champsProposition:[ { label:'Créneau proposé 1 (date + heure)', type:'Date', obligatoire:true } ],
+    { id:'col2', nom:'Entretien RH', type:'Rencontre', responsable:'RH', couleur:'#a855f7', duree:'7 jours', momentNotification:'Immédiat (à la réception)', acteurRealisation:'RH', voirHistorique:true,
       champsCompteRendu:[ { label:'Grille d\'évaluation', type:'Upload', obligatoire:false } ],
       config:{ actions:[ {label:'Favorable', destination:'col3'}, {label:'Défavorable', destination:null} ] } },
     { id:'col3', nom:'Formulaire en ligne', type:'Formulaire', responsable:'RH', couleur:'#14b8a6', duree:'48 heures', momentNotification:'Immédiat (à la réception)', voirHistorique:true,
@@ -9259,8 +9162,7 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
       choixFormulaire:'Par défaut', dureeValidite:'72 heures', relanceHeures:24,
       champsValidation:[],
       config:{ formulaire:'Test technique', colonneComplete:'col5', colonneNonRecue:null } },
-    { id:'col5', nom:'Entretien Manager', type:'Rencontre', responsable:'Manager', couleur:'#f97316', duree:'7 jours', momentNotification:'Immédiat (à la réception)', planificationActive:true, acteurRealisation:'Manager', voirHistorique:true,
-      champsProposition:[ { label:'Créneau proposé 1 (date + heure)', type:'Date', obligatoire:true } ],
+    { id:'col5', nom:'Entretien Manager', type:'Rencontre', responsable:'Manager', couleur:'#f97316', duree:'7 jours', momentNotification:'Immédiat (à la réception)', acteurRealisation:'Manager', voirHistorique:true,
       champsCompteRendu:[ { label:'Commentaire', type:'Texte', obligatoire:false } ],
       config:{ actions:[ {label:'Favorable', destination:'col6'}, {label:'Défavorable', destination:null} ] } },
     { id:'col6', nom:'Proposition', type:'Décision', responsable:'RH', couleur:'#10b981', duree:'7 jours', momentNotification:'Immédiat (à la réception)', voirHistorique:true,
@@ -9275,12 +9177,12 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
     { id:'pc1', nom:'Julien Dupont', poste:'Développeur React Senior', date:'24/06/2026', score:56, colonneId:'col1', statutFormulaire:null, statutAction:null, statutEntretien:null, historique:[] },
     { id:'pc2', nom:'Raphael Dubois', poste:'Développeur Fullstack', date:'01/07/2026', score:64, colonneId:'col1', statutFormulaire:null, statutAction:null, statutEntretien:null, historique:[] },
     { id:'pc3', nom:'Lucas Laurent', poste:'Développeur Fullstack', date:'26/06/2026', score:70, colonneId:'col2', statutFormulaire:null, statutAction:null, statutEntretien:null, historique:[ { date:'25/06/2026', etape:'Présélection', decision:'Accepté', commentaire:'Bon profil, à rencontrer.' } ] },
-    { id:'pc4', nom:'Charlotte Morin', poste:'DevOps Engineer', date:'03/07/2026', score:78, colonneId:'col2', statutFormulaire:null, statutAction:null, statutEntretien:'propose', historique:[ { date:'02/07/2026', etape:'Présélection', decision:'Accepté', commentaire:'' } ] },
+    { id:'pc4', nom:'Charlotte Morin', poste:'DevOps Engineer', date:'03/07/2026', score:78, colonneId:'col2', statutFormulaire:null, statutAction:null, statutEntretien:'fixe', dateEntretien:'2026-12-04', heureEntretien:'10:00', responsableEntretien:'Admin SoftAppli', historique:[ { date:'02/07/2026', etape:'Présélection', decision:'Accepté', commentaire:'' } ] },
     { id:'pc5', nom:'Sylvain Muller', poste:'Comptable', date:'20/06/2026', score:60, colonneId:'col3', statutFormulaire:'envoye', statutAction:null, statutEntretien:null, historique:[] },
     { id:'pc6', nom:'Bastien Fontaine', poste:'Technicien Support', date:'22/06/2026', score:55, colonneId:'col3', statutFormulaire:'a_envoyer', statutAction:null, statutEntretien:null, historique:[] },
     { id:'pc7', nom:'Romain Roux', poste:'Gestionnaire Logistique', date:'27/06/2026', score:77, colonneId:'col4', statutFormulaire:'complete', statutAction:null, statutEntretien:null, historique:[] },
     { id:'pc8', nom:'Mathis Dupont', poste:'Développeur React Senior', date:'04/07/2026', score:85, colonneId:'col4', statutFormulaire:'complete', statutAction:null, statutEntretien:null, historique:[] },
-    { id:'pc9', nom:'Camille Durand', poste:'DevOps Engineer', date:'28/06/2026', score:84, colonneId:'col5', statutFormulaire:null, statutAction:null, statutEntretien:'confirme', historique:[] },
+    { id:'pc9', nom:'Camille Durand', poste:'DevOps Engineer', date:'28/06/2026', score:84, colonneId:'col5', statutFormulaire:null, statutAction:null, statutEntretien:'fixe', dateEntretien:'2026-12-02', heureEntretien:'14:00', responsableEntretien:'Admin SoftAppli', historique:[] },
     { id:'pc10', nom:'Theo Leroy', poste:'Développeur React Senior', date:'29/06/2026', score:91, colonneId:'col6', statutFormulaire:null, statutAction:null, statutEntretien:null, historique:[ { date:'26/06/2026', etape:'Présélection', decision:'Accepté', commentaire:'Excellent profil.' }, { date:'28/06/2026', etape:'Entretien RH', decision:'Favorable', commentaire:'Très bon relationnel, technique solide.' } ] }
   ];
 
@@ -9302,8 +9204,8 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
           else if(c.statutFormulaire === 'envoye') statutHtml = '<div class="text-amber-600 mt-1 text-[10.5px]">📨 En attente de réponse</div>';
           else if(c.statutFormulaire === 'complete') statutHtml = '<div class="text-emerald-600 mt-1 text-[10.5px]">✓ Formulaire complété</div>';
         } else if(col.type === 'Rencontre'){
-          if(c.statutEntretien === 'propose') statutHtml = '<div class="text-amber-600 mt-1 text-[10.5px]">📅 Créneaux proposés — en attente</div>';
-          else if(c.statutEntretien === 'confirme') statutHtml = '<div class="text-blue-600 mt-1 text-[10.5px]">✓ Créneau confirmé</div>';
+          if(c.statutEntretien === 'fixe') statutHtml = '<div class="text-blue-600 mt-1 text-[10.5px]">📅 Entretien le ' + c.dateEntretien.split('-').reverse().slice(0, 2).join('/') + ' à ' + c.heureEntretien + '</div>';
+          else if(c.statutEntretien === 'jour_j') statutHtml = '<div class="text-amber-600 mt-1 text-[10.5px]">✍ Compte-rendu attendu</div>';
         }
         return '<div class="bg-white border border-gray-200 rounded-md p-2 text-[11.5px] cursor-pointer hover:shadow-sm" onclick="ouvrirDecisionPipeline(\'' + c.id + '\')">' +
           '<div class="font-medium text-slate-800">' + c.nom + '</div>' +
@@ -9431,24 +9333,24 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
     }
 
     if(col.type === 'Rencontre'){
-      document.getElementById('dp-contenu-entretien').classList.remove('hidden');
+      const boxE = document.getElementById('dp-contenu-entretien'); boxE.classList.remove('hidden');
+      const nomsE = (window.Users && Users.directory) ? Users.directory().map(function(u){ return u.nom; }) : [];
+      const frE = function(d){ return d ? d.split('-').reverse().join('/') : ''; };
+      const simple = (col.champsCompteRendu || []).every(function(ch){ return ch.type === 'Texte'; }) && (col.champsCompteRendu || []).length <= 1;
       if(!c.statutEntretien){
-        const champsProp = col.champsProposition || [];
-        document.getElementById('dp-contenu-entretien').innerHTML =
-          '<div class="rounded-md border border-purple-200 bg-purple-50 text-purple-700 text-[12px] px-3 py-2 mb-3">📅 Bloc Action 1 — Planification : proposer un ou plusieurs créneaux (date + heure) au candidat</div>' +
-          '<div class="space-y-2 mb-3">' + champsProp.map(function(ch, i){ return champHtmlPipeline(ch, 'dp-prop', i); }).join('') + '</div>' +
-          '<div class="mb-3"><label class="block text-[12px] text-gray-500 mb-1">Durée <span class="text-red-500">*</span></label><select id="dp-prop-duree" class="dp-champ-input w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]" data-obligatoire="true"><option>30 minutes</option><option selected>1 heure</option><option>1h30</option></select></div>' +
-          '<button onclick="envoyerPropositionEntretienSR()" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-md py-2 text-[13px]">Envoyer la proposition au candidat</button>';
-      } else if(c.statutEntretien === 'propose'){
-        document.getElementById('dp-contenu-entretien').innerHTML =
-          '<div class="rounded-md border border-amber-200 bg-amber-50 text-amber-700 text-[12px] px-3 py-2 mb-3">📨 Mail interactif envoyé au candidat — en attente qu\'il choisisse un créneau parmi ceux proposés</div>' +
-          '<button onclick="simulerConfirmationEntretienSR()" class="w-full border border-gray-300 rounded-md py-2 text-[13px] bg-white text-gray-700">Simuler la confirmation du candidat</button>';
-      } else if(c.statutEntretien === 'confirme'){
-        document.getElementById('dp-contenu-entretien').innerHTML =
-          '<div class="rounded-md border border-blue-200 bg-blue-50 text-blue-700 text-[12px] px-3 py-2 mb-3">✓ Créneau confirmé — le calendrier ' + col.responsable + ' est mis à jour automatiquement. Bloc Action 2 — Réalisation à la date prévue.</div>' +
-          '<button onclick="simulerArriveeDateEntretienSR()" class="w-full border border-gray-300 rounded-md py-2 text-[13px] bg-white text-gray-700">Simuler l\'arrivée de la date</button>';
+        boxE.innerHTML =
+          '<div class="rounded-md border border-purple-200 bg-purple-50 text-purple-700 text-[12px] px-3 py-2 mb-3">📅 Fixer l\'entretien : date, heure et responsable</div>' +
+          '<div class="grid grid-cols-2 gap-3 mb-3"><div><label class="block text-[12px] text-gray-500 mb-1">Date <span class="text-red-500">*</span></label><input type="date" id="dp-ent-date" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div>' +
+          '<div><label class="block text-[12px] text-gray-500 mb-1">Heure <span class="text-red-500">*</span></label><input type="time" id="dp-ent-heure" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div></div>' +
+          '<div class="mb-3"><label class="block text-[12px] text-gray-500 mb-1">Responsable de l\'entretien <span class="text-red-500">*</span></label><select id="dp-ent-resp" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px] bg-white"><option value="">— Choisir dans la liste —</option>' + nomsE.map(function(n){ return '<option>' + n + '</option>'; }).join('') + '</select></div>' +
+          '<div class="mb-3"><label class="block text-[12px] text-gray-500 mb-1">Durée</label><select id="dp-ent-duree" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px] bg-white"><option>30 minutes</option><option selected>1 heure</option><option>1h30</option></select></div>' +
+          '<button onclick="fixerEntretienSR()" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-md py-2 text-[13px]">Fixer l\'entretien et convoquer le candidat</button>';
+      } else if(c.statutEntretien === 'fixe'){
+        boxE.innerHTML =
+          '<div class="rounded-md border border-blue-200 bg-blue-50 text-blue-700 text-[12px] px-3 py-2 mb-3">✓ Entretien fixé le ' + frE(c.dateEntretien) + ' à ' + c.heureEntretien + ' avec ' + (c.responsableEntretien || '—') + '. Le candidat est convoqué par e-mail et le calendrier est mis à jour. À la date, ' + (c.responsableEntretien || 'le responsable') + ' reçoit le compte-rendu à remplir.</div>' +
+          '<div class="flex gap-2"><button onclick="simulerArriveeDateEntretienSR()" class="flex-1 border border-gray-300 rounded-md py-2 text-[13px] bg-white text-gray-700">Simuler l\'arrivée de la date</button><button onclick="modifierEntretienSR()" class="border border-gray-300 rounded-md px-3 py-2 text-[13px] bg-white text-gray-700">Modifier la date</button></div>';
       } else if(c.statutEntretien === 'jour_j'){
-        document.getElementById('dp-contenu-entretien').innerHTML = '<div class="rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 text-[12px] px-3 py-2 mb-3">📩 Bloc Action 2 — Réalisation : compte-rendu à compléter par ' + (col.acteurRealisation || col.responsable) + '</div>';
+        boxE.innerHTML = '<div class="rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 text-[12px] px-3 py-2 mb-3">📩 Compte-rendu envoyé à ' + (c.responsableEntretien || col.acteurRealisation || col.responsable) + ' — ' + (simple ? 'e-mail interactif : il répond directement dans le message' : 'e-mail avec un lien vers le formulaire complet') + '</div>';
         afficherChampsValidation(col, col.champsCompteRendu || []);
         document.getElementById('dp-resultats-boutons').innerHTML = renderBoutonsResultats(col.config.actions || []);
       }
@@ -9493,17 +9395,18 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
     renderPipelineColonnesGrid();
   }
 
-  // ---- Entretien planifiable : les 2 phases (proposition -> confirmation -> jour J) ----
-  function envoyerPropositionEntretienSR(){
-    if(!champsObligatoiresRemplis()){ alert('Merci de renseigner au moins la date obligatoire.'); return; }
+  // ---- Rencontre : le RH fixe directement la date et l'heure ; à la date, le responsable reçoit le compte-rendu ----
+  function fixerEntretienSR(){
+    const d = document.getElementById('dp-ent-date').value, hh = document.getElementById('dp-ent-heure').value, r = document.getElementById('dp-ent-resp').value;
+    if(!d || !hh || !r){ alert('Renseignez la date, l\'heure et le responsable de l\'entretien.'); return; }
     const c = PIPELINE_CANDIDATS.find(function(x){ return x.id === decisionPipelineContexte; });
-    c.statutEntretien = 'propose';
+    c.statutEntretien = 'fixe'; c.dateEntretien = d; c.heureEntretien = hh; c.responsableEntretien = r; c.dureeEntretien = document.getElementById('dp-ent-duree').value;
     renderDecisionPipeline();
     renderPipelineColonnesGrid();
   }
-  function simulerConfirmationEntretienSR(){
+  function modifierEntretienSR(){
     const c = PIPELINE_CANDIDATS.find(function(x){ return x.id === decisionPipelineContexte; });
-    c.statutEntretien = 'confirme';
+    c.statutEntretien = null;
     renderDecisionPipeline();
     renderPipelineColonnesGrid();
   }
@@ -9541,7 +9444,7 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
     c.colonneId = destination;
     c.statutFormulaire = null;
     c.statutAction = null;
-    c.statutEntretien = null;
+    c.statutEntretien = null; c.dateEntretien = null; c.heureEntretien = null; c.responsableEntretien = null;
     c.formulaireChoisi = null;
 
     let notifDeclenchee = null;
@@ -9668,24 +9571,22 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
 
   function ajouterChampConfig(prefixe){
     const col = PIPELINE_COLONNES.find(function(x){ return x.id === etapeConfigEnEdition; });
-    const cle = { 'cfg-champval':'champsValidation', 'cfg-champprop':'champsProposition', 'cfg-champcr':'champsCompteRendu' }[prefixe];
-    if(prefixe === 'cfg-champprop' && (col.champsProposition || []).length >= 3){ alert('Maximum 3 dates proposées.'); return; }
+    const cle = { 'cfg-champval':'champsValidation', 'cfg-champcr':'champsCompteRendu' }[prefixe];
     if(!col[cle]) col[cle] = [];
-    col[cle].push({ label:'', type: prefixe === 'cfg-champprop' ? 'Date' : 'Texte', obligatoire:false });
+    col[cle].push({ label:'', type:'Texte', obligatoire:false });
     renderChampsConfigZone(prefixe, col);
   }
 
   function supprimerChampConfig(prefixe, i){
     const col = PIPELINE_COLONNES.find(function(x){ return x.id === etapeConfigEnEdition; });
-    const cle = { 'cfg-champval':'champsValidation', 'cfg-champprop':'champsProposition', 'cfg-champcr':'champsCompteRendu' }[prefixe];
+    const cle = { 'cfg-champval':'champsValidation', 'cfg-champcr':'champsCompteRendu' }[prefixe];
     col[cle].splice(i, 1);
     renderChampsConfigZone(prefixe, col);
   }
 
   function renderChampsConfigZone(prefixe, col){
-    const cle = { 'cfg-champval':'champsValidation', 'cfg-champprop':'champsProposition', 'cfg-champcr':'champsCompteRendu' }[prefixe];
-    const verrouillerPremier = prefixe === 'cfg-champprop';
-    document.getElementById(prefixe + '-liste').innerHTML = champsConfigHtml(col[cle] || [], prefixe, verrouillerPremier);
+    const cle = { 'cfg-champval':'champsValidation', 'cfg-champcr':'champsCompteRendu' }[prefixe];
+    document.getElementById(prefixe + '-liste').innerHTML = champsConfigHtml(col[cle] || [], prefixe, false);
   }
 
   function lireChampsDepuisFormulaire(prefixe){
@@ -9712,20 +9613,16 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
           '<div><div class="flex items-center justify-between mb-2"><label class="text-[12.5px] font-medium text-slate-700">Décision <span class="text-gray-400 font-normal">— autant de lignes que nécessaire, chacune dirige vers l\'étape choisie</span></label><button type="button" onclick="ajouterActionEtapeConfig()" class="text-blue-600 text-[12px] font-medium">+ Ajouter une ligne</button></div><div id="cfg-actions-liste" class="space-y-2"></div></div>' +
         '</div>';
     } else if(col.type === 'Rencontre'){
-      const planifOn = col.planificationActive !== false;
       configHtml =
         '<div class="border border-gray-200 rounded-md bg-gray-50 p-3 mb-3">' +
-          '<div class="flex items-center justify-between mb-3"><label class="text-[12.5px] font-semibold text-slate-700">Bloc Action 1 — Planification</label><label class="flex items-center gap-1.5 text-[12px] text-gray-600"><input type="checkbox" id="cfg-planif-active" onchange="changerPlanifActiveConfig()"' + (planifOn ? ' checked' : '') + '> Activer</label></div>' +
-          (planifOn ?
-            '<div class="mb-3"><label class="block text-[12px] text-gray-500 mb-1">Acteur</label><select id="cfg-responsable" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]">' + optionsResponsablesHtml(col.responsable) + '</select></div>' +
-            '<div class="mb-2"><div class="text-[12.5px] font-medium text-slate-700 mb-1">Créneaux proposés (date + heure)</div><p class="text-[11px] text-gray-400 mb-2">Nom et type figés — le premier créneau est obligatoire, jusqu\'à 3 créneaux au total.</p><div id="cfg-champprop-liste" class="space-y-1.5 mb-2"></div><button type="button" onclick="ajouterCreneauConfig()" class="text-blue-600 text-[12px] font-medium">+ Ajouter un créneau</button></div>' +
-            '<p class="text-[11px] text-gray-500 mt-2">📨 Une fois enregistré, le candidat reçoit automatiquement un mail interactif pour choisir un créneau parmi ceux proposés. Une fois cette action terminée, le calendrier se met à jour.</p>'
-          : '<p class="text-[11px] text-gray-400">Planification désactivée — le candidat passe directement au Bloc Action 2.</p>') +
+          '<div class="text-[12.5px] font-semibold text-slate-700 mb-3">Bloc Action 1 — Entretien fixé par l\'acteur</div>' +
+          '<div class="mb-3"><label class="block text-[12px] text-gray-500 mb-1">Acteur (fixe la date, l\'heure et choisit le responsable)</label><select id="cfg-responsable" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]">' + optionsResponsablesHtml(col.responsable) + '</select></div>' +
+          '<p class="text-[11px] text-gray-500">📨 À l\'enregistrement de l\'entretien, le candidat reçoit une convocation avec la date et l\'heure, et le calendrier se met à jour.</p>' +
         '</div>' +
         '<div class="border border-gray-200 rounded-md bg-gray-50 p-3">' +
           '<div class="text-[12.5px] font-semibold text-slate-700 mb-1">Bloc Action 2 — Réalisation</div>' +
-          '<p class="text-[11px] text-gray-400 mb-3">À la date planifiée validée</p>' +
-          '<div class="mb-3"><label class="block text-[12px] text-gray-500 mb-1">Acteur</label><select id="cfg-acteur-realisation" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]">' + optionsResponsablesHtml(col.acteurRealisation || col.responsable) + '</select></div>' +
+          '<p class="text-[11px] text-gray-400 mb-3">À la date de l\'entretien, le responsable reçoit le compte-rendu : directement dans l\'e-mail s\'il ne comporte qu\'un commentaire et la décision, avec un lien vers le formulaire sinon</p>' +
+          '<div class="mb-3"><label class="block text-[12px] text-gray-500 mb-1">Acteur par défaut (responsable de l\'entretien)</label><select id="cfg-acteur-realisation" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]">' + optionsResponsablesHtml(col.acteurRealisation || col.responsable) + '</select></div>' +
           '<div class="mb-3"><div class="flex items-center justify-between mb-2"><label class="text-[12.5px] font-medium text-slate-700">Champ(s) à remplir <span class="text-gray-400 font-normal">(facultatif)</span></label><button type="button" onclick="ajouterChampConfig(\'cfg-champcr\')" class="text-blue-600 text-[12px] font-medium">+ Ajouter un champ</button></div><div id="cfg-champcr-liste" class="space-y-2"></div></div>' +
           '<div><div class="flex items-center justify-between mb-2"><label class="text-[12.5px] font-medium text-slate-700">Décision <span class="text-gray-400 font-normal">— autant de lignes que nécessaire, chacune dirige vers l\'étape choisie</span></label><button type="button" onclick="ajouterActionEtapeConfig()" class="text-blue-600 text-[12px] font-medium">+ Ajouter une ligne</button></div><div id="cfg-actions-liste" class="space-y-2"></div></div>' +
         '</div>';
@@ -9768,7 +9665,6 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
       '</div>';
 
     if(col.type === 'Rencontre'){
-      if(col.planificationActive !== false) renderCreneauxZone(col);
       renderChampsConfigZone('cfg-champcr', col);
       renderActionsEtapeConfig(col);
     } else if(col.type === 'Décision'){
@@ -9779,28 +9675,6 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
     }
   }
 
-  // ---- Créneaux de rencontre : nom et type figés, seul l'ajout/suppression est possible ----
-  function renderCreneauxZone(col){
-    document.getElementById('cfg-champprop-liste').innerHTML = (col.champsProposition || []).map(function(ch, i){
-      return '<div class="flex items-center justify-between border border-gray-200 rounded-md px-3 py-2 text-[12.5px] bg-white">' +
-        '<span>' + ch.label + (i === 0 ? ' <span class="text-red-500">*</span>' : '') + '</span>' +
-        (i === 0 ? '' : '<button type="button" onclick="supprimerCreneauConfig(' + i + ')" class="text-gray-400 hover:text-red-500">🗑</button>') +
-      '</div>';
-    }).join('');
-  }
-  function ajouterCreneauConfig(){
-    const col = PIPELINE_COLONNES.find(function(x){ return x.id === etapeConfigEnEdition; });
-    if(!col.champsProposition) col.champsProposition = [];
-    if(col.champsProposition.length >= 3){ alert('Maximum 3 créneaux proposés.'); return; }
-    col.champsProposition.push({ label:'Créneau proposé ' + (col.champsProposition.length + 1) + ' (date + heure)', type:'Date', obligatoire: col.champsProposition.length === 0 });
-    renderCreneauxZone(col);
-  }
-  function supprimerCreneauConfig(i){
-    const col = PIPELINE_COLONNES.find(function(x){ return x.id === etapeConfigEnEdition; });
-    col.champsProposition.splice(i, 1);
-    col.champsProposition.forEach(function(ch, idx){ ch.label = 'Créneau proposé ' + (idx + 1) + ' (date + heure)'; ch.obligatoire = idx === 0; });
-    renderCreneauxZone(col);
-  }
 
   function renderActionsEtapeConfig(col){
     if(!col.config.actions || !col.config.actions.length) col.config.actions = [ { label:'', destination:null, notifierCandidat:false, modeleMail:null } ];
@@ -9864,8 +9738,6 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
       if(!col.champsValidation) col.champsValidation = [];
     } else if(nouveauType === 'Rencontre'){
       if(!col.config || !col.config.actions) col.config = { actions:[ { label:'', destination:null, notifierCandidat:false, modeleMail:null } ] };
-      if(col.planificationActive === undefined) col.planificationActive = true;
-      if(!col.champsProposition) col.champsProposition = [ { label:'Créneau proposé 1 (date + heure)', type:'Date', obligatoire:true } ];
       if(!col.champsCompteRendu) col.champsCompteRendu = [];
       if(!col.acteurRealisation) col.acteurRealisation = col.responsable;
     } else if(nouveauType === 'Formulaire'){
@@ -9875,13 +9747,6 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
       if(!col.dureeValidite) col.dureeValidite = '48 heures';
       if(col.relanceHeures == null) col.relanceHeures = 24;
     }
-    renderEtapeConfigDetail();
-  }
-
-  function changerPlanifActiveConfig(){
-    const col = PIPELINE_COLONNES.find(function(x){ return x.id === etapeConfigEnEdition; });
-    preserverChampsBaseConfig(col);
-    col.planificationActive = document.getElementById('cfg-planif-active').checked;
     renderEtapeConfigDetail();
   }
 
@@ -9927,7 +9792,6 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
       col.config.colonneComplete = document.getElementById('cfg-form-complete').value || null;
       col.config.colonneNonRecue = document.getElementById('cfg-form-non-recue').value || null;
     } else if(col.type === 'Rencontre'){
-      col.planificationActive = document.getElementById('cfg-planif-active') ? document.getElementById('cfg-planif-active').checked : col.planificationActive;
       col.acteurRealisation = document.getElementById('cfg-acteur-realisation').value;
       col.champsCompteRendu = lireChampsDepuisFormulaire('cfg-champcr');
       col.config.actions = lireDecisionsDepuisFormulaire();
@@ -9982,32 +9846,6 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
     }
   }
 
-  // ---- Démo — Modèles d'e-mail : planification d'entretien (candidat) ----
-  function choisirCreneauCandidat(btn, creneau){
-    document.getElementById('cc-creneau-choisi').textContent = creneau;
-    document.getElementById('cc-etat-choix').classList.add('hidden');
-    document.getElementById('cc-etat-confirme').classList.remove('hidden');
-  }
-  function marquerCandidatIndisponible(){
-    closeModal('modal-email-creneau-candidat');
-    openModal('modal-email-candidat-indisponible');
-  }
-
-  // ---- Démo — Modèles d'e-mail : créneau saisi par un validateur externe ----
-  function validerCreneauValidateur(){
-    const date = document.getElementById('cv-date').value;
-    const heure = document.getElementById('cv-heure').value;
-    if(!date || !heure){ alert('Merci de renseigner une date et une heure.'); return; }
-    document.getElementById('cv-etat-choix').classList.add('hidden');
-    document.getElementById('cv-etat-confirme').classList.remove('hidden');
-  }
-
-  // ---- Démo — Modèles d'e-mail : candidat indisponible -> reprogrammation ----
-  function reprogrammerEntretien(){
-    document.getElementById('ci-etat-notif').classList.add('hidden');
-    document.getElementById('ci-etat-reprogramme').classList.remove('hidden');
-  }
-
   // ---- Démo — Modèles d'e-mail : décision finale de recrutement ----
   function envoyerDecisionRecrutement(){
     const decision = document.getElementById('dr-decision').value;
@@ -10023,25 +9861,6 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
   }
 
   // ---- Démo — Modèles d'e-mail : mêmes actions, mais directement dans l'aperçu de la boîte de réception ----
-  function choisirCreneauCandidatInline(btn, creneau){
-    document.getElementById('epcc-creneau-choisi').textContent = creneau;
-    document.getElementById('epcc-etat-choix').classList.add('hidden');
-    document.getElementById('epcc-etat-confirme').classList.remove('hidden');
-  }
-  function marquerCandidatIndisponibleInline(){
-    selectEmailTemplate('indisponible');
-  }
-  function validerCreneauValidateurInline(){
-    const date = document.getElementById('epcv-date').value;
-    const heure = document.getElementById('epcv-heure').value;
-    if(!date || !heure){ alert('Merci de renseigner une date et une heure.'); return; }
-    document.getElementById('epcv-etat-choix').classList.add('hidden');
-    document.getElementById('epcv-etat-confirme').classList.remove('hidden');
-  }
-  function reprogrammerEntretienInline(){
-    document.getElementById('epci-etat-notif').classList.add('hidden');
-    document.getElementById('epci-etat-reprogramme').classList.remove('hidden');
-  }
   function envoyerDemandeInfoInline(){
     const type = document.getElementById('epconge-info-type').value;
     const message = document.getElementById('epconge-info-message').value.trim();
