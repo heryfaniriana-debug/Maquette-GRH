@@ -7763,6 +7763,7 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
       <div class="mb-3"><label class="block text-[12px] text-gray-500 mb-1">Nom</label><input id="ar-contrat-nom" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]" placeholder="Ex : Alternance"></div>
       <div class="mb-3"><label class="block text-[12px] text-gray-500 mb-1">Code</label><input id="ar-contrat-code" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]" placeholder="Ex : ALT"></div>
       <div class="mb-3"><label class="block text-[12px] text-gray-500 mb-1">Description</label><input id="ar-contrat-description" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div>
+      <div class="mb-3 text-[12.5px] text-gray-600 space-y-1.5"><div class="text-[11px] uppercase tracking-wider text-gray-400">Paie (SoftPayroll)</div><label class="flex items-center gap-2"><input type="checkbox" id="ar-contrat-dd"> Durée déterminée : la date de fin est obligatoire et alimente l’alerte Fin de contrat</label><label class="flex items-center gap-2"><input type="checkbox" id="ar-contrat-stage"> Stage : exclu du contrôle du salaire minimum de la classe</label><label class="flex items-center gap-2"><input type="checkbox" id="ar-contrat-interim"> Intérim : compté parmi les intérimaires du bilan social, hors effectif</label></div>
     </div>
 
     <!-- sites -->
@@ -8726,8 +8727,8 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
       subtitle:'Nature du contrat de travail associée à chaque poste et candidature',
       rows:[
         {nom:'CDI', code:'CDI', description:'Contrat à durée indéterminée', statut:'Actif', maj:'12/08/2026'},
-        {nom:'CDD', code:'CDD', description:'Contrat à durée déterminée', statut:'Actif', maj:'12/08/2026'},
-        {nom:'Stage', code:'STG', description:'Convention de stage académique ou professionnel', statut:'Actif', maj:'02/07/2026'},
+        {nom:'CDD', code:'CDD', description:'Contrat à durée déterminée', dd:true, statut:'Actif', maj:'12/08/2026'},
+        {nom:'Stage', code:'STG', description:'Convention de stage académique ou professionnel', stage:true, statut:'Actif', maj:'02/07/2026'},
         {nom:'Freelance', code:'FRL', description:'Prestation indépendante, facturée', statut:'Actif', maj:'02/07/2026'},
         {nom:'Consultant', code:'CST', description:'Mission de conseil ponctuelle ou récurrente', statut:'Inactif', maj:'15/03/2026'}
       ]},
@@ -8941,7 +8942,7 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
       return '<tr class="hover:bg-gray-50 ref-row" data-search="'+ (r.nom+' '+r.code).toLowerCase() +'">' +
         '<td class="px-4 py-2.5 font-medium text-slate-800">'+r.nom+'</td>' +
         '<td class="px-4 py-2.5 text-gray-500">'+r.code+'</td>' +
-        '<td class="px-4 py-2.5 text-gray-500">'+r.description+'</td>' +
+        '<td class="px-4 py-2.5 text-gray-500">'+r.description+(r.dd ? ' <span class="px-1.5 rounded bg-amber-50 text-amber-700 text-[10px]">Durée déterminée</span>' : '')+(r.stage ? ' <span class="px-1.5 rounded bg-blue-50 text-blue-700 text-[10px]">Stage</span>' : '')+(r.interim ? ' <span class="px-1.5 rounded bg-gray-100 text-gray-600 text-[10px]">Intérim</span>' : '')+'</td>' +
         '<td class="px-4 py-2.5">'+statutBadgeRef(r.statut)+'</td>' +
         '<td class="px-4 py-2.5 text-gray-400 text-[11.5px]">'+r.maj+'</td>' +
         '<td class="px-4 py-2.5 text-right space-x-2 text-gray-400">'+refRowActions+'</td>' +
@@ -9140,7 +9141,7 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
     const splitList = function(v){ return v.split(',').map(function(s){ return s.trim(); }).filter(Boolean); };
 
     if(data.kind === 'contrat'){
-      data.rows.push({ nom:document.getElementById('ar-contrat-nom').value || 'Sans nom', code:document.getElementById('ar-contrat-code').value, description:document.getElementById('ar-contrat-description').value, statut:statut, maj:new Date().toLocaleDateString('fr-FR') });
+      data.rows.push({ nom:document.getElementById('ar-contrat-nom').value || 'Sans nom', code:document.getElementById('ar-contrat-code').value, description:document.getElementById('ar-contrat-description').value, dd:document.getElementById('ar-contrat-dd').checked, stage:document.getElementById('ar-contrat-stage').checked, interim:document.getElementById('ar-contrat-interim').checked, statut:statut, maj:new Date().toLocaleDateString('fr-FR') });
     } else if(data.kind === 'sites'){
       data.rows.push({ site:document.getElementById('ar-sites-site').value || 'Sans nom', ville:document.getElementById('ar-sites-ville').value, region:document.getElementById('ar-sites-region').value, adresse:document.getElementById('ar-sites-adresse').value, statut:statut });
     } else if(data.kind === 'domaines'){
@@ -28479,7 +28480,7 @@ var Payroll = (function(){
   function tabTable(cols, rows, vide){ return table(cols, rows.length ? rows : ['<tr><td colspan="' + cols.length + '" class="px-4 py-6 text-center text-[13px] text-gray-400">' + vide + '</td></tr>']); }
   function ficheTab(t){
     var e = EMP.filter(function(x){ return x.mat === FD.mat; })[0];
-    if(t === 'identification') return infoBox('Les champs obligatoires sont paramétrables (Paramétrage › Établissement de cotisation › Champs de la fiche salarié). Le matricule est unique dans la société et ne peut plus être modifié après l’enregistrement.') +
+    if(t === 'identification') return infoBox('Les champs obligatoires sont paramétrables (Paramètres communs › Fiche salarié › Champs de la fiche salarié). Le matricule est unique dans la société et ne peut plus être modifié après l’enregistrement.') +
       '<div class="mb-4"><div class="text-[12px] text-gray-600 mb-2">Photo</div><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-[13px] text-slate-600 font-medium">' + (FD.nom[0] || '') + (FD.pren[0] || '') + '</div><label class="' + B2 + ' cursor-pointer">Importer<input type="file" accept="image/png,image/jpeg" class="hidden" onchange="Payroll.toast(\'Photo importée.\')"></label><span class="text-[11px] text-gray-400">JPEG ou PNG, 5 Mo au plus.</span></div></div>' +
       grid4([fi('Établissement', 'etab', { req:1, ro:1, h:'Après un premier contrat, l’établissement change par une affectation (onglet Carrière & SoftTraining).' }), fi('Statut', 'statut', { sel:['Actif', 'Inactif'] }), fi('Type de contact', 'typec', { sel:['Salarié', 'Stagiaire', 'Consultant', 'Journalier'] }), fi('Matricule', 'mat', { req:1, ro:1, h:'Le matricule ne peut plus être modifié.' }),
         fi('Civilité', 'civ', { sel:['Monsieur', 'Madame', 'Mademoiselle'], blank:1 }), fi('Genre', 'genre', { sel:['Homme', 'Femme'], blank:1 }), fi('Matricule fonctionnaire', 'matf'), fi('Nom', 'nom', { req:1 }),
@@ -28492,14 +28493,14 @@ var Payroll = (function(){
     if(t === 'contact') return grid4([fi('Adresse', 'adr'), fi('Complément d’adresse', 'adr2'), fi('Code postal', 'cp'), fi('Ville', 'ville'), fi('Téléphone', 'tel'), fi('Téléphone 2', 'tel2'), fi('Contact d’urgence', 'urg'), fi('Téléphone du contact d’urgence', 'urgtel')]);
     if(t === 'autres') return grid4([fi('Tiers compte collectif', 'tcc'), fi('Tiers auxiliaire bénéficiaire', 'taux'), fi('NIU', 'niu'), fi('Modèle de bulletin', 'modele', { sel:['Choisissez un modèle…', 'BS — Bulletin Standard', 'CALLIDUS — CALLIDUS'] }), fi('Nom du père', 'pere'), fi('Nom de la mère', 'mere'),
       '<div><label class="block text-[11.5px] text-gray-600 mb-1">Retraité</label><label class="text-[13px]"><input type="checkbox" data-fk="retraite"' + (FD.retraite ? ' checked' : '') + '> Oui</label></div>', '<div><label class="block text-[11.5px] text-gray-600 mb-1">Expatrié</label><label class="text-[13px]"><input type="checkbox" data-fk="expat"' + (FD.expat ? ' checked' : '') + '> Oui</label></div>']);
-    if(t === 'libres') return infoBox('Champs complémentaires définis pour l’établissement dans Paramétrage › Établissement de cotisation › Informations libres.') + '<div class="text-[13px] text-gray-400 py-4">Aucun champ libre n’est défini pour cet établissement.</div>';
+    if(t === 'libres') return infoBox('Champs complémentaires définis pour l’établissement dans Paramètres communs › Fiche salarié › Informations libres.') + '<div class="text-[13px] text-gray-400 py-4">Aucun champ libre n’est défini pour cet établissement.</div>';
     if(t === 'famille') return '<div class="text-[14px] font-semibold text-slate-800 mb-3">Fiche conjoint(e)</div>' + grid4([fi('Nom et prénoms', 'cj_nom'), fi('Date de naissance', 'cj_naiss', { t:'date' }), fi('Profession', 'cj_prof'), fi('Téléphone', 'cj_tel')]) +
       sub('Enfants <span class="text-[12px] font-normal text-gray-400 ml-2">— alimentent l’alerte « Enfants à charge »</span>', '<button onclick="Payroll.enfAsk()" class="' + B2 + '">Ajouter un enfant</button>') + '<div class="text-[12.5px] text-gray-500 mb-2">Personnes à charge pour l’IRSA à ce jour : ' + FD.enfants.filter(function(c){ return age(c.naiss) < 21; }).length + ' (enfants de moins de 21 ans ; le conjoint n’est pas une personne à charge).</div>' +
       tabTable(['Nom', 'Date de naissance', 'Âge', 'Justificatif', 'Limite d’âge', 'Alerte'], FD.enfants.map(function(c, i){ var a = age(c.naiss); return tr([esc(c.nom), dfr(c.naiss), a + ' ans', c.just ? 'Oui' : '—', '21 ans', a >= 20 ? pill('Proche de la limite', 'bg-amber-100 text-amber-700') : '—']); }), 'Aucun enfant déclaré.');
     if(t === 'carriere') return sub('Affectations', '<button onclick="Payroll.go(\'personnel/employes/affectations\')" class="' + B2 + '">Nouvelle affectation</button>') + tabTable(['Depuis', 'Département · Service', 'Fonction · catégorie', 'État'], FD.carriere.map(function(c){ return tr([c.depuis, esc(c.serv), esc(c.fn), pill(c.etat, 'bg-emerald-100 text-emerald-700')]); }), 'Aucune affectation.') +
       sub('Expériences', '<button onclick="Payroll.toast(\'Expérience ajoutée.\')" class="' + B2 + '">Ajouter</button>') + tabTable(['Du', 'Au', 'Entreprise', 'Poste'], [], 'Aucune expérience saisie.') +
       sub('Compétences', '<button onclick="Payroll.toast(\'Compétences synchronisées depuis SoftTraining.\')" class="' + B2 + '">Synchroniser depuis SoftTraining</button><button onclick="Payroll.pdf()" class="' + B2 + '">Générer l’attestation de formation</button>') + '<div class="text-[13px] text-gray-400 py-3">Les compétences n’ont pas pu être lues dans SoftTraining.</div>';
-    if(t === 'paiement') return grid4([fi('Mode de paiement', 'mode', { sel:['Virement'], blank:1, h:'Paramétrage › Banque › Modes de paiement.' })]) + sub('Comptes bancaires', '<button onclick="Payroll.toast(\'Compte bancaire ajouté.\')" class="' + B2 + '">Ajouter un compte</button>') + tabTable(['Principal', 'Banque', 'Agence', 'Guichet', 'Compte', 'Clé RIB', 'IBAN', 'Devise'], [], 'Aucun compte : le salaire sera payé selon le mode choisi.') + '<div class="text-[11.5px] text-gray-400 mt-2">Un seul compte principal par employé.</div>';
+    if(t === 'paiement') return grid4([fi('Mode de paiement', 'mode', { sel:['Virement'], blank:1, h:'Paramètres communs › Généraux › Mode de règlement.' })]) + sub('Comptes bancaires', '<button onclick="Payroll.toast(\'Compte bancaire ajouté.\')" class="' + B2 + '">Ajouter un compte</button>') + tabTable(['Principal', 'Banque', 'Agence', 'Guichet', 'Compte', 'Clé RIB', 'IBAN', 'Devise'], [], 'Aucun compte : le salaire sera payé selon le mode choisi.') + '<div class="text-[11.5px] text-gray-400 mt-2">Un seul compte principal par employé.</div>';
     if(t === 'contrat') return sub('Gérer les contrats', '<button class="' + B2 + '" onclick="Payroll.toast(\'Colonnes personnalisées.\')">Colonnes</button><button onclick="Payroll.ctrAsk()" class="' + BP + '">+ Ajouter un contrat</button>') +
       '<div style="overflow-x:auto">' + tabTable(['N°', 'Type', 'Début', 'Fin', 'Période d’essai', 'Poste', 'Catégorie', '>Salaire de base', 'Net contractuel', 'Établissement', 'Statut', 'Actions'], FD.contrats.map(function(c, i){ return tr([c.n, c.type, dfr(c.deb), c.fin ? dfr(c.fin) : '—', c.essai || '—', c.poste, c.cat, [ar(c.brut)], c.net ? ar(c.net) : '—', c.etab, pill(c.statut, 'bg-emerald-100 text-emerald-700'), '<button onclick="Payroll.ctrDel(' + i + ')" class="text-red-600 text-[12px]">Supprimer</button>']); }), 'Aucun contrat : l’employé apparaît dans l’alerte « Employés sans contrat valide ».') + '</div>' +
       '<div class="text-[11.5px] text-gray-400 mt-2">Contrôles : pas de chevauchement de deux contrats actifs ; un salaire de base inférieur au minimum de la classe bloque la validation de la préparation, sauf contrat de stage ; ce contrôle ne vaut que pour un contrat dans la monnaie du minimum. Suppression réservée aux erreurs de saisie.</div>' +
@@ -29394,7 +29395,7 @@ var Payroll = (function(){
   (function(){
     var S = REFS['parametrage/generaux/societe'];
     S.f = [['proj', 'Projet SoftAppli *', 's', ['Sélectionner un projet…', 'PME — FANIRY PAIE', 'SOFTWELL — SOFTWELL']], ['code', 'Code *', 't', 0, 1], ['dev', 'Devise *', 's', ['CDF - CDF', 'CNY - Yuan', 'EUR - Euro', 'GBP - Livre Sterling', 'KMF - Franc Comorien', 'MGA - Ariary', 'MUR - ROUPIE', 'USD - Dollar Américain', 'XOF - FRANC CFA']], ['rs', 'Raison sociale *', 't', 0, 1], ['nif', 'NIF'], ['stat', 'STAT'], ['rcs', 'RCS'], ['cnaps', 'N° employeur CNaPS'], ['ostie', 'N° employeur OSTIE'], ['adr', 'Adresse'], ['ville', 'Ville'], ['statut', 'Statut', 's', ST_OPT]];
-    S.nb = 'La société de paie se crée ici, une par projet SoftAppli. Les licences restent gérées dans Administration › Sociétés et licences.'; S.exp = 1;
+    S.nb = 'La société de paie se crée ici, une par projet SoftAppli. Les licences restent gérées dans Paramètres communs › Plateforme › Sociétés et licences.'; S.exp = 1;
     S.rows.forEach(function(r){ r.dev = r.dev || 'MGA - Ariary'; r.proj = r.proj || 'PME — FANIRY PAIE'; });
     if(typeof HELP === 'object'){ HELP['parametrage/generaux/societe'] = HELP['parametrage/generaux/societe'] || {}; HELP['parametrage/generaux/societe'].dev = 'Monnaie de tenue de la paie : les établissements de la société la reprennent.'; }
     var T = REFS['parametrage/temps-de-travail/types-d-absence'];
@@ -29549,9 +29550,9 @@ var Payroll = (function(){
     H('parametrage/banque/banques', 'contact', 'Téléphone ou e-mail.');
     var C = REFS['parametrage/banque/comptes-bancaires'];
     C.f = [['banque', 'Banque *', 's', ['BNI — BNI CA'], 1], ['cb', 'Code banque', 't'], ['guichet', 'Guichet *', 't', 0, 1], ['compte', 'Compte *', 't', 0, 1], ['rib', 'Clé RIB *', 't', 0, 1], ['iban', 'IBAN', 't'], ['int', 'Intitulé *', 't', 0, 1], ['agence', 'Agence d’exécution', 's', ['—', '00001 — Analakely']], ['dev', 'Devise *', 's', ['CDF - CDF', 'CNY - Yuan', 'EUR - Euro', 'GBP - Livre Sterling', 'KMF - Franc Comorien', 'MGA - Ariary', 'MUR - ROUPIE', 'USD - Dollar Américain', 'XOF - FRANC CFA']], ['etab', 'Établissement', 's', ['ETAB-01 — ETABLISSEMENT FANIRY']], ['def', 'Compte par défaut pour les virements', 'c', ['Oui', 'Non']], ['statut', 'Statut', 's', ST_OPT]];
-    C.nb = 'Comptes de l’entreprise utilisés pour les ordres de virement. Le champ Banque retourne les banques définies dans Paramétrage › Banque › Banques.';
+    C.nb = 'Comptes de l’entreprise utilisés pour les ordres de virement. Le champ Banque retourne les banques définies dans Paramètres communs › Généraux › Liste des banques.';
     C.rows.forEach(function(r){ r.dev = r.dev || 'MGA - Ariary'; r.def = r.def || 'Oui'; r.agence = r.agence || '00001 — Analakely'; });
-    H('parametrage/banque/comptes-bancaires', 'banque', 'Liste issue de Paramétrage › Banque › Banques.');
+    H('parametrage/banque/comptes-bancaires', 'banque', 'Liste issue de Paramètres communs › Généraux › Liste des banques.');
     H('parametrage/banque/modes-de-paiement', 'type', 'Facultatif : « Banque » par défaut. Sert aux ordres de virement (Espèces exclu du virement, Opérateur mobile dans le canal mobile).');
     REFS['etats/attestations/creation-d-un-modele'].nb = 'Personnaliser vos modèles d’attestation, de certificat et autres documents.';
   })();
@@ -29890,7 +29891,11 @@ var Payroll = (function(){
     /* doublons : déjà présents dans les paramètres communs, retirés du menu SoftPayroll */
     var DUP = ['pp-parametrage-generaux-monnaies', 'pp-parametrage-generaux-pays', 'pp-parametrage-generaux-signataires', 'pp-parametrage-generaux-exercice', 'pp-parametrage-banque-banques', 'pp-parametrage-banque-modes-de-paiement', 'pp-parametrage-comptabilite-plan-de-comptes', 'pp-parametrage-organisation-niveaux-de-l-organisation', 'pp-parametrage-organisation-organisation', 'pp-parametrage-organisation-plan-des-salaries', 'pp-parametrage-temps-de-travail-jours-feries', 'pp-parametrage-referentiels-rh-types-de-contrat'];
     MOVE.forEach(function(m){ var b = pb(m[0]); if(b){ b.textContent = m[1]; nav.appendChild(b); } });
-    DUP.forEach(function(id){ var b = pb(id); if(b) b.style.display = 'none'; });
+    DUP.forEach(function(id){ var b = pb(id); if(b && b.parentNode) b.parentNode.removeChild(b); var sec = document.getElementById(id); if(sec && sec.parentNode) sec.parentNode.removeChild(sec); });
+    /* tout lien interne vers un écran retiré ouvre l'écran correspondant des paramètres communs */
+    var REDIR = { 'parametrage/generaux/monnaies':'pc-devise', 'parametrage/generaux/pays':'pc-pays', 'parametrage/generaux/signataires':'pc-signataires', 'parametrage/generaux/exercice':'pc-exercice-comptable', 'parametrage/banque/banques':'pc-liste-banques', 'parametrage/banque/modes-de-paiement':'pc-mode-reglement', 'parametrage/comptabilite/plan-de-comptes':'pc-config-plans', 'parametrage/organisation/niveaux-de-l-organisation':'p-niveaux', 'parametrage/organisation/organisation':'p-organisation', 'parametrage/organisation/plan-des-salaries':'p-plan-salaries', 'parametrage/temps-de-travail/jours-feries':'e-config-calendrier', 'parametrage/referentiels-rh/types-de-contrat':'ref:contrat' };
+    function toCommon(path){ var t = REDIR[path]; if(!t) return false; switchModule('parametres'); var b = t.indexOf('ref:') === 0 ? nav.querySelector('button[data-ref="' + t.slice(4) + '"]') : nav.querySelector('button.nav-item[data-panel="' + t + '"]'); if(b) b.click(); return true; }
+    if(typeof Payroll !== 'undefined'){ ['go', 'show'].forEach(function(k){ var f = Payroll[k]; if(typeof f === 'function') Payroll[k] = function(p){ return toCommon(p) ? undefined : f.apply(this, arguments); }; }); }
     /* groupes devenus vides dans SoftPayroll : masqués ; renvoi vers les paramètres communs */
     if(pn){
       function hideEmpty(){ [].slice.call(pn.querySelectorAll('.submenu')).forEach(function(sm){ var any = [].slice.call(sm.children).some(function(c){ return c.style.display !== 'none' && (c.matches('button.nav-item') || c.matches('.submenu-toggle') || c.matches('.submenu')); }); if(!any){ sm.style.display = 'none'; var t = sm.previousElementSibling; if(t && t.classList.contains('submenu-toggle')) t.style.display = 'none'; } }); }
