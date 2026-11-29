@@ -29743,7 +29743,7 @@ var Payroll = (function(){
   function absJ(mat, per){ var mm = per.slice(5, 7) + '/' + per.slice(0, 4); return ABS.filter(function(a){ return a.emp === mat && a.type === 'Absence Injustifiée' && a.st === 'Approuvée' && a.du.slice(3) === mm; }).reduce(function(t, a){ return t + a.j; }, 0); }
   function pr0(n){ return Math.round(n); }
   function payCalc(mat, per){
-    var s = simOf(mat), zero = { s:s, per:per, lines:[], brut:0, brutS:0, baseCot:0, cn:0, os:0, ir:0, abs:0, avance:0, pret:0, netImp:0, ret:0, net:0, cnP:0, osP:0, fm:0, cout:0, enf:s.nenf || 0, hh:0, ancR:0 };
+    var s = simOf(mat), zero = { s:s, per:per, lines:[], brut:0, brutS:0, baseCot:0, cn:0, os:0, ir:0, abs:0, avance:0, pret:0, ded:0, netImp:0, ret:0, net:0, cnP:0, osP:0, fm:0, cout:0, enf:s.nenf || 0, hh:0, ancR:0 };
     if(pmIdx(per) < eIdx(s)) return zero;
     if(s.finc && pmIdx(per) > +s.finc.slice(0, 4) * 12 + (+s.finc.slice(5, 7) - 1)) return zero;
     var v = (SIMV[per] && SIMV[per][mat]) || {}, base0 = s.brut, hh = base0 / PAYP.hh, L = [], dim = new Date(+per.slice(0, 4), +per.slice(5, 7), 0).getDate(), prorata = 1;
@@ -29756,11 +29756,12 @@ var Payroll = (function(){
     if(h150) L.push({ d:'Heures supplémentaires à 150 %', b:h150 + ' h', t:hh * 1.5, g:g150 });
     var prime = v.prime || 0; if(prime) L.push({ d:'Prime de rendement', g:prime });
     var avn = v.avn || 0; if(avn) L.push({ d:'Avantage en nature téléphone', g:avn });
+    var assid = v.assid || 0; if(assid) L.push({ d:'Prime d’assiduité', g:assid });
     var extra = 0; if(per === CUR && typeof VARS !== 'undefined' && VARS){ VARS.forEach(function(x){ if(x.emp === s.nom + ' ' + s.pren || x.emp === simNom(s)){ var m = +String(x.val).replace(/\s/g, '').replace(',', '.') || 0; if(m){ extra += m; L.push({ d:x.compo || 'Variable du mois', g:m }); } } }); }
     var jr = s.transport && prorata === 1 ? s.transport : 0, rp = s.repas && prorata === 1 ? s.repas : 0;
     if(jr) L.push({ d:s.mat === 'SW-001' ? 'Indemnité de déplacement' : 'Indemnité de transport', g:jr, ex:1 });
     if(rp) L.push({ d:'Indemnité de repas (22 j × 3 000 Ar)', b:'22 j', t:3000, g:rp, ex:1 });
-    var brutS = base + anc + g130 + g150 + prime + avn + extra, brut = brutS + jr + rp;
+    var brutS = base + anc + g130 + g150 + prime + avn + assid + extra, brut = brutS + jr + rp;
     var dAbs = absJ(mat, per), rAbs = pr0(dAbs * base0 / PAYP.jr);
     var baseCot = Math.max(brutS - rAbs, 0), plaf = Math.min(baseCot, PAYP.plaf), cn = pr0(plaf * 0.01), os = pr0(plaf * 0.01), netImp = baseCot - cn - os, ir = pr0(irsa(netImp, s.nenf || 0));
     var avance = v.avance || 0; if(per === CUR && typeof REFS !== 'undefined' && REFS['paie/avances-et-prets/avances']){ REFS['paie/avances-et-prets/avances'].rows.forEach(function(r){ if(r.emp === simNom(s)) avance += +r.montant || 0; }); }
@@ -29770,8 +29771,9 @@ var Payroll = (function(){
     R.push({ d:'CNaPS salarié', b:plaf, t:1, tp:1, r:cn }, { d:'OSTIE salarié', b:plaf, t:1, tp:1, r:os }, { d:'IRSA', b:netImp, t:'barème', r:ir });
     if(avance) R.push({ d:'Avance sur salaire', r:avance });
     if(pret) R.push({ d:'Remboursement de prêt', b:'Échéance', r:pret });
-    var ret = rAbs + cn + os + ir + avance + pret, net = brut - ret, cnP = pr0(plaf * 0.13), osP = pr0(baseCot * 0.05), fm = pr0(baseCot * 0.01);
-    return { s:s, per:per, lines:L, rets:R, brut:brut, brutS:brutS, baseCot:baseCot, plaf:plaf, cn:cn, os:os, ir:ir, abs:rAbs, absJ:dAbs, avance:avance, pret:pret, netImp:netImp, ret:ret, net:net, cnP:cnP, osP:osP, fm:fm, cout:brut + cnP + osP + fm, enf:s.nenf || 0, hh:hh, ancR:ancR, yrs:yrs, exo:jr + rp };
+    var ded = v.dedit || 0; if(ded) R.push({ d:'Retenue clause de dédit-formation', r:ded });
+    var ret = rAbs + cn + os + ir + avance + pret + ded, net = brut - ret, cnP = pr0(plaf * 0.13), osP = pr0(baseCot * 0.05), fm = pr0(baseCot * 0.01);
+    return { s:s, per:per, lines:L, rets:R, brut:brut, brutS:brutS, baseCot:baseCot, plaf:plaf, cn:cn, os:os, ir:ir, abs:rAbs, absJ:dAbs, avance:avance, pret:pret, ded:ded, netImp:netImp, ret:ret, net:net, cnP:cnP, osP:osP, fm:fm, cout:brut + cnP + osP + fm, enf:s.nenf || 0, hh:hh, ancR:ancR, yrs:yrs, exo:jr + rp };
   }
   function simNom(s){ return s.nom + ' ' + s.pren; }
   function payCum(mat, per){ var t = { brut:0, netImp:0, ir:0, net:0 }, y = per.slice(0, 4); for(var m = 1; m <= +per.slice(5, 7); m++){ var c = payCalc(mat, y + '-' + ('0' + m).slice(-2)); t.brut += c.brut; t.netImp += c.netImp; t.ir += c.ir; t.net += c.net; } return t; }
@@ -29960,7 +29962,7 @@ var Payroll = (function(){
   function xEcr(q){
     var N = function(k){ return Math.round(xSum(q, k)); }, d = lastDay(q) + '/' + q.slice(5) + '/' + q.slice(0, 4);
     var L = [['641000', 'Rémunérations du personnel — salaires bruts', N('brut'), 0], ['641000', 'Retenues sur absences injustifiées', 0, N('abs')], ['645100', 'Charges sociales — CNaPS patronale (13 %)', N('cnP'), 0], ['645200', 'Charges sociales — OSTIE patronale (5 %)', N('osP'), 0], ['645300', 'Charges sociales — FMFP (1 %)', N('fm'), 0],
-      ['431000', 'Organismes sociaux — CNaPS (parts salariale et patronale)', 0, N('cn') + N('cnP')], ['432000', 'Organismes sociaux — OSTIE (parts salariale et patronale)', 0, N('os') + N('osP')], ['433000', 'Organismes sociaux — FMFP', 0, N('fm')], ['447000', 'État — IRSA retenu à la source', 0, N('ir')], ['425000', 'Personnel — avances et acomptes récupérés', 0, N('avance')], ['425100', 'Personnel — remboursement de prêts', 0, N('pret')], ['421000', 'Personnel — rémunérations dues (net à payer)', 0, N('net')]];
+      ['431000', 'Organismes sociaux — CNaPS (parts salariale et patronale)', 0, N('cn') + N('cnP')], ['432000', 'Organismes sociaux — OSTIE (parts salariale et patronale)', 0, N('os') + N('osP')], ['433000', 'Organismes sociaux — FMFP', 0, N('fm')], ['447000', 'État — IRSA retenu à la source', 0, N('ir')], ['425000', 'Personnel — avances et acomptes récupérés', 0, N('avance')], ['425100', 'Personnel — remboursement de prêts', 0, N('pret')], ['425200', 'Personnel — retenues de dédit-formation', 0, N('ded')], ['421000', 'Personnel — rémunérations dues (net à payer)', 0, N('net')]];
     return { d:d, L:L.filter(function(l){ return l[2] || l[3]; }) };
   }
   VIEWS['paie/cloture/generation-des-ecritures'] = function(){
@@ -30018,7 +30020,7 @@ var Payroll = (function(){
     if(!(FD && FD.nw && planOn())) return h;
     var C = planCands(), sel_ = FD.planId || '';
     var blk = '<div class="rounded-xl border mb-3 p-5" style="border-color:' + (C.length || sel_ ? '#BFD3FA' : '#FDE68A') + ';background:' + (C.length || sel_ ? '#F3F7FF' : '#FFFBEB') + '"><label class="block text-[13px] font-semibold text-slate-800 mb-2">Étape 1 — Choisissez le salarié dans le Plan des salariés <span class="text-red-500">*</span></label>' +
-      (C.length || sel_ ? '<select id="pp-plan-select" onchange="Payroll.planChoose(this.value)" class="' + A.INP + '"><option value="">— Choisir dans le Plan des salariés —</option>' + (sel_ && !C.some(function(p){ return p.id === sel_; }) ? '<option value="' + sel_ + '" selected>' + esc(FD.pren + ' ' + FD.nom) + ' — ' + FD.mat + '</option>' : '') + C.map(function(p){ return '<option value="' + p.id + '"' + (p.id === sel_ ? ' selected' : '') + '>' + esc(p.nomComplet) + ' — ' + esc(p.mat) + (p.poste ? ' — ' + esc(p.poste) : '') + '</option>'; }).join('') + '</select><div class="text-[11.5px] text-gray-400 mt-1.5">Seules les personnes du plan qui n’ont pas encore de fiche dans SoftPayroll sont proposées. Identité et affectation sont reprises du plan (liaison Soft e-RH ⇄ SoftPayroll activée) ; complétez ensuite les onglets propres à la paie.</div>'
+      (C.length || sel_ ? '<select id="pp-plan-select" onchange="Payroll.planChoose(this.value)" class="' + A.INP + '"><option value="">— Choisir dans le Plan des salariés —</option>' + (sel_ && !C.some(function(p){ return p.id === sel_; }) ? '<option value="' + sel_ + '" selected>' + esc(FD.pren + ' ' + FD.nom) + ' — ' + FD.mat + '</option>' : '') + C.map(function(p){ return '<option value="' + p.id + '"' + (p.id === sel_ ? ' selected' : '') + '>' + esc(p.nomComplet) + ' — ' + esc(p.mat) + (p.poste ? ' — ' + esc(p.poste) : '') + (lk('recpaie') && p.offre ? ' — embauche SofRecruit' : '') + '</option>'; }).join('') + '</select><div class="text-[11.5px] text-gray-400 mt-1.5">Seules les personnes du plan qui n’ont pas encore de fiche dans SoftPayroll sont proposées. Identité et affectation sont reprises du plan (liaison Soft e-RH ⇄ SoftPayroll activée) ; complétez ensuite les onglets propres à la paie.</div>'
         : '<div class="text-[12.5px] text-amber-700 mb-2"><b>Aucune personne du Plan des salariés sans fiche SoftPayroll.</b> Tout nouveau salarié doit d’abord être créé, importé ou synchronisé dans le plan.</div><button type="button" onclick="switchModule(\'parametres\');showPanel(\'p-plan-salaries\')" class="' + BP + '">Ouvrir le Plan des salariés →</button>') + '</div>';
     var i = h.indexOf('</div>'); return i < 0 ? blk + h : h.slice(0, i + 6) + blk + h.slice(i + 6);
   };
@@ -30028,7 +30030,9 @@ var Payroll = (function(){
     var p = Plan.get(id); if(!p) return;
     FD.planId = id; FD.mat = p.mat; ST.fe = p.mat; FD.nom = (p.nom || '').toUpperCase(); FD.pren = p.prenom || ''; FD.mail = p.email || ''; FD.tel = p.tel || ''; FD.fn = p.poste || ''; FD.dept = p.departement || ''; FD.serv = p.service || '';
     planAdd(FN_L, FD.fn); planAdd(DEPT_L, FD.dept); planAdd(SERV_L, FD.serv);
-    FD.lock = ['nom', 'pren', 'mail', 'tel', 'fn', 'dept', 'serv']; again();
+    FD.lock = ['nom', 'pren', 'mail', 'tel', 'fn', 'dept', 'serv'];
+    if(lk('recpaie') && p.offre){ var of = p.offre; FD.emb = of.debut || FD.emb; FD.contrats = [{ n:'CTR-' + ('0000' + (EMP.length + 1)).slice(-4), type:of.type || 'CDI', deb:of.debut || '', fin:of.fin || '', essai:of.essai || '', poste:FD.fn, cat:'HC', brut:of.salaire || 0, net:'', etab:'ETB-01', statut:'Actif' }]; FD.lock.push('emb'); }
+    again();
   }
   var _fsave5 = ficheSave;
   ficheSave = function(){
@@ -30147,7 +30151,7 @@ var Payroll = (function(){
   /* ----- variable du mois ----- */
   VIEWS[P_VAR] = function(){
     var rows = VARS.filter(function(v){ return v.emp; }).map(function(v){ return tr([ySub('<b>' + esc(v.emp) + '</b>', ''), esc(v.compo), [ar(+v.val)], v.src || 'Saisie SoftPayroll']); }), L = lots(), pend = L.filter(function(l){ return !ST.integres[l.id]; }).length;
-    return head('Variable du mois', mchip() + yMenu('Importer', [['Importer un fichier', 'Payroll.toast(\'Fichier de variables chargé.\')']].concat(pend ? [['Lots reçus de SoftTime (' + pend + ')', 'Payroll.integrer()']] : [])) + '<button onclick="Payroll.varNew()" class="' + BP + '">+ Saisir une variable</button>') +
+    return head('Variable du mois', mchip() + yMenu('Importer', [['Importer un fichier', 'Payroll.toast(\'Fichier de variables chargé.\')']].concat(pend ? [['Lots reçus de SoftTime (' + pend + ')', 'Payroll.integrer()']] : []).concat(lk('tmprimes') ? [['Primes de présence (SoftTime)', 'Payroll.primesImport()']] : []).concat(lk('trpaie') ? [['Frais et indemnités (SoftTraining)', 'Payroll.trainImport()']] : [])) + '<button onclick="Payroll.varNew()" class="' + BP + '">+ Saisir une variable</button>') +
       table(['Salarié', 'Composante', '>Valeur', 'Origine'], rows);
   };
   function varNew(){
@@ -30201,7 +30205,7 @@ var Payroll = (function(){
   VIEWS['personnel/employes/fiche-employe'] = function(){
     var fs = ST.efs || 'Tous', L = EMP.filter(function(e){ return fs === 'Tous' || fs === 'Actif'; }).filter(function(e){ return !ST.yq || e.mat === ST.yq; });
     return head('Employés', '<select onchange="Payroll.yFilter(this.value)" class="' + A.INP + '" style="width:200px">' + yPeople() + '</select>' + sel('pp-efs', [['Tous', 'Tous les statuts'], ['Actif', 'Actif'], ['Inactif', 'Inactif']], fs, 'Payroll.efilt(\'s\',this.value)') + '<button onclick="Payroll.exp()" class="' + B2 + '">Exporter</button><button onclick="Payroll.go(\'personnel/employes/importation\')" class="' + B2 + '">Importer</button><button onclick="Payroll.newEmp()" class="' + BP + '">+ Nouvel employé</button>') +
-      table(['Salarié', 'Département', 'Contrat', 'Statut'], L.map(function(e){ var p = PERS[e.mat]; return tr([ySub('<b>' + esc(p.nom + ' ' + p.pren) + '</b>', e.mat + ' · ' + esc(e.fn)), ySub(esc(p.dept), esc(p.serv === '—' ? '' : p.serv)), ySub(esc(e.ct.split(' · ')[0]), ar(e.base || e.brut)), ySub(pill('Actif', 'bg-emerald-100 text-emerald-700'), p.alerte && p.alerte !== '—' ? esc(p.alerte) : '')], 'Payroll.emp(\'' + e.mat + '\')'); }));
+      table(['Salarié', 'Département', 'Contrat', 'Statut'], L.map(function(e){ var p = PERS[e.mat]; return tr([ySub('<b>' + esc(p.nom + ' ' + p.pren) + '</b>', e.mat + ' · ' + esc(e.fn)), ySub(esc(p.dept), esc(p.serv === '—' ? '' : p.serv)), ySub(esc(e.ct.split(' · ')[0]), ar(e.base || e.brut)), ySub(p.sorti ? pill('Sorti', 'bg-gray-100 text-gray-600') : pill('Actif', 'bg-emerald-100 text-emerald-700'), p.sorti ? 'Depuis ' + dfr(p.sorti) : p.alerte && p.alerte !== '—' ? esc(p.alerte) : '')], 'Payroll.emp(\'' + e.mat + '\')'); }));
   };
 
   /* ----- situation des congés et des permissions ----- */
@@ -30285,6 +30289,60 @@ var Payroll = (function(){
     syncEmp(); jl('Création', L.length + ' lot(s) SoftTime intégré(s)', 'Paie');
     A.toast(L.length + ' lot(s) intégré(s) : ' + String(H).replace('.', ',') + ' h supplémentaires, ' + String(J).replace('.', ',') + ' j d’absence non payée' + (rej ? ', ' + rej + ' ligne(s) rejetée(s) (matricule inconnu)' : '') + '.'); again();
   };
+  /* ---------- dernières liaisons : primes SoftTime, SoftTraining, mouvements SoftTalent, sorties e-RH, transmissions sortantes ---------- */
+  ST.imp = ST.imp || {};
+  function yGuard(){ if(closed()){ A.toast('Période clôturée : import impossible.'); return false; } if(ST.prep){ A.toast('Saisie verrouillée : annulez la préparation pour importer.'); return false; } return true; }
+  /* SoftTime → SoftPayroll : prime d'assiduité (aucune absence non justifiée dans le mois) */
+  function primesImport(){
+    if(!lk('tmprimes')){ A.toast('Liaison SoftTime → SoftPayroll (primes) désactivée.'); return; } if(!yGuard()) return;
+    var n = 0, mm = CUR.slice(5) + '/' + CUR.slice(0, 4); SIMV[CUR] = SIMV[CUR] || {};
+    SIM.forEach(function(s){ if(payCalc(s.mat, CUR).brut <= 0) return; var abs = ABS.some(function(a){ return a.emp === s.mat && a.type === 'Absence Injustifiée' && a.st === 'Approuvée' && a.du.slice(3) === mm; }), o = SIMV[CUR][s.mat] = SIMV[CUR][s.mat] || {}; if(!abs && !o.assid){ o.assid = 40000; n++; } });
+    syncEmp(); jl('Création', n + ' prime(s) d’assiduité importée(s) depuis SoftTime', 'Paie'); A.toast(n ? n + ' prime(s) d’assiduité de 40 000 Ar importée(s) depuis SoftTime.' : 'Aucune nouvelle prime à importer.'); again();
+  }
+  /* SoftTraining → SoftPayroll : indemnités, frais remboursés, retenue de clause de dédit */
+  var TRAIN_FEED = [{ mat:'SW-008', lib:'Remboursement de frais de formation', montant:85000, k:'gain' }, { mat:'SW-011', lib:'Indemnité de formation', montant:120000, k:'gain' }, { mat:'SW-010', lib:'Clause de dédit-formation', montant:150000, k:'ded' }];
+  function trainImport(){
+    if(!lk('trpaie')){ A.toast('Liaison SoftTraining → SoftPayroll désactivée.'); return; } if(!yGuard()) return;
+    var n = 0; SIMV[CUR] = SIMV[CUR] || {};
+    TRAIN_FEED.forEach(function(f){ var key = f.mat + '|' + CUR + '|' + f.lib; if(ST.imp[key]) return; var s = SIM.filter(function(q){ return q.mat === f.mat; })[0]; if(!s) return; ST.imp[key] = 1; n++;
+      if(f.k === 'gain') VARS.push({ emp:simNom(s), compo:f.lib, val:f.montant, src:'SoftTraining' }); else { var o = SIMV[CUR][f.mat] = SIMV[CUR][f.mat] || {}; o.dedit = (o.dedit || 0) + f.montant; } });
+    syncEmp(); jl('Création', n + ' élément(s) importé(s) depuis SoftTraining', 'Paie'); A.toast(n ? n + ' élément(s) SoftTraining importé(s) (frais, indemnités, retenue de dédit).' : 'Aucun nouvel élément SoftTraining à importer.'); again();
+  }
+  /* SoftTalent → SoftPayroll : promotions, mutations et revalorisations validées */
+  function mvImport(){
+    if(!lk('talpaie')){ A.toast('Liaison SoftTalent → SoftPayroll désactivée.'); return; } if(closed()){ A.toast('Période clôturée : import impossible.'); return; }
+    var end = CUR + '-' + lastDay(CUR), n = 0, ids = {}; try { Plan.salaries().forEach(function(s){ ids[s.id] = s.mat; }); } catch(e){}
+    var L = []; try { L = Mouv.list(); } catch(e){}
+    L.forEach(function(m){ if((m.statut !== 'planifie' && m.statut !== 'applique') || !m.effet || m.effet > end || ST.imp[m.id]) return; var mat = ids[m.planId], s = SIM.filter(function(q){ return q.mat === mat; })[0], e = EMP.filter(function(q){ return q.mat === mat; })[0]; if(!s || !e) return;
+      var ch = false; if(m.vers && m.vers.salaire && m.vers.salaire !== s.brut){ s.brut = m.vers.salaire; e.base = m.vers.salaire; ch = true; }
+      if(m.vers && m.vers.posteNom && m.vers.posteNom !== e.fn){ var a = AFF.filter(function(q){ return q.mat === mat && q.etat === 'En cours'; })[0]; if(a){ a.etat = 'Terminée'; a.fin = dfr(m.effet); } planAdd(FN_L, m.vers.posteNom); AFF.push({ mat:mat, emp:e.nom, depuis:dfr(m.effet), fin:'—', dept:s.dept, serv:s.serv === '—' ? '' : s.serv, sserv:'—', fn:m.vers.posteNom, cat:s.cat.slice(0, 2), motif:m.no + ' · ' + m.type, etat:'En cours' }); s.fn = m.vers.posteNom; e.fn = m.vers.posteNom; ch = true; }
+      if(ch){ ST.imp[m.id] = 1; n++; } });
+    syncEmp(); jl('Modification', n + ' mouvement(s) SoftTalent appliqué(s)', 'Personnel'); A.toast(n ? n + ' mouvement(s) SoftTalent appliqué(s) (salaire et affectation).' : 'Aucun mouvement SoftTalent à appliquer.'); again();
+  }
+  /* Soft e-RH → SoftPayroll : sorties (arrêt de la paie après le mois de sortie) */
+  function sortieSync(){
+    if(!lk('erhsort')){ A.toast('Liaison Soft e-RH → SoftPayroll (sorties) désactivée.'); return; }
+    var n = 0; try { Plan.salaries().forEach(function(p){ if(!p.sorti) return; var s = SIM.filter(function(q){ return q.mat === p.mat; })[0]; if(!s) return; var iso = p.sorti.indexOf('/') > 0 ? p.sorti.slice(6, 10) + '-' + p.sorti.slice(3, 5) + '-' + p.sorti.slice(0, 2) : p.sorti; if(s.finc === iso) return; s.finc = iso; if(PERS[p.mat]){ PERS[p.mat].sorti = iso; PERS[p.mat].alerte = 'Sorti'; } n++; }); } catch(e){}
+    syncEmp(); jl('Modification', n + ' sortie(s) synchronisée(s) depuis Soft e-RH', 'Personnel'); A.toast(n ? n + ' sortie(s) synchronisée(s) : la paie s’arrête après le mois de sortie.' : 'Aucune nouvelle sortie dans Soft e-RH.'); again();
+  }
+  /* SoftPayroll → SoftTalent / SoftTime / Soft e-RH : données mises à disposition et transmissions */
+  window.PayrollFeed = {
+    coutParPoste:function(per){ per = per || (closed() ? CUR : prevP()); var G = {}; SIM.forEach(function(s){ var c = payCalc(s.mat, per); if(c.brut <= 0) return; var g = G[s.fn] = G[s.fn] || { poste:s.fn, effectif:0, brut:0, cout:0 }; g.effectif++; g.brut += c.brut; g.cout += c.cout; }); return Object.keys(G).map(function(k){ return G[k]; }); },
+    soldes:function(){ return EMP.map(cgRow).map(function(r){ return { mat:r.e.mat, solde:r.solde, pris:r.pris }; }); },
+    remuneration:function(mat){ return xRange('2026-09', closed() ? CUR : prevP()).map(function(q){ var c = payCalc(mat, q); return { per:q, brut:c.brut, net:c.net }; }); }
+  };
+  var FEEDS = { paietal:['SoftTalent', function(){ return PayrollFeed.coutParPoste().length + ' postes (coût par poste)'; }], paietime:['SoftTime', function(){ return PayrollFeed.soldes().length + ' soldes de congés'; }], paieerh:['Soft e-RH', function(){ return EMP.length + ' historiques de rémunération'; }] };
+  function feedSend(k){ var f = FEEDS[k]; if(!lk(k)){ A.toast('Liaison SoftPayroll → ' + f[0] + ' désactivée (Paramètres › Liaisons).'); return; } var t = f[1](); jl('Création', 'Transmission à ' + f[0] + ' : ' + t, 'Paie'); A.toast('Transmis à ' + f[0] + ' : ' + t + '.'); }
+  /* boutons d'action ajoutés en haut à droite des écrans concernés */
+  function yAction(path){
+    var sec = $(pid(path)), h = sec && sec.querySelector('h1'); if(!h) return; var row = h.parentNode && h.parentNode.parentNode, right = row && row.lastElementChild; if(!right || right === h.parentNode) right = h.parentNode.nextElementSibling; if(!right) return;
+    var add = function(on, label, call){ if(on) right.insertAdjacentHTML('afterbegin', '<button onclick="' + call + '" class="' + B2 + '">' + label + '</button>'); };
+    if(path === 'etats/etats-de-paie/masse-salariale') add(lk('paietal'), '⇧ Transmettre à SoftTalent', 'Payroll.feedSend(\'paietal\')');
+    if(path === 'personnel/absences-et-conges/situation-des-conges') add(lk('paietime'), '⇧ Transmettre à SoftTime', 'Payroll.feedSend(\'paietime\')');
+    if(path === 'personnel/employes/fiche-employe'){ add(lk('paieerh'), '⇧ Transmettre à Soft e-RH', 'Payroll.feedSend(\'paieerh\')'); add(lk('erhsort'), '⇄ Synchroniser les sorties', 'Payroll.sortieSync()'); }
+    if(path === 'personnel/employes/affectations') add(lk('talpaie'), '⇩ Importer les mouvements SoftTalent', 'Payroll.mvImport()');
+  }
+  var _r9 = render; render = function(path){ _r9(path); try { yAction(path); } catch(e){} };
   /* ---------- affichage ---------- */
   var CUR_VIEW = 'accueil/tableau-de-bord';
   function render(path){
@@ -30383,7 +30441,7 @@ var Payroll = (function(){
     show('accueil/tableau-de-bord');
   }
   mount();
-  return { open:open, go:go, show:show, refresh:refresh, calc:calc, exp:exp, pdf:pdf, prep:prep, integrer:integrer, pick:pick, filtre:filtre, valider:valider, histo:histo, fiche:fiche, editAll:editAll, per:per, clo:clo, cloGo:cloGo, declo:declo, decloGo:decloGo, ecr:ecr, declView:declView, planChoose:planChoose, affSync:affSync, affSyncGo:affSyncGo, pushGo:pushGo, absImport:absImport, yDD:yDD, yFilter:yFilter, formBack:formBack, absNew:absNew, hsOpen:hsOpen, varNew:varNew, varSave:varSave, openAsk:openAsk, openGo:openGo, ad:AD, slipPrint:slipPrint, slipModal:slipModal, edPer:edPer, fPer:fPer, empBack:empBack, alRef:alRef, alParam:alParam, alParamGo:alParamGo, alAct:alAct, alF:alF, planAff:planAff, clxF:clxF, clxMod:clxMod, clxVoir:clxVoir, iaSend:iaSend, pmEt:pmEt, pmMo:pmMo, pmDup:pmDup, pmFilt:pmFilt, pmQ:pmQ, pmTog:pmTog, pmSet:pmSet, pmDel:pmDel, pmSave:pmSave, pmProp:pmProp, pmZoom:pmZoom, pmPrev:pmPrev, impPick:impPick, impNext:impNext, impBack:impBack, impMap:impMap, impGo:impGo, impReset:impReset, bmOpen:bmOpen, bmNew:bmNew, bmGo:bmGo, evTab:evTab, evAdd:evAdd, evDel:evDel, evSave:evSave, evFlag:evFlag, evSel:evSel, evUdel:evUdel, evUadd:evUadd, evCadd:evCadd, evCdel:evCdel, numSet:numSet, numSave:numSave, chT:chT, jfvSet:jfvSet, jfx:jfx, wkS:wkS, wkF:wkF, wkR:wkR, reposSet:reposSet, jtmv:jtmv, hsDep:hsDep, coSet:coSet, cqSet:cqSet, ogSel:ogSel, ogvSet:ogvSet, ogSave:ogSave, ogDel:ogDel, ogNew:ogNew, ogSub:ogSub, rall:rall, rsq:rsq, mstSet:mstSet, msvvSet:msvvSet, vtab:vtab, vcolAsk:vcolAsk, vcolGo:vcolGo, vsave:vsave, vglob:vglob, hsLive:hsLive, hsCol:hsCol, hsTabSet:hsTabSet, cptab:cptab, prepAsk:prepAsk, prepGo:prepGo, vper:vper, edMod:edMod, edEmp:edEmp, edTab:edTab, avtab:avtab, avAsk:avAsk, avGo:avGo, preAsk:preAsk, preGo:preGo, pret:pret, cltab:cltab, sqSet:sqSet, daMode:daMode, daType:daType, daUpd:daUpd, daSolde:daSolde, cirTog:cirTog, cirRel:cirRel, jmv:function(n){ return jmv(n); }, jq:function(v){ return jq(v); }, caAsk:caAsk, caGo:caGo, caDel:caDel, affF:affF, affAsk:affAsk, affGo:affGo, ftab:ftab, ficheSave:ficheSave, supprEmp:supprEmp, enfAsk:enfAsk, enfGo:enfGo, ctrAsk:ctrAsk, ctrGo:ctrGo, ctrDel:ctrDel, pjAdd:pjAdd, envoi:envoi, efilt:efilt, pcancel:pcancel, psave:psave, pdel:pdel, pq:pq, newEmp:newEmp, newEmpSave:newEmpSave, aff:aff, vvSet:vvSet, varAdd:varAdd, pvSet:pvSet, avSet:avSet, massAsk:massAsk, massGo:massGo, jat:jat, autG:autG, autV:autV, mdp:mdp, sauv:sauv, resto:resto, restoGo:restoGo, maint:maint, jf:jf, purge:purge, hsReset:hsReset, hsSave:hsSave, hsSel:hsSel, envCalc:envCalc, simE:simE, ecP:ecP, ecLot:ecLot, ecSend:ecSend, rsel:rsel, consult:consult, msp:msp, msv:msv, attest:attest, dt:dt, gen:gen, emp:emp, fsec:fsec, imp:imp, sendAbs:sendAbs, afilt:afilt, decide:decide, add:add, edit:edit, save:save, toast:toast, lu:lu, state:function(){ return ST; } };
+  return { open:open, go:go, show:show, refresh:refresh, calc:calc, exp:exp, pdf:pdf, prep:prep, integrer:integrer, pick:pick, filtre:filtre, valider:valider, histo:histo, fiche:fiche, editAll:editAll, per:per, clo:clo, cloGo:cloGo, declo:declo, decloGo:decloGo, ecr:ecr, declView:declView, planChoose:planChoose, affSync:affSync, affSyncGo:affSyncGo, pushGo:pushGo, absImport:absImport, primesImport:primesImport, trainImport:trainImport, mvImport:mvImport, sortieSync:sortieSync, feedSend:feedSend, yDD:yDD, yFilter:yFilter, formBack:formBack, absNew:absNew, hsOpen:hsOpen, varNew:varNew, varSave:varSave, openAsk:openAsk, openGo:openGo, ad:AD, slipPrint:slipPrint, slipModal:slipModal, edPer:edPer, fPer:fPer, empBack:empBack, alRef:alRef, alParam:alParam, alParamGo:alParamGo, alAct:alAct, alF:alF, planAff:planAff, clxF:clxF, clxMod:clxMod, clxVoir:clxVoir, iaSend:iaSend, pmEt:pmEt, pmMo:pmMo, pmDup:pmDup, pmFilt:pmFilt, pmQ:pmQ, pmTog:pmTog, pmSet:pmSet, pmDel:pmDel, pmSave:pmSave, pmProp:pmProp, pmZoom:pmZoom, pmPrev:pmPrev, impPick:impPick, impNext:impNext, impBack:impBack, impMap:impMap, impGo:impGo, impReset:impReset, bmOpen:bmOpen, bmNew:bmNew, bmGo:bmGo, evTab:evTab, evAdd:evAdd, evDel:evDel, evSave:evSave, evFlag:evFlag, evSel:evSel, evUdel:evUdel, evUadd:evUadd, evCadd:evCadd, evCdel:evCdel, numSet:numSet, numSave:numSave, chT:chT, jfvSet:jfvSet, jfx:jfx, wkS:wkS, wkF:wkF, wkR:wkR, reposSet:reposSet, jtmv:jtmv, hsDep:hsDep, coSet:coSet, cqSet:cqSet, ogSel:ogSel, ogvSet:ogvSet, ogSave:ogSave, ogDel:ogDel, ogNew:ogNew, ogSub:ogSub, rall:rall, rsq:rsq, mstSet:mstSet, msvvSet:msvvSet, vtab:vtab, vcolAsk:vcolAsk, vcolGo:vcolGo, vsave:vsave, vglob:vglob, hsLive:hsLive, hsCol:hsCol, hsTabSet:hsTabSet, cptab:cptab, prepAsk:prepAsk, prepGo:prepGo, vper:vper, edMod:edMod, edEmp:edEmp, edTab:edTab, avtab:avtab, avAsk:avAsk, avGo:avGo, preAsk:preAsk, preGo:preGo, pret:pret, cltab:cltab, sqSet:sqSet, daMode:daMode, daType:daType, daUpd:daUpd, daSolde:daSolde, cirTog:cirTog, cirRel:cirRel, jmv:function(n){ return jmv(n); }, jq:function(v){ return jq(v); }, caAsk:caAsk, caGo:caGo, caDel:caDel, affF:affF, affAsk:affAsk, affGo:affGo, ftab:ftab, ficheSave:ficheSave, supprEmp:supprEmp, enfAsk:enfAsk, enfGo:enfGo, ctrAsk:ctrAsk, ctrGo:ctrGo, ctrDel:ctrDel, pjAdd:pjAdd, envoi:envoi, efilt:efilt, pcancel:pcancel, psave:psave, pdel:pdel, pq:pq, newEmp:newEmp, newEmpSave:newEmpSave, aff:aff, vvSet:vvSet, varAdd:varAdd, pvSet:pvSet, avSet:avSet, massAsk:massAsk, massGo:massGo, jat:jat, autG:autG, autV:autV, mdp:mdp, sauv:sauv, resto:resto, restoGo:restoGo, maint:maint, jf:jf, purge:purge, hsReset:hsReset, hsSave:hsSave, hsSel:hsSel, envCalc:envCalc, simE:simE, ecP:ecP, ecLot:ecLot, ecSend:ecSend, rsel:rsel, consult:consult, msp:msp, msv:msv, attest:attest, dt:dt, gen:gen, emp:emp, fsec:fsec, imp:imp, sendAbs:sendAbs, afilt:afilt, decide:decide, add:add, edit:edit, save:save, toast:toast, lu:lu, state:function(){ return ST; } };
 })();
 </script><script id="pcommun">
 /* ---------- Paramètres communs : Codification, Gestion des plans, Commerce & Stock, Organigramme (comme l'application publiée) ---------- */
