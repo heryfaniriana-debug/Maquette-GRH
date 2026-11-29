@@ -3786,13 +3786,11 @@ renderAppLauncher();
           <div class="bg-white border border-gray-200 rounded-md p-4 max-w-md">
             <div class="mb-4">
               <label class="block text-[12px] text-gray-500 mb-1">Validateur des besoins par thème</label>
-              <input id="val-global-besoin" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]" placeholder="Ex : Thibault COLIN (Direction Générale)">
-              <p class="text-[11px] text-gray-400 mt-1">Laisser vide si aucun validateur n'a encore été désigné.</p>
+              <select id="val-global-besoin" onfocus="fillValSel()" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px] bg-white"><option value="">— Aucun validateur —</option></select>
             </div>
             <div class="mb-4">
               <label class="block text-[12px] text-gray-500 mb-1">Validateur des plannings</label>
-              <input id="val-global-planning" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]" placeholder="Ex : Sophie Dubois (RH)">
-              <p class="text-[11px] text-gray-400 mt-1">Déclenche l'envoi automatique des convocations une fois le planning validé.</p>
+              <select id="val-global-planning" onfocus="fillValSel()" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px] bg-white"><option value="">— Aucun validateur —</option></select>
             </div>
             <button onclick="enregistrerValidateursGlobal()" class="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-1.5 text-[13px]">Enregistrer</button>
           </div>
@@ -7439,52 +7437,6 @@ renderAppLauncher();
   </div>
 </div>
 
-<!-- ============ MODAL CIRCUIT VALIDATION (SoftERH) ============ -->
-<div class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] items-center justify-center z-50" id="modal-circuit-validation" onclick="if(event.target===this) closeModal('modal-circuit-validation')">
-  <div class="bg-white rounded-lg shadow-xl w-[640px] max-h-[85vh] overflow-y-auto p-6">
-    <div class="flex items-center justify-between mb-1"><h3 class="text-[15px] font-semibold text-slate-800">Circuit de validation</h3><button onclick="closeModal('modal-circuit-validation')" class="text-gray-400 hover:text-gray-600">✕</button></div>
-    <p class="text-[12px] text-gray-400 mb-4">Étapes séquentielles — à chaque étape, un validateur principal, des validateurs en parallèle (tous doivent valider), et des destinataires en copie sans droit de blocage.</p>
-    <div class="mb-4"><label class="block text-[12px] text-gray-500 mb-1">Titre</label><input value="Demande congé équipe Mkt 02" class="w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]"></div>
-    <div class="mb-4"><label class="block text-[12px] text-gray-500 mb-1">Population concernée</label>
-      <div class="flex flex-wrap items-center gap-1.5 border border-gray-200 rounded-md px-2 py-1.5">
-        <span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[12px]">CARPENTIER Louis Anna Michael ×</span>
-        <input class="flex-1 min-w-[120px] text-[13px] outline-none" placeholder="Ajouter...">
-      </div>
-    </div>
-
-    <div class="text-[11px] uppercase text-gray-400 tracking-wide mb-2">Étapes</div>
-    <p class="text-[11px] text-gray-400 mb-3">Une étape « Par lien e-mail » ne peut jamais être la première — il faut quelqu'un connecté à l'application pour déclencher l'envoi.</p>
-    <div class="space-y-3 mb-3">
-      <div class="border-2 border-gray-200 rounded-md p-3">
-        <div class="flex items-center justify-between mb-2">
-          <div class="text-[11.5px] font-semibold text-slate-700">Étape 1</div>
-          <div class="flex items-center gap-1.5"><span class="text-[10.5px] text-gray-400">Mode :</span><select disabled class="border border-gray-200 rounded-md px-2 py-1 text-[11.5px] bg-gray-50 text-gray-500"><option>Dans l'application</option></select></div>
-        </div>
-        <div class="grid grid-cols-3 gap-3">
-          <div><label class="block text-[10.5px] text-gray-400 mb-1">Validateur principal</label><div class="flex flex-wrap gap-1"><span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px]">ROUSSEAU Fabien Mathieu ×</span></div></div>
-          <div><label class="block text-[10.5px] text-gray-400 mb-1">Validateur(s) en parallèle</label><button class="w-8 h-8 rounded-md border border-gray-300 text-gray-500">👤+</button></div>
-          <div><label class="block text-[10.5px] text-gray-400 mb-1">En email-seul</label><button class="w-8 h-8 rounded-md border border-gray-300 text-gray-500">👤+</button></div>
-        </div>
-      </div>
-      <div class="border-2 border-blue-200 rounded-md p-3 bg-blue-50/30">
-        <div class="flex items-center justify-between mb-2">
-          <div class="text-[11.5px] font-semibold text-slate-700">Étape 2</div>
-          <div class="flex items-center gap-1.5"><span class="text-[10.5px] text-gray-400">Mode :</span><select class="border border-blue-300 rounded-md px-2 py-1 text-[11.5px] bg-white"><option>Dans l'application</option><option selected>Par lien e-mail temporaire</option></select></div>
-        </div>
-        <div class="grid grid-cols-3 gap-3 mb-2">
-          <div><label class="block text-[10.5px] text-gray-400 mb-1">Validateur principal</label><div class="flex flex-wrap gap-1"><span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px]">VIDAL Anna Perret ×</span></div></div>
-          <div><label class="block text-[10.5px] text-gray-400 mb-1">Validateur(s) en parallèle</label><button class="w-8 h-8 rounded-md border border-gray-300 text-gray-500">👤+</button></div>
-          <div><label class="block text-[10.5px] text-gray-400 mb-1">En email-seul</label><button class="w-8 h-8 rounded-md border border-gray-300 text-gray-500">👤+</button></div>
-        </div>
-        <div class="text-[10.5px] text-blue-700 bg-blue-100 rounded px-2 py-1.5">🔗 Lien à usage unique, expire sous 72h. Le bouton "Envoyer le lien" n'apparaît qu'une fois l'étape précédente franchie.</div>
-      </div>
-    </div>
-    <button class="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 text-[12.5px] mb-6">+ Ajouter une autre étape</button>
-
-    <div class="flex justify-end gap-3 border-t border-gray-200 pt-4"><button onclick="closeModal('modal-circuit-validation')" class="text-gray-500 text-[13px]">Annuler</button><button onclick="closeModal('modal-circuit-validation')" class="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-4 py-1.5 text-[13px]">Enregistrer le circuit</button></div>
-  </div>
-</div>
-
 <!-- ============ MODAL AJOUTER JOUR CALENDRIER (SoftERH) ============ -->
 <div class="modal-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] items-center justify-center z-50" id="modal-ajouter-jour-calendrier" onclick="if(event.target===this) closeModal('modal-ajouter-jour-calendrier')">
   <div class="bg-white rounded-lg shadow-xl w-[420px] p-6">
@@ -10275,10 +10227,18 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
     return val ? val : 'Aucun validateur assigné';
   }
 
-  function renderParamValidateurs(){
-    document.getElementById('val-global-besoin').value = VALIDATEURS_GLOBAL.besoin;
-    document.getElementById('val-global-planning').value = VALIDATEURS_GLOBAL.planning;
+  /* les validateurs se choisissent dans la liste des utilisateurs, jamais en texte libre */
+  function fillValSel(){
+    const dir = (window.Users && Users.directory) ? Users.directory().map(function(u){ return u.nom; }) : [];
+    [['val-global-besoin', 'besoin'], ['val-global-planning', 'planning']].forEach(function(p){
+      const sel = document.getElementById(p[0]); if(!sel) return;
+      const cur = VALIDATEURS_GLOBAL[p[1]], names = dir.slice(); if(cur && names.indexOf(cur) < 0) names.unshift(cur);
+      sel.innerHTML = '<option value="">— Aucun validateur —</option>' + names.map(function(n){ return '<option value="' + n.replace(/"/g, '&quot;') + '"' + (n === cur ? ' selected' : '') + '>' + n.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</option>'; }).join('');
+    });
   }
+  window.fillValSel = fillValSel;
+  window.addEventListener('load', fillValSel);
+  function renderParamValidateurs(){ fillValSel(); }
   function enregistrerValidateursGlobal(){
     VALIDATEURS_GLOBAL.besoin = document.getElementById('val-global-besoin').value.trim();
     VALIDATEURS_GLOBAL.planning = document.getElementById('val-global-planning').value.trim();
