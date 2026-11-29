@@ -27737,7 +27737,7 @@ var Payroll = (function(){
     { l:'Paie du mois', ico:'paie', k:[
       { l:'Ouvrir le mois', k:[['paie/preparation/mois-a-traiter', 'Mois à traiter'], ['paie/preparation/liste-des-employes', 'Salariés du mois']] },
       { l:'Saisir', k:[['personnel/absences-et-conges/demande-d-absence', 'Absences'], ['paie/preparation/heures-supplementaires', 'Heures supplémentaires'], ['paie/preparation/variable-du-mois', 'Variable du mois'], ['paie/avances-et-prets/avances', 'Avances'], ['paie/avances-et-prets/prets', 'Prêts'], ['paie/preparation/suspension-de-salaire', 'Blocages de paie']] },
-      { l:'Calculer', k:[['paie/calcul/preparation', 'Validation de la préparation'], ['paie/calcul/ecart-net-net-fixe', 'Écart net / net fixe'], ['paie/calcul/calcul-a-l-envers', 'Calcul à l’envers'], ['paie/calcul/simulation', 'Simulation']] },
+      { l:'Calculer', k:[['paie/calcul/ecart-net-net-fixe', 'Écart net / net fixe'], ['paie/calcul/preparation', 'Validation de la préparation'], ['paie/calcul/calcul-a-l-envers', 'Calcul à l’envers'], ['paie/calcul/simulation', 'Simulation']] },
       { l:'Bulletins', k:[['paie/bulletins/validation', 'Validation'], ['paie/bulletins/edition', 'Édition']] },
       { l:'Clôturer', k:[['paie/cloture/cloture-et-decloture', 'Clôture et déclôture'], ['paie/cloture/generation-des-ecritures', 'Génération des écritures'], ['paie/cloture/modeles-d-export-txt', 'Modèles d’export TXT']] },
       { l:'Déclarer', k:[['etats/etats-de-paie/livre-de-paie', 'Livre de paie'], ['etats/etats-de-paie/ordre-de-virement', 'Ordre de virement'], ['etats/declarations/tableau-des-declarations-fiscales-et-sociales', 'Tableau des déclarations fiscales et sociales'], ['etats/declarations/classeurs-excel', 'Classeurs Excel (création des états)']] } ] },
@@ -30345,7 +30345,7 @@ var Payroll = (function(){
   /* ---------- parcours guidé « Paie du mois » : bandeau d'étapes, étape suivante, plus de renvois entre écrans ---------- */
   var STEPS = ['Ouvrir', 'Saisir', 'Calculer', 'Bulletins', 'Clôturer', 'Déclarer'];
   var STEP_OF = { 'paie/preparation/mois-a-traiter':0, 'paie/preparation/liste-des-employes':0, 'personnel/absences-et-conges/demande-d-absence':1, 'paie/preparation/heures-supplementaires':1, 'paie/preparation/variable-du-mois':1, 'paie/avances-et-prets/avances':1, 'paie/avances-et-prets/prets':1, 'paie/preparation/suspension-de-salaire':1, 'paie/calcul/preparation':2, 'paie/calcul/ecart-net-net-fixe':2, 'paie/calcul/calcul-a-l-envers':2, 'paie/calcul/simulation':2, 'paie/bulletins/validation':3, 'paie/bulletins/edition':3, 'paie/cloture/cloture-et-decloture':4, 'paie/cloture/generation-des-ecritures':4, 'paie/cloture/modeles-d-export-txt':4, 'etats/etats-de-paie/livre-de-paie':5, 'etats/etats-de-paie/ordre-de-virement':5, 'etats/declarations/tableau-des-declarations-fiscales-et-sociales':5, 'etats/declarations/classeurs-excel':5 };
-  var STEP_FIRST = ['paie/preparation/mois-a-traiter', 'personnel/absences-et-conges/demande-d-absence', 'paie/calcul/preparation', 'paie/bulletins/validation', 'paie/cloture/cloture-et-decloture', 'etats/etats-de-paie/livre-de-paie'];
+  var STEP_FIRST = ['paie/preparation/mois-a-traiter', 'personnel/absences-et-conges/demande-d-absence', 'paie/calcul/ecart-net-net-fixe', 'paie/bulletins/validation', 'paie/cloture/cloture-et-decloture', 'etats/etats-de-paie/livre-de-paie'];
   function stepDone(i){ var tot = EMP.length; return [true, ST.prep || closed(), ST.prep || closed(), closed() || (nVal() === tot && !!ST.edites.all && !!ST.edites.virement), closed(), closed() && !!ST.ecr][i]; }
   function stepCur(){ for(var i = 0; i < 6; i++) if(!stepDone(i)) return i; return 5; }
   /* étape suivante : [écran, libellé, raison de blocage ou ''] */
@@ -30359,7 +30359,7 @@ var Payroll = (function(){
       'paie/preparation/variable-du-mois':['paie/avances-et-prets/avances', 'Avances', ''],
       'paie/avances-et-prets/avances':['paie/avances-et-prets/prets', 'Prêts', ''],
       'paie/avances-et-prets/prets':['paie/preparation/suspension-de-salaire', 'Blocages de paie', ''],
-      'paie/preparation/suspension-de-salaire':['paie/calcul/preparation', 'Calculer', ''],
+      'paie/preparation/suspension-de-salaire':['paie/calcul/ecart-net-net-fixe', 'Écart net / net fixe', ''],
       'paie/calcul/preparation':['paie/bulletins/validation', 'Valider les bulletins', ST.prep ? '' : 'Validez d’abord la préparation.'],
       'paie/calcul/ecart-net-net-fixe':['paie/calcul/preparation', 'Validation de la préparation', ''],
       'paie/calcul/calcul-a-l-envers':['paie/calcul/preparation', 'Validation de la préparation', ''],
@@ -30390,7 +30390,7 @@ var Payroll = (function(){
     if(isDash && right){ var c = cur === 5 && stepDone(5) ? null : STEP_FIRST[cur]; if(c) right.insertAdjacentHTML('beforeend', '<button onclick="Payroll.go(\'' + c + '\')" class="' + BP + '">Continuer : ' + STEPS[cur].toLowerCase() + ' →</button>'); }
     if(html && strip) strip.insertAdjacentHTML('afterend', html);
     /* plus de renvois entre écrans : les outils de calcul passent en menu déroulant, les boutons de saut disparaissent */
-    if(path === 'paie/calcul/preparation' && right){ [].slice.call(right.querySelectorAll('button[onclick*="paie/calcul/"]')).forEach(function(b){ b.parentNode.removeChild(b); }); right.insertAdjacentHTML('afterbegin', yMenu('Outils', [['Écart net / net fixe', 'Payroll.go(\'paie/calcul/ecart-net-net-fixe\')'], ['Calcul à l’envers', 'Payroll.go(\'paie/calcul/calcul-a-l-envers\')'], ['Simulation', 'Payroll.go(\'paie/calcul/simulation\')']])); }
+    if(path === 'paie/calcul/preparation' && right){ [].slice.call(right.querySelectorAll('button[onclick*="paie/calcul/"]')).forEach(function(b){ b.parentNode.removeChild(b); }); right.insertAdjacentHTML('afterbegin', yMenu('Outils', [['Calcul à l’envers', 'Payroll.go(\'paie/calcul/calcul-a-l-envers\')'], ['Simulation', 'Payroll.go(\'paie/calcul/simulation\')']])); }
     if(path === 'paie/preparation/mois-a-traiter'){ [].slice.call(sec.querySelectorAll('button[onclick*="Payroll.go("]')).forEach(function(b){ if(!b.dataset.next) b.parentNode.removeChild(b); }); }
   }
   var _r10 = render; render = function(path){ _r10(path); try { yFlow(path); } catch(e){} };
@@ -30441,7 +30441,7 @@ var Payroll = (function(){
       return tr([ySub('<b>' + esc(e.nom) + '</b>', m + ' · ' + esc(e.fn)), [mf(c.net)], [mf(t)], [ySub('<div style="text-align:right;font-weight:600;color:' + (d === 0 ? '#047857' : '#B45309') + '">' + (d > 0 ? '+' : '') + mf(d) + '</div>', '<div style="text-align:right">' + (aj ? 'Complément de ' + mf(aj) + ' Ar figé' : d === 0 ? 'Aucun écart' : 'À figer') + '</div>')]]);
     });
     return head('Écart net / net fixe', mchip() + '<button onclick="Payroll.calc()" class="' + B2 + '">Recalculer</button>' + (any ? '<button onclick="Payroll.netUnfix()" class="' + B2 + '">Défiger les nets</button>' : '') + '<button onclick="Payroll.netFix()" class="' + BP + '">Appliquer et figer les nets</button>') +
-      table(['Salarié', '>Net calculé', '>Net contractuel', '>Écart'], rows);
+      table(['Salarié', '>Net calculé', '>Net contractuel', '>Écart'], rows).replace('Aucun élément', 'Aucun salarié à net garanti : renseignez le net contractuel sur les contrats pour en ajouter.');
   };
   function netFix(){
     if(closed() || ST.prep){ A.toast('Saisie verrouillée : annulez la préparation pour figer les nets.'); return; }
