@@ -28505,7 +28505,8 @@ var Payroll = (function(){
       if(x[2] === 's') return '<div>' + l + '<select data-pk="' + x[0] + '" class="' + A.INP + '">' + x[3].map(function(o){ return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' + h + '</div>';
       return '<div>' + l + '<input data-pk="' + x[0] + '" value="' + esc(v) + '" class="' + A.INP + '"' + (P.idx >= 0 && x[0] === 'code' ? ' readonly style="background:#F1F5F9"' : '') + '>' + h + '</div>'; }).join('');
     var panel = card('<div class="px-4 py-3 flex items-center justify-between border-b border-gray-100"><span class="text-[14px] font-semibold text-slate-800">' + (P.idx < 0 ? N : 'Modifier') + '</span>' + pill(P.idx < 0 ? 'Création' : 'Modification', 'bg-gray-100 text-gray-600') + '</div><div class="grid grid-cols-2 gap-3 px-4 py-4">' + fields + '</div><div class="px-4 pb-4 flex items-center gap-2 justify-end">' + (P.idx >= 0 ? '<button onclick="Payroll.pdel()" class="rounded-md px-3 py-1.5 text-[13px] border border-red-200 text-red-600 hover:bg-red-50 mr-auto">Supprimer</button>' : '') + '<button onclick="Payroll.pcancel()" class="' + B2 + '">Annuler</button><button onclick="Payroll.psave()" class="' + BP + '">Enregistrer</button></div>');
-    return head(d.t, btns) + (d.nb ? '<div class="text-[12.5px] text-gray-500 -mt-2 mb-3">' + d.nb + '</div>' : '') + '<div class="grid gap-4" style="grid-template-columns:minmax(0,1fr) 360px;align-items:start"><div>' + left + '</div><div>' + panel + '</div></div>';
+    if(ST.pn && ST.pn.path === path) return head(P.idx < 0 ? N : 'Modifier · ' + d.t, '<button onclick="Payroll.pcancel()" class="' + B2 + '">Retour</button>' + (P.idx >= 0 ? '<button onclick="Payroll.pdel()" class="rounded-md px-3 py-1.5 text-[13px] border border-red-200 text-red-600 hover:bg-red-50">Supprimer</button>' : '') + '<button onclick="Payroll.psave()" class="' + BP + '">Enregistrer</button>') + card('<div class="grid grid-cols-2 gap-4 px-5 py-5">' + fields + '</div>');
+    return head(d.t, btns) + left;
   };
 
   /* ---------- fiche employé : en-tête, alertes, 12 onglets, champs modifiables ---------- */
@@ -30215,6 +30216,56 @@ var Payroll = (function(){
       table(['Salarié', 'Utilisation', '>Reste', 'Dernière permission'], EMP.filter(function(e){ return !ST.yq || e.mat === ST.yq; }).map(function(e){ var pris = ABS.filter(function(a){ return a.emp === e.mat && a.type === 'Permission exceptionnelle' && a.st === 'Approuvée'; }).reduce(function(s, a){ return s + a.j; }, 0); return tr([ySub('<b>' + esc(e.nom) + '</b>', e.mat), '<div style="min-width:170px">' + yBar(pris / 3 * 100) + '<div class="text-[11.5px] text-gray-500 mt-1">' + f2(pris) + ' / 3,00 j' + (pris > 3 ? ' · ' + f2(pris - 3) + ' j imputés sur le congé' : '') + '</div></div>', ['<b style="color:#047857">' + f2(Math.max(0, 3 - pris)) + ' j</b>'], last[e.mat] || '—']); }));
   };
   var _go6 = go; go = function(p){ if(p !== CUR_VIEW && p !== '__pg') ST.yq = ''; return _go6.apply(this, arguments); };
+  /* ---------- règles d'interface SoftTime appliquées à tout SoftPayroll (nettoyage à l'affichage) ---------- */
+  function yTxt(el){ return el.textContent.replace(/\s+/g, ' ').trim(); }
+  function yInter(td){ return !!td.querySelector('input,button,select,textarea,a'); }
+  function yCompactTable(tbl){
+    var ths = [].slice.call(tbl.querySelectorAll('thead tr:first-child th')); if(ths.length <= 4) return;
+    var rows = [].slice.call(tbl.querySelectorAll('tbody tr'));
+    if(rows.length === 1 && rows[0].children.length === 1){ ths.slice(4).forEach(function(t){ t.parentNode.removeChild(t); }); rows[0].children[0].setAttribute('colspan', '4'); return; }
+    if(rows.some(function(r){ return r.children.length !== ths.length; })) return;
+    var H = ths.map(yTxt), main = ths.map(function(t, i){ return i; }), fold = [];
+    if(/^matricule/i.test(H[0]) && ths.length > 1){ fold.push({ from:0, to:1, label:'' }); main.splice(0, 1); }
+    var guard = 0;
+    while(main.length > 4 && guard++ < 30){
+      var k = -1; for(var i = main.length - 1; i >= 3; i--){ if(!rows.some(function(r){ return yInter(r.children[main[i]]); })){ k = i; break; } }
+      if(k < 0) break;
+      var tgt = (k > 3 && !rows.some(function(r){ return yInter(r.children[main[3]]); })) ? main[3] : main[2];
+      fold.push({ from:main[k], to:tgt, label:H[main[k]] }); main.splice(k, 1);
+    }
+    if(!fold.length) return;
+    fold.forEach(function(f){ rows.forEach(function(r){ var t = yTxt(r.children[f.from]); if(t && t !== '—') r.children[f.to].insertAdjacentHTML('beforeend', '<div class="text-[11.5px] text-gray-400">' + (f.label ? f.label.replace(/^>/, '') + ' : ' : '') + t.replace(/</g, '&lt;') + '</div>'); }); });
+    var drop = fold.map(function(f){ return f.from; }).sort(function(a, b){ return b - a; });
+    drop.forEach(function(i){ ths[i].parentNode.removeChild(ths[i]); rows.forEach(function(r){ r.removeChild(r.children[i]); }); });
+  }
+  function yTabsToSelect(div){
+    var bs = [].slice.call(div.children); if(bs.length > 1 && bs.every(function(b){ return b.tagName === 'BUTTON' && !b.getAttribute('onclick'); })){ var s0 = document.createElement('select'); s0.className = A.INP; s0.style.width = '230px'; bs.forEach(function(b, i){ var o = document.createElement('option'); o.textContent = yTxt(b); if(i === 0) o.selected = true; s0.appendChild(o); }); div.parentNode.replaceChild(s0, div); return; }
+    if(!bs.length || bs.some(function(b){ return b.tagName !== 'BUTTON' || !/Payroll\.\w+\('[^']*'\)/.test(b.getAttribute('onclick') || ''); })) return;
+    var fn = (bs[0].getAttribute('onclick').match(/Payroll\.(\w+)\('/) || [])[1]; if(!fn || bs.some(function(b){ return (b.getAttribute('onclick') || '').indexOf('Payroll.' + fn + '(') < 0; })) return;
+    var sel_ = document.createElement('select'); sel_.className = A.INP; sel_.style.width = '230px'; sel_.setAttribute('onchange', 'Payroll.' + fn + '(this.value)');
+    bs.forEach(function(b){ var o = document.createElement('option'); o.value = b.getAttribute('onclick').match(/'([^']*)'/)[1]; o.textContent = yTxt(b).replace(/^[^A-Za-zÀ-ÿ0-9]+/, ''); if(/#1F1B5C|background:#1F1B5C/i.test(b.getAttribute('style') || '')) o.selected = true; sel_.appendChild(o); });
+    div.parentNode.replaceChild(sel_, div);
+  }
+  function yClean(sec, path){
+    if(!sec || path === '__pg' || path === '__emp') { if(sec && path === '__emp') yCleanTexts(sec); return; }
+    yCleanTexts(sec);
+    [].slice.call(sec.querySelectorAll('div.inline-flex')).forEach(yTabsToSelect);
+    [].slice.call(sec.querySelectorAll('table')).forEach(function(t){ if(t.closest('#pp-slip-print') || /journal-des-absences/.test(path || '') || t.querySelector('thead input[onchange^="Payroll.rall"]')) return; yCompactTable(t); });
+    [].slice.call(sec.querySelectorAll('thead input[onchange^="Payroll.rall"]')).forEach(function(cb){
+      var cardEl = cb.closest('.border.rounded-xl'); if(!cardEl) return; var rows = [].slice.call(cardEl.querySelectorAll('tbody tr')), nSel = rows.filter(function(r){ return r.querySelector('input').checked; }).length;
+      var html = '<details class="border border-gray-200 rounded-xl bg-white mb-3"><summary class="px-4 py-3 text-[13px] text-slate-800 cursor-pointer">Salariés : <b>' + nSel + ' sélectionné(s)</b> sur ' + rows.length + ' ▾</summary><div class="px-4 pb-3" style="max-height:260px;overflow:auto"><label class="flex items-center gap-2 text-[12.5px] py-1.5 border-b border-gray-100"><input type="checkbox" ' + (nSel === rows.length ? 'checked ' : '') + 'onchange="Payroll.rall(this.checked)"> Tout sélectionner</label>' + rows.map(function(r){ var c = r.children, ck = r.querySelector('input'); return '<label class="flex items-center gap-2 text-[12.5px] py-1.5"><input type="checkbox" ' + (ck.checked ? 'checked ' : '') + 'onchange="' + ck.getAttribute('onchange').replace(/"/g, '&quot;') + '"> ' + yTxt(c[3] || c[1]) + ' ' + yTxt(c[4] || '') + ' <span class="text-gray-400">· ' + yTxt(c[1]) + '</span></label>'; }).join('') + '</div></details>';
+      cardEl.insertAdjacentHTML('beforebegin', html); cardEl.parentNode.removeChild(cardEl);
+    });
+  }
+  function yCleanTexts(sec){
+    [].slice.call(sec.querySelectorAll('div[class*="-mt-2"]')).forEach(function(d){ if(/text-gray-(400|500)/.test(d.className) && !d.querySelector('[id],input,button,select')) d.parentNode.removeChild(d); });
+    [].slice.call(sec.querySelectorAll('div[style*="max-width:640px"]')).forEach(function(d){ if(!d.querySelector('[id],input,button')) d.parentNode.removeChild(d); });
+    [].slice.call(sec.querySelectorAll('.p-6 > div[class*="text-gray-400"][class*="mt-"]')).forEach(function(d){ if(!d.querySelector('[id],input,button,select')) d.parentNode.removeChild(d); });
+    [].slice.call(sec.querySelectorAll('div[style*="background:#EEF4FF"]')).forEach(function(d){ if(!d.querySelector('[id],input,button,select') && yTxt(d).length > 60) d.parentNode.removeChild(d); });
+    [].slice.call(sec.querySelectorAll('[style*="max-width"]')).forEach(function(el){ if(el.tagName !== 'INPUT' && el.tagName !== 'SELECT') el.style.maxWidth = 'none'; });
+  }
+  var _r7 = render; render = function(path){ _r7(path); try { yClean($(pid(path)), path); } catch(e){} };
+  var _go7 = go; go = function(p){ if(p !== CUR_VIEW) ST.pn = null; return _go7.apply(this, arguments); };
   /* ---------- affichage ---------- */
   var CUR_VIEW = 'accueil/tableau-de-bord';
   function render(path){
