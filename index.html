@@ -29309,7 +29309,7 @@ var Payroll = (function(){
   function post(p){ try{ fr.contentWindow.postMessage({ t:'goto', panel:p, ctx:(window.Org && Org.ctx) ? Org.ctx() : null }, '*'); }catch(e){ console.error(e); } }
   function ensure(){
     if(fr) return;
-    fr = document.createElement('iframe'); fr.src = 'softrecruit.html?v=108n'; fr.title = 'SoftRecruit';
+    fr = document.createElement('iframe'); fr.src = 'softrecruit.html?v=108o'; fr.title = 'SoftRecruit';
     fr.style.cssText = 'width:100%;height:600px;border:0;display:block;background:#F5F7F9';
     function fit(){ var m = document.getElementById('main-content'); if(m && m.clientHeight > 200) fr.style.height = m.clientHeight + 'px'; }
     fit(); window.addEventListener('resize', fit); setTimeout(fit, 300);

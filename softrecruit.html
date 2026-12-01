@@ -13602,6 +13602,21 @@ div[class*="bg-blue-50"][class*="border-blue-"]{ background-color:var(--navy-50)
     + 'html body #tdbx .ch{padding:18px 20px 0}html body #tdbx .grid{gap:16px}'
     + 'html body button.ib,html body .sr-i{opacity:.55;transition:opacity .15s}html body button.ib:hover,html body .sr-i:hover,html body button.ib:focus-visible,html body .sr-i:focus-visible{opacity:1}'
     + 'html body table tbody tr{border-color:#F0F2F5!important}html body table tbody td{padding-top:14px!important;padding-bottom:14px!important}'
+    /* Pipeline : barre d'outils rangée en une carte (vues | pipeline et version, puis poste et recherche, puis filtres rapides) */
+    + '#rp-toolbar{background:#fff;border:1px solid #E9EBF0;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:16px}'
+    + '#rp-toolbar>div{margin:0!important}'
+    + '#rp-toolbar>div:first-child{justify-content:space-between;gap:12px}'
+    + '#rp-toolbar>div:first-child>div:first-child{display:inline-flex;gap:2px;background:#E9EBF0;padding:3px;border-radius:8px}'
+    + '#rp-toolbar>div:first-child>div:first-child button{min-height:36px!important;padding:6px 16px!important;border:0!important;background:transparent!important;color:#474C58!important;font-size:14px!important;font-weight:600!important;border-radius:6px!important}'
+    + '#rp-toolbar>div:first-child>div:first-child button[class*="bg-slate-800"]{background:#fff!important;color:#2E427B!important;box-shadow:0 1px 2px rgba(11,19,50,.08)}'
+    + '#rp-toolbar>div:first-child>div:last-child{margin:0!important;display:grid;grid-template-columns:auto 240px auto 240px;align-items:center;gap:8px}'
+    + '#rp-toolbar>div:first-child>div:last-child label{font-size:12px!important;font-weight:600;color:#5B606D!important;text-transform:uppercase;letter-spacing:.05em}'
+    + '#rp-toolbar>div:last-child{display:grid!important;grid-template-columns:240px minmax(0,1fr);gap:12px}'
+    + '#rp-toolbar>div:last-child input{max-width:none!important;width:100%}'
+    + '#rp-toolbar>div:last-child>div{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}'
+    + '#rp-toolbar button.rounded-full{min-height:36px;border-radius:8px!important;font-size:14px!important;font-weight:600;padding:6px 14px!important;background:#fff!important;border-color:#D6D9E0!important;color:#474C58!important}'
+    + '#rp-toolbar button.rounded-full[class*="bg-blue-50"]{background:#2E427B!important;border-color:#2E427B!important;color:#fff!important}'
+    + '#rp-body>div[class*="bg-blue-50"]:first-child{background:none!important;border:0!important;padding:0!important;color:#5B606D!important;font-size:12px!important;margin-bottom:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + 'html body input:focus,html body select:focus,html body textarea:focus{border-color:#2E427B!important;box-shadow:0 0 0 3px rgba(46,66,123,.15)!important;outline:none}';
   try{ st.textContent = document.getElementById('charte-grh-src').textContent + st.textContent; }catch(e){}
   document.head.appendChild(st);
