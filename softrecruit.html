@@ -9066,7 +9066,7 @@ window.IB = (function(){
     if(document.getElementById('ib-css')) return; var st = document.createElement('style'); st.id = 'ib-css';
     st.textContent = '.ib-btn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:6px;border-radius:50%;border:1px solid #94a3b8;color:#475569;background:#fff;font:italic 700 10px/1 Georgia,serif;cursor:pointer;vertical-align:middle;flex-shrink:0;padding:0}.ib-btn:hover,.ib-btn:focus-visible{background:#2E427B;border-color:#2E427B;color:#fff;outline:none}' +
       '.ib-pop{position:fixed;z-index:200;max-width:340px;min-width:220px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:10px 12px;font-size:12px;line-height:1.5;color:#475569}.ib-pop b.ib-t{display:block;color:#0f172a;font-size:12.5px;margin-bottom:3px;padding-right:16px}.ib-pop .ib-x{position:absolute;top:4px;right:6px;border:0;background:none;color:#94a3b8;font-size:15px;cursor:pointer}.ib-row{display:flex;align-items:center;gap:2px;margin-bottom:6px;font-size:11.5px;color:#64748b}';
-    document.head.appendChild(st);
+  document.head.appendChild(st);
   }
   function close(){ if(cur){ cur.p.remove(); document.removeEventListener('mousedown', cur.out, true); document.removeEventListener('keydown', cur.key, true); window.removeEventListener('resize', close); cur = null; } }
   function open(id, el, ev){
@@ -13413,6 +13413,158 @@ var ub=document.getElementById('app-switch-btn');if(ub)ub.addEventListener('clic
 })();
 
 </script>
+<script type="text/plain" id="charte-grh-src">
+/*   CHARTE GRAPHIQUE SOFTWELL v1.0 — couche d'harmonisation de la maquette
+   Une seule couche, chargée après les styles existants : les écrans gardent
+   leurs classes, les composants prennent les valeurs de la charte (§4 à §8, §13).
+   ===================================================================== */
+:root{
+  --navy-50:#F4F7FE; --navy-100:#E3EBFE; --navy-200:#CAD9FB; --navy-300:#A9BDEE; --navy-400:#819AD6; --navy-500:#5F77B9;
+  --navy-600:#455D9C; --navy-700:#2E427B; --navy-800:#243569; --navy-900:#18244F; --navy-950:#0B1332;
+  --gold-50:#F9F8E7; --gold-100:#F0EDD0; --gold-200:#E0DBAD; --gold-300:#E1C340; --gold-400:#AA9E39; --gold-500:#8B7B02; --gold-600:#706000; --gold-700:#594B02;
+  --n-50:#F5F7F9; --n-100:#E9EBF0; --n-200:#D6D9E0; --n-300:#B9BEC8; --n-400:#969BA8; --n-500:#747A88; --n-600:#5B606D; --n-700:#474C58; --n-800:#353944; --n-900:#242830;
+  --line-input:#878D9A; --page:#F5F7F9;
+  --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px;
+  --font-heading:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --ease:cubic-bezier(.2,0,0,1);
+}
+html{ font-size:16px; }
+body{ font-family:var(--font-sans) !important; color:var(--n-800); font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; background:var(--page); }
+@media (prefers-reduced-motion:reduce){ *{ animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+/* ---- Typographie (§5) : Outfit pour les titres, Inter pour le reste ---- */
+h1,h2,h3,.font-heading{ font-family:var(--font-heading) !important; font-weight:600 !important; letter-spacing:-.01em; color:var(--navy-950); }
+.panel h1,.erh-portal-panel h1,[id^="portal-lien-"] h1,[data-module-panel] h1{ font-size:24px !important; line-height:1.25 !important; }
+.panel h2,.panel h3,.erh-portal-panel h2,.erh-portal-panel h3{ font-size:16px !important; line-height:1.3 !important; }
+.modal-backdrop h3,.modal-backdrop h2,#tp-modal h3,#tp-modal h2{ font-size:18px !important; line-height:1.3 !important; color:var(--navy-700) !important; }
+@media (max-width:639.98px){ .panel h1,.erh-portal-panel h1,[id^="portal-lien-"] h1{ font-size:20px !important; } }
+[class~="text-2xl"],[class~="text-3xl"],[class~="text-[26px]"],[class~="text-[28px]"],[class~="text-[32px]"]{ font-family:var(--font-heading); font-weight:600; font-variant-numeric:tabular-nums; }
+/* titres toujours en marine nuit */
+:is(h1,h2,h3)[class],:is(h1,h2,h3){ color:var(--navy-950) !important; }
+.modal-backdrop :is(h1,h2,h3),#tp-modal :is(h1,h2,h3){ color:var(--navy-700) !important; }
+[id^="portal-lien-"] :is(h1){ color:var(--navy-950) !important; }
+/* tailles minimales : 12 px pour les libellés et métadonnées, 14 px pour le texte courant */
+[class~="text-[9px]"],[class~="text-[9.5px]"],[class~="text-[10px]"],[class~="text-[10.5px]"],[class~="text-[11px]"],[class~="text-[11.5px]"]{ font-size:12px !important; }
+[class~="text-[12.3px]"],[class~="text-[12.5px]"],[class~="text-[12.8px]"],[class~="text-[13px]"],[class~="text-[13.5px]"],[class~="text-[14.5px]"]{ font-size:14px !important; }
+[class~="text-[15px]"]{ font-size:16px !important; }
+/* texte secondaire lisible (contraste ≥ 4,5:1) : pas de gris plus clair que neutral-600 pour du texte utile */
+.text-gray-400,.text-gray-500,.text-slate-400,.text-slate-500{ color:var(--n-600) !important; }
+.text-gray-300,.text-slate-300{ color:var(--n-500) !important; }
+.text-gray-600,.text-slate-600{ color:var(--n-600) !important; }
+.text-gray-700,.text-slate-700{ color:var(--n-700) !important; }
+.text-gray-800,.text-gray-900,.text-slate-800,.text-slate-900{ color:var(--n-800) !important; }
+::placeholder{ color:var(--n-600) !important; opacity:1; }
+[class~="tabular-nums"],td,th{ font-variant-numeric:tabular-nums; }
+
+/* textes sur fond marine (menu latéral) : blanc 60 à 100 % */
+aside .text-slate-300,aside .text-gray-300{ color:rgba(255,255,255,.75) !important; }
+aside .text-slate-400,aside .text-gray-400,aside .text-slate-500,aside .text-gray-500{ color:rgba(255,255,255,.6) !important; }
+aside .text-white{ color:#fff !important; }
+/* ---- Focus clavier toujours visible (§10) ---- */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{ outline:3px solid var(--navy-700) !important; outline-offset:2px !important; }
+aside :where(a,button):focus-visible,.bg-navy-850 :where(a,button):focus-visible{ outline-color:var(--gold-300) !important; }
+
+/* ---- Champs de saisie (§8.2) : 44 px, rayon 8 px, contour 3,3:1, texte 14 px ---- */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=color]):not([type=button]):not([type=submit]),select{
+  min-height:44px; border-radius:var(--r-md) !important; border-color:var(--line-input) !important; font-size:14px !important; font-weight:500; color:var(--n-800); background-color:#fff;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=color]):not([type=button]):not([type=submit]):not([class*="pl-"]):not([class*="px-"]){ padding-left:16px; padding-right:16px; }
+textarea{ border-radius:var(--r-md) !important; border-color:var(--line-input) !important; font-size:14px !important; font-weight:500; color:var(--n-800); }
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=color]):focus,select:focus,textarea:focus{ border-color:var(--navy-700) !important; }
+td input:not([type=checkbox]):not([type=radio]),td select,th input,th select,.compact-field{ min-height:36px; }
+input[type=checkbox],input[type=radio]{ accent-color:var(--navy-700); width:16px; height:16px; }
+input:disabled,select:disabled,textarea:disabled{ background-color:var(--n-100) !important; color:var(--n-600); cursor:not-allowed; }
+/* libellés de champ : casse de phrase, 14 px semi-gras (§8.2) */
+label.block,.field-label,label[class*="mb-1"],label[class*="mb-1.5"]{ font-size:14px !important; font-weight:600 !important; color:var(--n-800) !important; text-transform:none !important; letter-spacing:0 !important; }
+
+/* ---- Boutons (§8.1) : principal marine, secondaire neutre, danger rouge ; jamais vert ni orange ---- */
+button,[role=button]{ font-family:var(--font-sans); }
+button[class~="bg-blue-600"]:not(.pill-tab-btn):not(.fmfp-filtre-btn):not(.tab-btn):not(.seg-on),
+button[class~="bg-emerald-600"],button[class~="bg-emerald-700"],button[class~="bg-green-600"],button[class~="bg-slate-900"],
+button[class~="bg-navy-850"],button[class~="bg-navy-700"]:not(.nav-item){
+  background-color:var(--navy-700) !important; color:#fff !important; border:1px solid var(--navy-700) !important; font-weight:700 !important; font-size:14px !important; border-radius:var(--r-md) !important; min-height:44px; padding:10px 20px; display:inline-flex; align-items:center; justify-content:center; gap:8px; line-height:1.25;
+}
+button[class~="bg-blue-600"]:not(.pill-tab-btn):not(.fmfp-filtre-btn):not(.tab-btn):not(.seg-on):hover,
+button[class~="bg-emerald-600"]:hover,button[class~="bg-emerald-700"]:hover,button[class~="bg-slate-900"]:hover{ background-color:var(--navy-800) !important; border-color:var(--navy-800) !important; }
+button[class~="bg-red-600"],button[class~="bg-red-500"]{ background-color:#DC2626 !important; color:#fff !important; font-weight:700 !important; font-size:14px !important; border-radius:var(--r-md) !important; min-height:44px; padding:10px 20px; }
+button[class~="bg-red-600"]:hover{ background-color:#B91C1C !important; }
+/* actions secondaires : fond blanc, contour slate-200, texte slate-700 */
+button[class~="border"][class*="rounded"]:not(.rounded-full):not(.pill-tab-btn):not(.fmfp-filtre-btn):not([class*="bg-blue"]):not([class*="bg-emerald"]):not([class*="bg-red"]):not([class*="bg-slate"]):not([class*="border-red"]):not([class*="border-blue"]):not(.tab-btn):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-9"]):not(:has(> div)){
+  background-color:#fff; border-color:var(--n-200) !important; color:var(--n-700) !important; font-weight:700; font-size:14px !important; border-radius:var(--r-md) !important; min-height:44px; padding:10px 16px; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+}
+button[class~="border"][class*="rounded"]:not(.rounded-full):not(.pill-tab-btn):not(.fmfp-filtre-btn):not([class*="bg-blue"]):not([class*="bg-emerald"]):not([class*="bg-red"]):not([class*="bg-slate"]):not([class*="border-red"]):not([class*="border-blue"]):not(.tab-btn):not(:has(> div)):hover{ background-color:var(--n-100); }
+/* petits boutons (36 px) : dans les tableaux et zones denses */
+td button[class*="px-"],th button[class*="px-"],button[class~="py-1"],button[class~="py-0.5"]{ min-height:36px !important; padding-top:6px !important; padding-bottom:6px !important; font-size:14px !important; }
+td button[class*="text-blue"],td button[class*="text-red"],td button[class*="text-gray"]{ min-height:32px; }
+/* puces de filtre et onglets pilule : 36 px, rayon 8 px, actif marine (§13.13) */
+.pill-tab-btn,.fmfp-filtre-btn{ min-height:36px; border-radius:var(--r-md) !important; font-size:14px !important; font-weight:600 !important; }
+.pill-tab-btn[class~="bg-blue-600"],.fmfp-filtre-btn[class~="bg-blue-600"]{ background-color:var(--navy-700) !important; color:#fff !important; }
+.pill-tab-btn[class~="bg-gray-100"],.fmfp-filtre-btn[class~="bg-gray-100"]{ background-color:#fff !important; border:1px solid var(--n-200); color:var(--n-700) !important; }
+/* onglets soulignés (44 px, 14 px 600, trait marine 2 px) */
+.tab-btn{ min-height:44px; font-size:14px !important; font-weight:600 !important; }
+.tab-btn.active,.tab-btn[class*="border-blue"]{ color:var(--navy-700) !important; border-color:var(--navy-700) !important; }
+/* contrôle segmenté (§13.13) : fond neutral-100, segment actif blanc, texte navy-700 */
+.inline-flex.rounded-lg.border.bg-white.p-0\.5,.inline-flex.rounded-lg.border.bg-white.p-0\.5.text-\[12\.5px\]{ background:var(--n-100) !important; border-color:var(--n-100) !important; border-radius:var(--r-md) !important; }
+.inline-flex.rounded-lg.border.bg-white.p-0\.5 > button{ min-height:36px; border-radius:6px !important; font-size:14px !important; font-weight:600 !important; padding:6px 14px; border:0 !important; }
+.inline-flex.rounded-lg.border.bg-white.p-0\.5 > button[class~="bg-slate-800"]{ background:#fff !important; color:var(--navy-700) !important; box-shadow:0 1px 2px rgba(11,19,50,.08); }
+/* boutons icône seule */
+button:not(:has(*:not(svg))):not([class*="px-"]):not(.nav-item) { border-radius:var(--r-md); }
+
+/* ---- Tableaux (§8.5) : en-tête clair en petites capitales, cellules 14 px ---- */
+.bg-hdr,thead.bg-hdr,tr.bg-hdr{ background-color:var(--n-100) !important; color:var(--n-600) !important; }
+table thead th{ background-color:var(--n-100) !important; color:var(--n-600) !important; font-size:12px !important; font-weight:600 !important; letter-spacing:.05em; text-transform:uppercase !important; padding:12px 16px !important; line-height:1.3; vertical-align:middle; }
+table thead tr:first-child th:first-child{ border-top-left-radius:15px !important; } table thead tr:first-child th:last-child{ border-top-right-radius:15px !important; }
+table tbody tr:last-child td:first-child{ border-bottom-left-radius:15px !important; } table tbody tr:last-child td:last-child{ border-bottom-right-radius:15px !important; }
+table tbody td{ font-size:14px !important; padding:12px 16px !important; color:var(--n-800); vertical-align:middle; }
+table tbody tr:hover{ background-color:var(--navy-50); }
+table tbody tr{ border-color:var(--n-100) !important; }
+div:has(> table),div:has(> div > table.w-full){ border-radius:var(--r-xl); }
+th.text-right,td.text-right,th[class*="text-right"],td[class*="text-right"]{ text-align:right; }
+
+/* ---- Cartes (§8.4), tableau de bord (§13.3) ---- */
+div.bg-white.border:is(.rounded-md,.rounded-lg,.rounded-xl),section.bg-white.border:is(.rounded-md,.rounded-lg,.rounded-xl),article.bg-white.border:is(.rounded-md,.rounded-lg,.rounded-xl){ border-radius:var(--r-lg) !important; border-color:var(--n-200); box-shadow:0 1px 2px rgba(11,19,50,.05); }
+.rounded-md{ border-radius:var(--r-md); } .rounded-lg{ border-radius:var(--r-md); } .rounded-xl{ border-radius:var(--r-md); } .rounded-2xl{ border-radius:var(--r-lg); } .rounded-3xl{ border-radius:var(--r-xl); }
+.shadow,.shadow-sm,.shadow-md,.shadow-lg{ box-shadow:0 1px 2px rgba(11,19,50,.05),0 1px 3px rgba(11,19,50,.06) !important; }
+.shadow-xl,.shadow-2xl{ box-shadow:0 20px 44px -12px rgba(11,19,50,.28) !important; }
+/* pas de carte colorée : fond blanc, la couleur reste portée par le statut (§13.3) */
+div:is(.bg-red-50,.bg-amber-50,.bg-emerald-50,.bg-blue-50,.bg-purple-50,.bg-sky-50,.bg-gray-50):has(> :is([class~="text-2xl"],[class~="text-3xl"],[class~="text-[26px]"],[class~="text-[28px]"],[class~="text-[32px]"])){ background-color:#fff !important; border-color:var(--n-200) !important; box-shadow:0 1px 2px rgba(11,19,50,.05); border-radius:var(--r-lg) !important; }
+
+/* ---- Badges de statut (§8.3, §4.4) : 12 px semi-gras, casse de phrase, rayon 6 px, fond -50 + bordure ---- */
+span:is([class~="bg-emerald-100"],[class~="bg-emerald-50"],[class~="bg-amber-100"],[class~="bg-amber-50"],[class~="bg-red-100"],[class~="bg-red-50"],[class~="bg-rose-100"],[class~="bg-rose-50"],[class~="bg-blue-100"],[class~="bg-blue-50"],[class~="bg-sky-100"],[class~="bg-sky-50"],[class~="bg-indigo-100"],[class~="bg-indigo-50"],[class~="bg-purple-100"],[class~="bg-purple-50"],[class~="bg-violet-100"],[class~="bg-violet-50"],[class~="bg-gray-100"],[class~="bg-gray-50"],[class~="bg-slate-100"],[class~="bg-slate-50"],[class~="bg-yellow-100"],[class~="bg-orange-100"],[class~="bg-teal-100"],[class~="bg-cyan-100"]):is([class*="px-1"],[class*="px-2"],[class*="px-3"]):not(:has(*)):not([class*="w-"]):not([class*="h-"]){
+  display:inline-flex; align-items:center; font-size:12px !important; font-weight:600 !important; border-radius:var(--r-sm) !important; padding:2px 8px; line-height:1.4; text-transform:none; letter-spacing:0; border:1px solid transparent;
+}
+span[class~="bg-emerald-100"],span[class~="bg-emerald-50"]{ background:#ECFDF5 !important; color:#047857 !important; border-color:#A7F3D0 !important; }
+span[class~="bg-amber-100"],span[class~="bg-amber-50"]{ background:#FFFBEB !important; color:#B45309 !important; border-color:#FDE68A !important; }
+span[class~="bg-red-100"],span[class~="bg-red-50"],span[class~="bg-rose-100"],span[class~="bg-rose-50"]{ background:#FFF1F2 !important; color:#BE123C !important; border-color:#FECDD3 !important; }
+span[class~="bg-blue-100"],span[class~="bg-blue-50"],span[class~="bg-sky-100"],span[class~="bg-sky-50"],span[class~="bg-indigo-100"],span[class~="bg-indigo-50"],span[class~="bg-purple-100"],span[class~="bg-purple-50"],span[class~="bg-violet-100"],span[class~="bg-violet-50"],span[class~="bg-teal-100"],span[class~="bg-teal-50"],span[class~="bg-cyan-100"],span[class~="bg-cyan-50"]{ background:rgba(46,66,123,.10) !important; color:var(--navy-700) !important; border-color:rgba(46,66,123,.20) !important; }
+span[class~="bg-gray-100"],span[class~="bg-gray-50"],span[class~="bg-slate-100"],span[class~="bg-slate-50"]{ background:var(--n-100) !important; color:var(--n-700) !important; border-color:var(--n-200) !important; }
+span[class~="bg-yellow-100"],span[class~="bg-orange-100"]{ background:#FFFBEB !important; color:#B45309 !important; border-color:#FDE68A !important; }
+/* compteur (§8.3) */
+.badge,.nav-badge,[id$="-badge"]{ border-radius:var(--r-sm); }
+
+/* ---- Modales (§8.6, §13.7) : voile marine 50 %, rayon 16 px, titre Outfit 18 px, pied aligné à droite ---- */
+/* SoftTime : champs et blocs sur toute la largeur de l'écran */
+.panel[id^="tp-"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea)[style*="width"]{ width:100% !important; max-width:none !important; flex:1 1 0; min-width:0; }
+.panel[id^="tp-"] div[style*="max-width"]{ max-width:none !important; }
+.panel[id^="tp-"] div[style*="width:"]:has(> input:not([type=checkbox]):not([type=radio]), > select){ width:100% !important; flex:1 1 0; min-width:0; }
+.modal-backdrop,#tp-modal-bd,[id="tp-modal"]{ background:rgba(11,19,50,.5) !important; backdrop-filter:none !important; }
+.modal-backdrop > div{ border-radius:var(--r-xl) !important; border:1px solid var(--n-100); box-shadow:0 28px 60px -16px rgba(11,19,50,.32) !important; padding:24px; max-height:92vh; overflow-y:auto; max-width:calc(100vw - 32px); }
+.modal-backdrop > div[class*="p-"]{ padding:24px !important; }
+@media (max-width:639.98px){
+  .modal-backdrop.open{ align-items:flex-end !important; }
+  .modal-backdrop > div{ width:100% !important; max-width:100% !important; border-radius:var(--r-xl) var(--r-xl) 0 0 !important; max-height:92vh; }
+}
+
+/* ---- Fond de page unique, bordures et surfaces ---- */
+.bg-gray-50,.bg-slate-50{ background-color:var(--n-50); } .bg-gray-100,.bg-slate-100{ background-color:var(--n-100); }
+.bg-white\/15{ }
+
+/* ---- Alertes et encadrés d'information ---- */
+div[class*="bg-amber-50"][class*="border-amber-"],div[class*="bg-blue-50"][class*="border-blue-"],div[class*="bg-red-50"][class*="border-red-"],div[class*="bg-emerald-50"][class*="border-emerald-"]{ border-radius:var(--r-md); }
+div[class*="bg-blue-50"][class*="border-blue-"]{ background-color:var(--navy-50); border-color:var(--navy-200); color:var(--navy-700); }
+
+</script>
 <script id="embed-suite">
 /* ===== Intégration dans la suite SoftGRH : ce fichier est affiché dans le module Recrutement de index.html ===== */
 (function(){
@@ -13430,6 +13582,7 @@ var ub=document.getElementById('app-switch-btn');if(ub)ub.addEventListener('clic
     + 'html body button.border-emerald-600,html body button.border-emerald-500{border-color:#2E427B!important;color:#2E427B!important}'
     + 'html body button.text-emerald-700.hover\\:bg-emerald-50:hover{background-color:#F4F7FE!important}'
     + 'html body input:focus,html body select:focus,html body textarea:focus{border-color:#2E427B!important;box-shadow:0 0 0 3px rgba(46,66,123,.15)!important;outline:none}';
+  try{ st.textContent = document.getElementById('charte-grh-src').textContent + st.textContent; }catch(e){}
   document.head.appendChild(st);
   try{ var cb = document.getElementById('crumb-module'); if(cb && cb.parentElement) cb.parentElement.style.display = 'none'; }catch(e){}
   try{ showShell('admin-shell'); switchModule('recrutement'); }catch(e){ console.error(e); }
