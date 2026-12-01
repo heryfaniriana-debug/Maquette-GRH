@@ -13581,6 +13581,9 @@ div[class*="bg-blue-50"][class*="border-blue-"]{ background-color:var(--navy-50)
     + 'html body button.bg-emerald-500,html body button.border-emerald-600.bg-emerald-50{background-color:#2E427B!important}'
     + 'html body button.border-emerald-600,html body button.border-emerald-500{border-color:#2E427B!important;color:#2E427B!important}'
     + 'html body button.text-emerald-700.hover\\:bg-emerald-50:hover{background-color:#F4F7FE!important}'
+    + 'html body button.sx-btn,html body button.w-full.text-left,html body button.w-full[class~="justify-between"]{justify-content:space-between!important;text-align:left!important;font-weight:500!important;color:#353944;padding:6px 16px;border-color:#878D9A!important}'
+    + 'html body button.w-full.text-left:not(.sx-btn) .truncate{font-weight:500}'
+    + 'html body button[onclick*="back()"],html body button[onclick*="retour"]:not([class*="bg-"]){min-height:0!important;padding:0!important;border:0!important;background:none!important;justify-content:flex-start!important;font-weight:500!important;color:#2E427B!important;margin-bottom:8px}'
     + 'html body input:focus,html body select:focus,html body textarea:focus{border-color:#2E427B!important;box-shadow:0 0 0 3px rgba(46,66,123,.15)!important;outline:none}';
   try{ st.textContent = document.getElementById('charte-grh-src').textContent + st.textContent; }catch(e){}
   document.head.appendChild(st);

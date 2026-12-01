@@ -29309,7 +29309,7 @@ var Payroll = (function(){
   function post(p){ try{ fr.contentWindow.postMessage({ t:'goto', panel:p, ctx:(window.Org && Org.ctx) ? Org.ctx() : null }, '*'); }catch(e){ console.error(e); } }
   function ensure(){
     if(fr) return;
-    fr = document.createElement('iframe'); fr.src = 'softrecruit.html?v=108h'; fr.title = 'SoftRecruit';
+    fr = document.createElement('iframe'); fr.src = 'softrecruit.html?v=108j'; fr.title = 'SoftRecruit';
     fr.style.cssText = 'width:100%;height:calc(100vh - 64px);border:0;display:block;background:#F5F7F9';
     var ld = document.createElement('div'); ld.id = 'v108-loading'; ld.style.cssText = 'position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#F5F7F9;color:#5B606D;font-size:13px'; ld.textContent = 'Chargement de SoftRecruit…'; host.style.position = 'relative'; host.appendChild(ld);
     host.appendChild(fr);
