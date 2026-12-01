@@ -2872,103 +2872,74 @@ renderAppLauncher();
 
       <!-- RECRUTEMENT NAV -->
       <nav class="flex-1 overflow-y-auto py-2 hidden" id="nav-recrutement">
-        <button class="nav-item active w-full flex items-center gap-2.5 px-4 py-2 text-[13px] border-l-2 border-blue-500 bg-navy-800 text-white" data-panel="r-dashboard">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          Tableau de bord
+        <button class="submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-target="sub-r-tdb">
+          <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg> Tableau de bord</span>
+          <svg class="w-3.5 h-3.5 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
         </button>
-
-        <button class="nav-item w-full flex items-center gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-panel="r-recherche-avancee">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4-4"/></svg> Recherche avancée
-        </button>
+        <div class="submenu pl-11 pr-2" id="sub-r-tdb">
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-dashboard"><span class="block">Tableau de bord principal</span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-dashboard-mes"><span class="block">Mes tableaux de bord</span></button>
+        </div>
 
         <button class="submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-target="sub-r-prep">
           <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v4H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-4V3H9z"/></svg> Préparation</span>
           <svg class="w-3.5 h-3.5 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
         </button>
         <div class="submenu pl-11 pr-2" id="sub-r-prep">
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-fiches-poste">
-            <span class="block">Fiches de poste <span class="text-[10px] bg-amber-500 text-white rounded-full px-1.5 py-0.5 align-middle">1</span></span>
-          </button>
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-postes-vacants">
-            <span class="block">Postes vacants <span class="text-[10px] bg-amber-500 text-white rounded-full px-1.5 py-0.5 align-middle">2</span></span>
-          </button>
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-offres-emploi">
-            <span class="block">Offres d'emploi</span>
-          </button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-fiches-poste"><span class="block">Fiches de poste <span class="text-[10px] bg-amber-500 text-white rounded-full px-1.5 py-0.5 align-middle">1</span></span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-postes-vacants"><span class="block">Postes vacants <span class="text-[10px] bg-amber-500 text-white rounded-full px-1.5 py-0.5 align-middle">2</span></span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-offres-emploi"><span class="block">Offres d'emploi</span></button>
         </div>
 
-        <button class="submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-target="sub-r-recrut">
-          <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg> Recrutement</span>
-          <svg class="w-3.5 h-3.5 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <div class="submenu pl-11 pr-2" id="sub-r-recrut">
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-candidats">
-            <span class="block">Candidats <span id="nav-queue-badge" class="hidden text-[10px] bg-amber-500 text-white rounded-full px-1.5 py-0.5 align-middle">3</span></span>
-          </button>
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-candidatures">
-            <span class="block">Candidatures par poste</span>
-          </button>
-        </div>
-
-        <button class="submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-target="sub-r-select">
+        <button class="submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-target="sub-r-selection">
           <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M9 12l2 2 4-4"/></svg> Sélection</span>
           <svg class="w-3.5 h-3.5 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
         </button>
+        <div class="submenu pl-11 pr-2" id="sub-r-selection">
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-candidats"><span class="block">Candidats <span id="nav-queue-badge" class="hidden text-[10px] bg-amber-500 text-white rounded-full px-1.5 py-0.5 align-middle">3</span></span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-matching"><span class="block">Matching CV</span></button>
+        </div>
+
+        <button class="submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-target="sub-r-select">
+          <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg> Recrutement</span>
+          <svg class="w-3.5 h-3.5 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+        </button>
         <div class="submenu pl-11 pr-2" id="sub-r-select">
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-matching">
-            <span class="block">Matching CV</span>
-          </button>
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-pipeline">
-            <span class="block">Pipeline recrutement</span>
-          </button>
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-calendrier">
-            <span class="block">Calendrier <span class="text-[10px] bg-red-500 text-white rounded-full px-1.5 py-0.5 align-middle">1</span></span>
-          </button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-pipeline"><span class="block">Pipeline recrutement</span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-calendrier"><span class="block">Calendrier <span class="text-[10px] bg-amber-500 text-white rounded-full px-1.5 py-0.5 align-middle">1</span></span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-communications"><span class="block">Communications</span></button>
         </div>
 
         <button class="submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-target="sub-r-embauche">
-        <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 20c1-3.5 3-5.4 6-5.4 1.3 0 2.4.3 3.3.9M16 15l2 2 4-4"/></svg> Embauche</span>
-          <svg class="w-3.5 h-3.5 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
-      </button>
-      <div class="submenu pl-11 pr-2" id="sub-r-embauche">
-        <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-eb-candidats"><span class="block">Candidats retenus</span></button>
-        <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-eb-generer"><span class="block">Plan et dossiers e-RH</span></button>
-      </div>
-
-      <button class="submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-target="sub-r-recaps">
-          <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M9 4v16"/></svg> Récapitulatifs</span>
+          <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 20c1-3.5 3-5.4 6-5.4 1.3 0 2.4.3 3.3.9M16 15l2 2 4-4"/></svg> Embauche</span>
           <svg class="w-3.5 h-3.5 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
         </button>
-        <div class="submenu pl-11 pr-2" id="sub-r-recaps">
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-recaps">
-            <span class="block">Récapitulatifs</span>
-          </button>
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-recap-designer">
-            <span class="block">Concepteur de récap</span>
-          </button>
+        <div class="submenu pl-11 pr-2" id="sub-r-embauche">
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-eb-candidats"><span class="block">Candidats retenus</span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-eb-generer"><span class="block">Plan et dossiers e-RH</span></button>
         </div>
 
-        
+        <button class="submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-target="sub-r-ai">
+          <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8L18 15z"/></svg> Softrecruit AI</span>
+          <svg class="w-3.5 h-3.5 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="submenu pl-11 pr-2" id="sub-r-ai">
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-ai-metier"><span class="block">Assistance métier</span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-ai-fonctionnel"><span class="block">Assistance fonctionnelle</span></button>
+        </div>
 
         <button class="submenu-toggle w-full flex items-center justify-between gap-2.5 px-4 py-2 text-[13px] hover:bg-white/5" data-target="sub-r-params">
           <span class="flex items-center gap-2.5"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1h.1a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg> Paramétrages</span>
           <svg class="w-3.5 h-3.5 chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
         </button>
         <div class="submenu pl-11 pr-2" id="sub-r-params">
-          <button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="u-recrutement">Gestion des utilisateurs</button>
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-etapes-config">
-            <span class="block">Étapes de recrutement</span>
-          </button>
-        <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-eb-params"><span class="block">Embauche : dossier à remplir</span></button>
-          <button class="ref-item nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-ref="criteres-cv">Critères de sélection CV</button>
-          <button class="ref-item nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-ref="plateforme">Plateforme</button>
-          <button class="ref-item nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-ref="modeles-mail">Modèles de mails</button>
-          <button class="ref-item nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-ref="modeles-formulaire">Modèles de formulaires</button>
-          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-profils">
-            <span class="block">Profils &amp; comptes</span>
-          </button>
-          <button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-liaison">Liaison SoftAppli</button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="u-recrutement"><span class="block">Gestion des utilisateurs</span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-valeurs"><span class="block">Référentiels</span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-pipelines"><span class="block">Pipelines</span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-eb-params"><span class="block">Embauche : dossier à remplir</span></button>
+          <button class="nav-item group w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="r-profils"><span class="block">Profils &amp; comptes</span></button>
         </div>
+
       </nav>
 
       <!-- TALENT NAV -->
@@ -4017,6 +3988,9 @@ renderAppLauncher();
         </section>
 
         <!-- ============ R-DASHBOARD ============ -->
+        <!-- SoftRecruit V108 : affiché dans un cadre (softrecruit.html) -->
+        <section class="panel" id="r-v108" style="margin:-1.5rem"></section>
+
         <section class="panel" id="r-dashboard">
           <div class="mb-5"><h1 class="text-[17px] font-semibold text-slate-800">Tableau de bord</h1><p class="text-[12.5px] text-gray-400 mt-0.5">Vue d'ensemble du recrutement et performance</p></div>
 
@@ -14861,6 +14835,15 @@ function confirmerRattachement(){
   }
 
   window.Org = { nvAddLevel: nvAddLevel, nvAddType: nvAddType, nvDel: nvDel, typeNom: typeNom, typeColor: (id, v) => { TY(id).couleur = v; render(); }, typeDel: typeDel, typeChange: typeChange, parentChange: parentChange, setVue: v => { ORG.vue = v; render(); }, save: save, del: del, addChild: id => create(id, 'unit'), addPoste: id => create(id, 'poste'), addAss: id => create(id, 'ass'), addTop: addTop, renderPlan: renderPlan, openSal: openSal, saveSal: saveSal, delSal: delSal, salInfo: salInfo,
+    /* contexte transmis à SoftRecruit : sociétés, établissements et sites de la suite */
+    ctx: function(){
+      var ents = ORG.socs.map(function(s){
+        var ids = {}, sites = [];
+        ORG.etabs.filter(function(e){ return e.soc === s.id; }).forEach(function(e){ var st = ORG.sites.filter(function(x){ return x.id === e.site; })[0]; if(st && !ids[st.id]){ ids[st.id] = 1; sites.push({ code:st.code, nom:st.nom }); } });
+        return { id:s.id, code:s.code, nom:s.nom, nif:s.nif || '', adr:'', tel:'', sites:sites };
+      });
+      return { base:(ORG.socs[0] || {}).nom || '', mode:ORG.socs.length > 1 ? 'multi' : 'mono', entities:ents, org:JSON.parse(JSON.stringify({ types:ORG.types, sites:ORG.sites, etabs:ORG.etabs, units:ORG.units, salaries:ORG.salaries })) };
+    },
     openSoc: openSoc, saveSoc: saveSoc, delSoc: delSoc, openEtab: openEtab, saveEtab: saveEtab, delEtab: delEtab, openSite: openSite, saveSite: saveSite, delSite: delSite };
   window.Plan = {
     postes: () => allPostes().map(p => ({ id:p.id, nom:p.nom, ass:!!p.ass, chef:!!p.chef, unite:(U(p.parent) || {}).nom || '' })),
@@ -30731,6 +30714,45 @@ var Payroll = (function(){
 
   /* ----- barre « Données SoftPayroll » sur les écrans Organisation ----- */
   ['p-niveaux', 'p-organisation'].forEach(function(id){ var s = $(id); if(!s || s.querySelector('.pcm-bar')) return; var d = document.createElement('div'); d.className = 'pcm-bar ' + CARD + ' px-4 py-3 mb-4 flex items-center justify-between'; d.innerHTML = '<div><div class="text-[11px] uppercase tracking-wider text-gray-400">Données SoftPayroll</div><div class="text-[13px] text-slate-700">Société de paie · <b>SOFTWELL — SOFTWELL MADAGASCAR</b></div></div><button class="rounded-md border border-gray-300 px-3 py-1.5 text-[12.5px] bg-white hover:bg-gray-50" onclick="PCm.toast(\'Société de paie : SOFTWELL — SOFTWELL MADAGASCAR (seule société disponible).\')">Changer</button>'; s.insertBefore(d, s.firstChild); });
+})();
+</script>
+<script id="v108-router">
+/* ---------- SoftRecruit V108 : les écrans du module Recrutement sont ceux de softrecruit.html, affichés dans un cadre ---------- */
+(function(){
+  var IDS = ['r-dashboard', 'r-dashboard-mes', 'r-fiches-poste', 'r-postes-vacants', 'r-offres-emploi', 'r-candidats', 'r-candidatures', 'r-matching', 'r-pipeline', 'r-calendrier', 'r-communications', 'r-eb-candidats', 'r-eb-generer', 'r-eb-params', 'r-ai-metier', 'r-ai-fonctionnel', 'r-valeurs', 'r-pipelines', 'r-recaps', 'r-recap-designer'];
+  var host = document.getElementById('r-v108'), fr = null, ready = false, pending = null, last = null;
+  if(!host || typeof window.showPanel !== 'function') return;
+  function sendCtx(){ try{ if(fr && ready && window.Org && Org.ctx) fr.contentWindow.postMessage({ t:'ctx', ctx:Org.ctx() }, '*'); }catch(e){ console.error(e); } }
+  function post(p){ try{ fr.contentWindow.postMessage({ t:'goto', panel:p, ctx:(window.Org && Org.ctx) ? Org.ctx() : null }, '*'); }catch(e){ console.error(e); } }
+  function ensure(){
+    if(fr) return;
+    fr = document.createElement('iframe'); fr.src = 'softrecruit.html?v=108e'; fr.title = 'SoftRecruit';
+    fr.style.cssText = 'width:100%;height:calc(100vh - 64px);border:0;display:block;background:#F5F7F9';
+    var ld = document.createElement('div'); ld.id = 'v108-loading'; ld.style.cssText = 'position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#F5F7F9;color:#5B606D;font-size:13px'; ld.textContent = 'Chargement de SoftRecruit…'; host.style.position = 'relative'; host.appendChild(ld);
+    host.appendChild(fr);
+  }
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if(!fr || e.source !== fr.contentWindow) return;
+    if(d.t === 'v108-ready'){ ready = true; var l0 = document.getElementById('v108-loading'); if(l0) l0.remove(); sendCtx(); if(pending){ last = pending; pending = null; } if(last) post(last); }
+    if(d.t === 'v108-click'){ /* rien à faire : le menu de la suite reste tel quel */ }
+  });
+  var _sp = window.showPanel;
+  window.showPanel = function(id){
+    if(IDS.indexOf(id) < 0) return _sp.apply(this, arguments);
+    var r = _sp.call(this, 'r-v108');
+    var label = '';
+    document.querySelectorAll('.nav-item[data-panel]').forEach(function(b){
+      var on = b.dataset.panel === id;
+      b.classList.toggle('bg-navy-800', on); b.classList.toggle('text-white', on); b.classList.toggle('border-blue-500', on); b.classList.toggle('border-transparent', !on);
+      if(on && !label) label = b.textContent.replace(/\s+/g, ' ').replace(/\s*\d+$/, '').trim();
+    });
+    var cm = document.getElementById('crumb-module'), cp = document.getElementById('crumb-page');
+    if(cm) cm.textContent = 'SofRecruit'; if(cp && label) cp.textContent = label;
+    ensure();
+    last = id; if(ready){ sendCtx(); post(id); } else pending = id;
+    return r;
+  };
 })();
 </script>
 </body>
