@@ -13586,6 +13586,14 @@ div[class*="bg-blue-50"][class*="border-blue-"]{ background-color:var(--navy-50)
     + 'html body button[onclick*="back()"],html body button[onclick*="retour"]:not([class*="bg-"]){min-height:0!important;padding:0!important;border:0!important;background:none!important;justify-content:flex-start!important;font-weight:500!important;color:#2E427B!important;margin-bottom:8px}'
     /* pas de bande vide : les cartes et formulaires prennent toute la largeur de l'écran */
     + '.panel [class*="max-w-["],.panel .max-w-2xl,.panel .max-w-3xl,.panel .max-w-4xl,.panel .max-w-5xl,.panel .max-w-6xl,.panel .max-w-7xl,.panel #nv-list,.panel [style*="max-width:560px"]{max-width:none!important}'
+    /* mise en ordre : pied de page unique, champs d'une même grille de même longueur, informations en cases alignées */
+    + '#admin-shell footer{display:none!important}'
+    + '.panel .grid>*,.modal-backdrop .grid>*{min-width:0}'
+    + '.panel .grid input:not([type=checkbox]):not([type=radio]):not([type=range]),.panel .grid select,.panel .grid textarea,.panel .grid .sx-wrap,.panel .grid .sx-btn,.modal-backdrop .grid input:not([type=checkbox]):not([type=radio]):not([type=range]),.modal-backdrop .grid select,.modal-backdrop .grid textarea,.modal-backdrop .grid .sx-wrap{width:100%}'
+    + 'html body .grid>div[class~="text-[12px]"]:has(>span.text-gray-400:first-child),html body div[class~="mt-2"]>div[class~="text-[12px]"]:has(>span.text-gray-400:first-child){background:#F5F7F9;border:1px solid #E9EBF0;border-radius:8px;padding:8px 12px;color:#353944;font-size:14px!important}'
+    + 'html body div[class~="text-[12px]"]>span.text-gray-400:first-child{display:block;font-size:12px;font-weight:600;color:#5B606D!important;margin-bottom:2px}'
+    + 'html body div.border.rounded-md.bg-white.p-3{padding:16px!important;border-radius:12px!important;border-color:#E9EBF0!important}'
+    + 'html body div.border.rounded-md.bg-white.p-3 .bg-gray-50.border.rounded-md{padding:12px!important;border-radius:8px!important;background:#F4F7FE!important;border-color:#E3EBFE!important;display:flex;flex-direction:column;gap:6px}'
     + 'html body input:focus,html body select:focus,html body textarea:focus{border-color:#2E427B!important;box-shadow:0 0 0 3px rgba(46,66,123,.15)!important;outline:none}';
   try{ st.textContent = document.getElementById('charte-grh-src').textContent + st.textContent; }catch(e){}
   document.head.appendChild(st);
@@ -13613,6 +13621,33 @@ div[class*="bg-blue-50"][class*="border-blue-"]{ background-color:var(--navy-50)
   /* un clic dans le cadre ferme les menus ouverts de la suite */
   document.addEventListener('click', function(){ try{ parent.postMessage({ t:'v108-click' }, '*'); }catch(e){} }, true);
   /* on prévient la suite une fois la page entièrement chargée, pour que V108 ne ré-affiche pas son tableau de bord par-dessus */
+  /* rangement : descriptions longues réduites à une ligne, aides répétitives masquées */
+  (function(){
+    var s2 = document.createElement('style');
+    s2.textContent = '.sr-hide{display:none!important}.sr-clamp{display:-webkit-box!important;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}'
+      + '.panel .flex.items-start.justify-between>div:first-child{min-width:0;flex:1 1 auto;padding-right:16px}'
+      + '.panel .flex.items-start.justify-between>:last-child{flex-shrink:0}'
+      + '.panel .py-3.border-t.border-gray-100>div:last-child{min-width:280px;justify-content:flex-end;text-align:right}';
+    document.head.appendChild(s2);
+    var busy = false;
+    function tidy(){
+      busy = true;
+      try{
+        document.querySelectorAll('.panel div,.panel p').forEach(function(e){
+          if(e.classList.contains('sr-hide') || e.children.length) return;
+          var t = (e.textContent || '').trim();
+          if(/^Champ fixe\s*:/.test(t)) e.classList.add('sr-hide');
+        });
+        document.querySelectorAll('.panel h1 + p, .panel h2 + p').forEach(function(p){
+          if(!p.classList.contains('sr-clamp') && (p.textContent || '').length > 90){ p.classList.add('sr-clamp'); p.title = p.textContent.trim(); }
+        });
+      }catch(e){}
+      busy = false;
+    }
+    var tm = null;
+    new MutationObserver(function(){ if(busy) return; clearTimeout(tm); tm = setTimeout(tidy, 80); }).observe(document.body, { childList:true, subtree:true });
+    tidy();
+  })();
   function announce(){ try{ parent.postMessage({ t:'v108-ready' }, '*'); }catch(e){} }
   if(document.readyState === 'complete') setTimeout(announce, 300); else window.addEventListener('load', function(){ setTimeout(announce, 300); });
 })();
