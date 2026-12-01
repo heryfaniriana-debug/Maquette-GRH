@@ -13419,7 +13419,17 @@ var ub=document.getElementById('app-switch-btn');if(ub)ub.addEventListener('clic
   if(window.parent === window) return;
   var CTX = null;
   var st = document.createElement('style');
-  st.textContent = '#admin-shell aside,#admin-shell header{display:none!important}html,body{background:#F5F7F9}';
+  st.textContent = '#admin-shell aside,#admin-shell header{display:none!important}html,body{background:#F5F7F9}'
+    /* alignement sur la charte SoftGRH : texte 14 px, titres sans filet or, actions principales et onglets actifs en marine */
+    + 'html body{font-size:14px}'
+    + '#main-content h1::before,.panel h1::before{display:none!important}'
+    + '.panel.active>div:first-child>h1+p,.panel.active h1+p{font-size:14px!important;color:#5B606D!important}'
+    + 'html body button.bg-emerald-600,html body a.bg-emerald-600,html body label.bg-emerald-600{background-color:#2E427B!important;color:#fff}'
+    + 'html body button.bg-emerald-600:hover:not(:disabled),html body a.bg-emerald-600:hover,html body label.bg-emerald-600:hover{background-color:#243569!important}'
+    + 'html body button.bg-emerald-500,html body button.border-emerald-600.bg-emerald-50{background-color:#2E427B!important}'
+    + 'html body button.border-emerald-600,html body button.border-emerald-500{border-color:#2E427B!important;color:#2E427B!important}'
+    + 'html body button.text-emerald-700.hover\\:bg-emerald-50:hover{background-color:#F4F7FE!important}'
+    + 'html body input:focus,html body select:focus,html body textarea:focus{border-color:#2E427B!important;box-shadow:0 0 0 3px rgba(46,66,123,.15)!important;outline:none}';
   document.head.appendChild(st);
   try{ var cb = document.getElementById('crumb-module'); if(cb && cb.parentElement) cb.parentElement.style.display = 'none'; }catch(e){}
   try{ showShell('admin-shell'); switchModule('recrutement'); }catch(e){ console.error(e); }

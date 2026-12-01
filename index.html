@@ -2741,7 +2741,7 @@ renderAppLauncher();
         <div class="w-8 h-8 rounded-md bg-white flex items-center justify-center text-navy-900 font-bold text-sm">S</div>
         <div>
           <div class="text-white font-semibold text-[13.5px] leading-tight">SofRecruit</div>
-          <div class="text-[10.5px] text-slate-400 leading-tight">Préparation, recrutement &amp; sélection</div>
+          <div class="text-[10.5px] text-slate-400 leading-tight">Recrutement &amp; embauche</div>
           <div class="text-[9.5px] text-slate-500 leading-tight">par Softwell Group</div>
         </div>
       </div>
@@ -13348,7 +13348,7 @@ function confirmerRattachement(){
       showPanel('f-dashboard');
     } else if(mod==='recrutement'){
       document.getElementById('topbar-app-name').textContent = 'SofRecruit';
-      document.getElementById('topbar-app-tag').textContent = 'Préparation, recrutement & sélection';
+      document.getElementById('topbar-app-tag').textContent = 'Recrutement & embauche';
       showPanel('r-dashboard');
     } else if(mod==='erh'){
       document.getElementById('topbar-app-name').textContent = 'SoftERH';
@@ -29309,7 +29309,7 @@ var Payroll = (function(){
   function post(p){ try{ fr.contentWindow.postMessage({ t:'goto', panel:p, ctx:(window.Org && Org.ctx) ? Org.ctx() : null }, '*'); }catch(e){ console.error(e); } }
   function ensure(){
     if(fr) return;
-    fr = document.createElement('iframe'); fr.src = 'softrecruit.html?v=108e'; fr.title = 'SoftRecruit';
+    fr = document.createElement('iframe'); fr.src = 'softrecruit.html?v=108f'; fr.title = 'SoftRecruit';
     fr.style.cssText = 'width:100%;height:calc(100vh - 64px);border:0;display:block;background:#F5F7F9';
     var ld = document.createElement('div'); ld.id = 'v108-loading'; ld.style.cssText = 'position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#F5F7F9;color:#5B606D;font-size:13px'; ld.textContent = 'Chargement de SoftRecruit…'; host.style.position = 'relative'; host.appendChild(ld);
     host.appendChild(fr);
