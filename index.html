@@ -3034,6 +3034,7 @@ renderAppLauncher();
           <button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="u-talent">Gestion des utilisateurs</button>
           <button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="t-profils">Profils &amp; comptes</button>
           <button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="t-liaison">Liaison SoftAppli</button>
+          <button class="nav-item w-full text-left py-1.5 text-[12.5px] hover:text-white" data-panel="t-modeles-mails">Modèles de mails</button>
         </div>
       </nav>
 
@@ -4231,6 +4232,7 @@ renderAppLauncher();
 
         <section class="panel" id="t-profils"><h1 class="text-[17px] font-semibold text-slate-800 mb-2">Profils &amp; comptes</h1><p class="text-[12.5px] text-gray-500">Gestion des rôles et des comptes ayant accès à SoftTalent.</p></section>
         <section class="panel" id="t-liaison"><h1 class="text-[17px] font-semibold text-slate-800 mb-2">Liaison SoftAppli</h1><p class="text-[12.5px] text-gray-500">Paramétrage de la synchronisation avec la suite SoftAppli (SoftPaie, Sage Paie).</p></section>
+        <section class="panel" id="t-modeles-mails"><div id="mt-root"></div></section>
 
         <!-- ============ E-DASHBOARD ============ -->
         <section class="panel active" id="e-dashboard">
@@ -7940,7 +7942,7 @@ Fait à Antananarivo, le ${dateDuJour}.</textarea>
     't-evaluations-notation':['Évaluations','Notation'], 't-evaluations-entretien':['Évaluations','Rencontre'],
     't-evaluations-historique':['Évaluations','Historique'], 't-evaluations-recap-objectifs':['Évaluations','Récap objectifs'], 't-evaluations-validation-direction':['Évaluations','Validation'],
     't-organigramme':['Paramètres','Organigramme'], 't-effectif':['Paramètres','Effectif'],
-    't-profils':['Paramétrages','Profils & comptes'], 't-liaison':['Paramétrages','Liaison SoftAppli'],
+    't-modeles-mails':['Paramétrages','Modèles de mails'], 't-profils':['Paramétrages','Profils & comptes'], 't-liaison':['Paramétrages','Liaison SoftAppli'],
     'e-dashboard':['softerh','Tableau de bord'],
     'e-fiches-employes':['Dossiers employés','Fiches employés'], 'e-onboarding':['Parcours du salarié','Onboarding / Offboarding'], 'e-annuaire':['Dossiers employés','Annuaire'],
     'e-contrats':['softerh','Alertes'],
@@ -17225,15 +17227,17 @@ var TM = (function(){
     return out + (acts ? '<div class="flex justify-end gap-2 flex-wrap">' + acts + '</div>' : '');
   }
   function mvDone(id, msg){ toast(msg); render(); openMovement(id); }
-  function mvSubmit(id){ mvDone(id, Mouv.tSubmit(id)); }
-  function mvValidate(id, who){ mvDone(id, Mouv.tValidate(id, who)); }
+  function mvVars(m){ var p = person(m.planId) || {}, v = m.vers || {}; return { prenom:(p.nomComplet || '').split(' ')[0] || '—', salarie:p.nomComplet || '—', type_mouvement:({ promotion:'Promotion', mutation:'Mutation', temp:'Affectation temporaire' })[m.type] || m.type || '—', poste_actuel:(m.de && m.de.posteNom) || '—', poste_cible:v.posteNom || v.nom || posteNom(v.posteId) || '—', date_effet:m.effet ? addDays(m.effet, 0).split('-').reverse().join('/') : '—', motif:m.motif || '—', par:'la RH' }; }
+  function mvMail(id, k, to, extra){ var m = Mouv.get(id); if(m && window.MailT) MailT.send(k, Object.assign(mvVars(m), extra || {}), to); }
+  function mvSubmit(id){ var msg = Mouv.tSubmit(id); mvMail(id, 'mouv-prop', 'RH / manager'); mvDone(id, msg); }
+  function mvValidate(id, who){ var m0 = Mouv.get(id), was = m0 && m0.statut, msg = Mouv.tValidate(id, who), m1 = Mouv.get(id); if(m1 && was === 'validation' && m1.statut !== 'validation') mvMail(id, 'mouv-valide', 'Salarié et manager'); mvDone(id, msg); }
   function mvApply(id){ mvDone(id, Mouv.tApply(id)); }
   function mvEnd(id){ mvDone(id, Mouv.tEnd(id)); }
   function mvDelete(id){ Mouv.tDelete(id); closeM(); render(); toast('Brouillon supprimé.'); }
   function mvRefuseAsk(id){
     modal('<h3 class="text-[15px] font-semibold text-slate-800 mb-3">Refuser le mouvement</h3>' + lab('Motif du refus', true) + '<textarea id="tm-refus" rows="3" class="' + INP + '"></textarea><div id="tm-refus-e" class="text-[12px] text-red-600 mt-1 hidden">Indiquez un motif.</div><div class="flex justify-end gap-2 mt-4"><button onclick="TM.openMovement(\'' + id + '\')" class="' + B2 + '">Retour</button><button onclick="TM.mvRefuse(\'' + id + '\')" class="' + B4 + '">Confirmer le refus</button></div>', 480);
   }
-  function mvRefuse(id){ var v = $('tm-refus').value.trim(); if(!v){ $('tm-refus-e').classList.remove('hidden'); return; } mvDone(id, Mouv.tRefuse(id, v)); }
+  function mvRefuse(id){ var v = $('tm-refus').value.trim(); if(!v){ $('tm-refus-e').classList.remove('hidden'); return; } var rm = Mouv.get(id), by = rm && rm.validations && rm.validations.rh === null ? 'la RH' : 'le manager', msg = Mouv.tRefuse(id, v); mvMail(id, 'mouv-refus', 'Salarié et manager', { motif:v, par:by }); mvDone(id, msg); }
   function togTask(id, i, v){ var m = Mouv.get(id); m.accomp.taches[i].fait = v; openMovement(id); if(tab === 'mouv') tabMouv(); }
 
   /* score rapide pour le formulaire simple de SoftERH */
@@ -18842,7 +18846,7 @@ var Eval = (function(){
 
   /* ---------- données : campagnes et évaluations ---------- */
   var CAMPS = [], PARTS = [], cseq = 0, pseq = 0, AXES = [], PLANS = [], needAct = {}, selNeed = {};
-  var NOTIF = { objet:'Campagne d’évaluation : {{campagne}}', message:'Bonjour,\n\nLa campagne « {{campagne}} » est lancée. Merci de transmettre à la RH les résultats des évaluations avant le {{date_limite}}, en utilisant la méthode habituelle de votre service.\n\nCordialement,\nLa RH' };
+  var NOTIF = { objet:'', message:'' };
   function camp(id){ return CAMPS.filter(function(c){ return c.id === id; })[0]; }
   function part(id){ return PARTS.filter(function(p){ return p.id === id; })[0]; }
   function partsOf(cid){ return PARTS.filter(function(p){ return p.campId === cid; }); }
@@ -19041,6 +19045,7 @@ var Eval = (function(){
     var ps = partsOf(c.id); c.statut = 'en_cours'; c.lancee = when || todayIso();
     var n1 = ps.filter(function(p){ return p.etape === 1; }), evs = uniq(n1.map(function(p){ return p.evalNom; }));
     n1.forEach(function(p){ if(p.st === 'non_demarree') p.st = 'attente'; p.hist.push(today() + ' · Campagne lancée : notification envoyée à ' + p.evalNom); });
+    mailLaunch(c, n1, evs);
     return { n1:n1, evs:evs };
   }
   /* les campagnes avancent toutes seules : prête -> à venir -> en cours (à la date) -> terminée -> clôturée (toutes les notes validées) */
@@ -19058,21 +19063,34 @@ var Eval = (function(){
   }
   /* étape 2 : déclenchée automatiquement quand toutes les évaluations 1 de la personne sont validées, ou lancée à la main */
   function stage1Done(c, empId){ var l = PARTS.filter(function(p){ return p.campId === c.id && p.empId === empId && p.etape === 1; }); return l.length > 0 && l.every(function(p){ return p.st === 'validee'; }); }
+  /* mails : tous les envois passent par les modèles de Paramètres › Modèles de mails */
+  function vOf(c, p){ var e = emp(p.empId); return { prenom:e.prenom, evaluateur:p.evalNom, evalue:full(e), campagne:c.intitule, periode:c.ref || (dfr(c.debut) + ' – ' + dfr(c.fin)), date_evaluation:dfr(p.datePlan), heure:p.heurePlan || '—', date_limite:dfr(p.dateLimite), lien:linkOf(p), etape:(c.etapes[p.etape - 1] || {}).nom || 'Évaluation ' + p.etape }; }
+  function evLine(p){ return '- ' + full(emp(p.empId)) + ' : ' + linkOf(p); }
+  function mailLaunch(c, n1, evs){
+    if(!window.MailT) return;
+    if(c.notif.sal) n1.forEach(function(p){ var v = vOf(c, p); MailT.send('lancement-sal', v, v.evalue, c.notif.message); });
+    if(c.notif.ev) evs.forEach(function(nm){ var mine = n1.filter(function(p){ return p.evalNom === nm; }); if(!mine.length) return; var v = vOf(c, mine[0]); v.liste_evalues = mine.map(evLine).join('\n'); v.date_limite = dfr(mine.map(function(p){ return p.dateLimite; }).sort()[0]); MailT.send('lancement-ev', v, nm, c.notif.message); });
+    if(c.mode === 'individuel' && c.notif.planning !== false) n1.forEach(function(p){ if(p.datePlan) MailT.send('convocation', vOf(c, p), p.evalNom); });
+  }
+  function mailComp(p){
+    if(!window.MailT) return; var c = camp(p.campId), e = emp(p.empId), noms = uniq(p.lignes.map(function(l){ return (comp(l.cid) || {}).nom; }).filter(Boolean));
+    MailT.send('comp-maj', { prenom:e.prenom, competences:noms.join(', ') || '—', source:'Évaluation « ' + c.intitule + ' »', date:today() }, full(e));
+  }
   function afterValidate(p){
-    var c = camp(p.campId); if(c.statut !== 'en_cours' || p.etape !== 1 || c.nbEtapes < 2 || c.etapes[1].decl !== 'auto' || !stage1Done(c, p.empId)) return 0;
-    var n = 0; PARTS.forEach(function(q){ if(q.campId === c.id && q.empId === p.empId && q.etape === 2 && q.st === 'non_demarree'){ q.st = 'attente'; q.hist.push(today() + ' · Évaluation 1 validée : ' + c.etapes[1].nom + ' déclenchée, notification envoyée à ' + q.evalNom); n++; } });
+    var c = camp(p.campId); if(p.st === 'validee') mailComp(p); if(c.statut !== 'en_cours' || p.etape !== 1 || c.nbEtapes < 2 || c.etapes[1].decl !== 'auto' || !stage1Done(c, p.empId)) return 0;
+    var n = 0; PARTS.forEach(function(q){ if(q.campId === c.id && q.empId === p.empId && q.etape === 2 && q.st === 'non_demarree'){ q.st = 'attente'; q.hist.push(today() + ' · Évaluation 1 validée : ' + c.etapes[1].nom + ' déclenchée, notification envoyée à ' + q.evalNom); if(window.MailT) MailT.send('etape2', vOf(c, q), q.evalNom); n++; } });
     return n;
   }
   function launch2Ask(id){
     var c = camp(id), l2 = partsOf(id).filter(function(p){ return p.etape === 2 && p.st === 'non_demarree'; }), inc = uniq(l2.filter(function(p){ return !stage1Done(c, p.empId); }).map(function(p){ return p.empId; })).length;
     modal('<h3 class="text-[15px] font-semibold text-slate-800 mb-2">Lancer l’évaluation 2</h3><div class="text-[13px] text-slate-700 mb-3"><b>' + esc(c.etapes[1].nom) + '</b></div><p class="text-[12.5px] text-gray-600 mb-3">' + l2.length + ' évaluation(s) vont être ouvertes et les évaluateurs notifiés.</p>' + (inc ? '<div class="rounded-md border border-amber-200 bg-amber-50 text-amber-800 text-[12.5px] px-3 py-2 mb-4">' + inc + ' salarié(s) n’ont pas encore toutes leurs évaluations 1 validées.</div>' : '') + '<div class="flex justify-end gap-2"><button onclick="Eval.closeM()" class="' + B2 + '">Annuler</button><button onclick="Eval.launch2(\'' + id + '\')" class="' + B3 + '">Lancer l’évaluation 2</button></div>', 480);
   }
-  function launch2(id){ var c = camp(id), n = 0; PARTS.forEach(function(p){ if(p.campId === id && p.etape === 2 && p.st === 'non_demarree'){ p.st = 'attente'; p.hist.push(today() + ' · ' + c.etapes[1].nom + ' lancée : notification envoyée à ' + p.evalNom); n++; } }); closeM(); renderAll(); toast(n + ' évaluation(s) de l’étape 2 ouvertes.'); return n; }
+  function launch2(id){ var c = camp(id), n = 0; PARTS.forEach(function(p){ if(p.campId === id && p.etape === 2 && p.st === 'non_demarree'){ p.st = 'attente'; p.hist.push(today() + ' · ' + c.etapes[1].nom + ' lancée : notification envoyée à ' + p.evalNom); if(window.MailT) MailT.send('etape2', vOf(c, p), p.evalNom); n++; } }); closeM(); renderAll(); toast(n + ' évaluation(s) de l’étape 2 ouvertes.'); return n; }
   function closeAsk(id){
     var c = camp(id), s = cStats(c), rest = s.total - s.validees;
     modal('<h3 class="text-[15px] font-semibold text-slate-800 mb-2">Clôturer la campagne</h3><div class="text-[13px] text-slate-700 mb-3"><b>' + esc(c.intitule) + '</b></div>' + (rest ? '<div class="rounded-md border border-amber-200 bg-amber-50 text-amber-800 text-[12.5px] px-3 py-2 mb-4">' + rest + ' évaluation(s) ne sont pas encore validées. Elles resteront consultables mais la campagne ne recevra plus de résultats.</div>' : '<div class="text-[12.5px] text-emerald-700 mb-4">✓ Toutes les évaluations sont validées.</div>') + '<div class="flex justify-end gap-2"><button onclick="Eval.closeM()" class="' + B2 + '">Annuler</button><button onclick="Eval.close(\'' + id + '\')" class="' + B1 + '">Clôturer</button></div>', 480);
   }
-  function close(id){ var c = camp(id); c.statut = 'cloturee'; closeM(); renderAll(); toast('Campagne « ' + c.intitule + ' » clôturée.'); }
+  function close(id){ var c = camp(id); c.statut = 'cloturee'; if(window.MailT){ var s = cStats(c); MailT.send('cloture', { campagne:c.intitule, nb_validees:s.validees, nb_total:s.total, date:today() }, 'RH'); } closeM(); renderAll(); toast('Campagne « ' + c.intitule + ' » clôturée.'); }
   function cancelAsk(id){ var c = camp(id); modal('<h3 class="text-[15px] font-semibold text-slate-800 mb-2">Annuler la campagne</h3><p class="text-[12.5px] text-gray-500 mb-4">« ' + esc(c.intitule) + ' » passera au statut Annulée. Les résultats déjà saisis sont conservés.</p><div class="flex justify-end gap-2"><button onclick="Eval.closeM()" class="' + B2 + '">Retour</button><button onclick="Eval.cancel(\'' + id + '\')" class="' + B4 + '">Annuler la campagne</button></div>', 460); }
   function cancel(id){ var c = camp(id); c.statut = 'annulee'; closeM(); renderAll(); toast('Campagne annulée.'); }
 
@@ -19192,7 +19210,7 @@ var Eval = (function(){
     var et = CF.etapes[0], ind = CF.mode === 'individuel', avant = CF.notif.avant == null ? 2 : CF.notif.avant, ref = !ind && et.date;
     return '<div class="mb-5"><div class="text-[12px] text-gray-500 mb-2">Prévenir</div><div class="flex items-center gap-6"><label class="flex items-center gap-2 text-[13px] text-slate-700"><input type="checkbox" id="cf-nsal" ' + (CF.notif.sal ? 'checked' : '') + '> Les salariés évalués</label><label class="flex items-center gap-2 text-[13px] text-slate-700"><input type="checkbox" id="cf-nev" ' + (CF.notif.ev ? 'checked' : '') + '> Les évaluateurs</label></div></div>' +
       '<div class="grid grid-cols-2 gap-6 mb-5" style="max-width:760px"><div>' + lab('Rappel avant l’évaluation') + '<div class="flex items-center gap-2"><input id="cf-avant" type="number" min="0" class="' + INP + '" style="width:80px" value="' + avant + '"><span class="text-[12.5px] text-gray-500">jour(s) avant' + (ref ? ' · le <b class="text-slate-700">' + dfr(addDays(et.date, -avant)) + '</b>' : '') + '</span></div></div><div>' + lab('Remise des notes') + '<div class="flex items-center gap-2"><input id="cf-delai" type="number" min="0" class="' + INP + '" style="width:80px" value="' + dl() + '"><span class="text-[12.5px] text-gray-500">jour(s) après l’évaluation' + (ref ? ' · avant le <b class="text-slate-700">' + dfr(addDays(et.date, dl())) + '</b>' : '') + '</span></div></div></div>' +
-      '<div>' + lab('Message') + '<textarea id="cf-msg" rows="5" class="' + INP + '">' + esc(CF.notif.message) + '</textarea></div>' + (ind ? '<label class="flex items-center gap-2 text-[12.5px] text-slate-700 mt-3"><input type="checkbox" id="cf-nplan" ' + (CF.notif.planning !== false ? 'checked' : '') + '> Joindre à chaque évaluateur son planning</label>' : '');
+      '<div>' + lab('Message complémentaire (facultatif)') + '<textarea id="cf-msg" rows="3" class="' + INP + '" placeholder="Ajouté à la fin des mails de lancement de cette campagne">' + esc(CF.notif.message) + '</textarea><div class="text-[11.5px] text-gray-400 mt-1">Le corps des mails suit les modèles : <a href="#" onclick="MailT.open();return false" class="text-blue-600">Paramètres › Modèles de mails</a>.</div></div>' + (ind ? '<label class="flex items-center gap-2 text-[12.5px] text-slate-700 mt-3"><input type="checkbox" id="cf-nplan" ' + (CF.notif.planning !== false ? 'checked' : '') + '> Joindre à chaque évaluateur son planning</label>' : '');
   }
   function readiness(){
     var g = curGrid(), et = CF.etapes[0], rows = rowsOf();
@@ -19453,18 +19471,19 @@ var Eval = (function(){
     var p = part(pid), e = emp(p.empId), c = camp(p.campId);
     modal('<h3 class="text-[15px] font-semibold text-slate-800 mb-1">' + (p.lienEnvoye ? 'Renvoyer le lien' : 'Envoyer le lien') + ' à l’évaluateur</h3>' +
       '<div class="text-[12px] text-gray-400 mb-3">Un lien propre à cette évaluation : une personne évaluée, une évaluation. Il ne donne accès à aucune autre.</div>' +
-      '<div class="rounded-md border border-gray-200 text-[12.5px] mb-3"><div class="px-3 py-2 border-b border-gray-100 text-gray-500">À : <span class="text-slate-800">' + esc(p.evalNom) + '</span></div><div class="px-3 py-2 border-b border-gray-100 text-gray-500">Objet : <span class="text-slate-800">Évaluation de ' + esc(full(e)) + ' à compléter</span></div>' +
-      '<div class="px-3 py-3 text-slate-700 leading-relaxed">Bonjour,<br>Merci de compléter l’évaluation de <b>' + esc(full(e)) + '</b> (' + esc(c.intitule) + ') avant le ' + dfr(p.dateLimite) + '.<br><br><span style="display:inline-block;background:#2563EB;color:#fff;border-radius:6px;padding:6px 14px;font-size:12.5px">Accéder à l’évaluation</span><div class="text-[11px] text-gray-400 mt-2" style="word-break:break-all">' + esc(linkOf(p)) + '</div></div></div>' +
+      '<div class="mb-3">' + MailT.mailBox(p.evalNom, MailT.build('lien-ev', vOf(c, p))) + '</div>' +
+      '<div class="text-[11.5px] text-gray-400 mb-3">Texte défini dans <a href="#" onclick="Eval.closeM();MailT.open();return false" class="text-blue-600">Paramètres › Modèles de mails</a>.</div>' +
       '<div class="flex justify-end gap-2"><button onclick="Eval.closeM()" class="' + B2 + '">Annuler</button><button onclick="Eval.linkSend(\'' + pid + '\')" class="' + B1 + '">' + (p.lienEnvoye ? 'Renvoyer le lien' : 'Envoyer le lien') + '</button></div>', 540);
   }
-  function linkSend(pid){ var p = part(pid); linkOf(p); p.lienEnvoye = todayIso(); p.hist.push(today() + ' · Lien d’évaluation envoyé à ' + p.evalNom); closeM(); renderAll(); toast('Lien envoyé à ' + p.evalNom + ' pour l’évaluation de ' + full(emp(p.empId)) + '.'); return linkOf(p); }
+  function linkSend(pid){ var p = part(pid); linkOf(p); p.lienEnvoye = todayIso(); p.hist.push(today() + ' · Lien d’évaluation envoyé à ' + p.evalNom); if(window.MailT) MailT.send('lien-ev', vOf(camp(p.campId), p), p.evalNom); closeM(); renderAll(); toast('Lien envoyé à ' + p.evalNom + ' pour l’évaluation de ' + full(emp(p.empId)) + '.'); return linkOf(p); }
   function pendingOf(name){ return PARTS.filter(function(p){ var c = camp(p.campId); return c.statut === 'en_cours' && p.st === 'attente' && p.evalNom === name && (!ST.suivi.camp || p.campId === ST.suivi.camp); }); }
   function relanceAsk(name){
     name = name.replace(/’/g, "'"); var ps = pendingOf(name); if(!ps.length){ toast('Aucune évaluation en attente pour cet évaluateur.'); return; }
     var lim = ps.map(function(p){ return p.dateLimite; }).sort()[0];
-    modal('<h3 class="text-[15px] font-semibold text-slate-800 mb-1">Relancer ' + esc(name) + '</h3><div class="text-[12px] text-gray-400 mb-3">L’évaluateur n’a pas d’accès au logiciel : la relance part par message.</div><div class="text-[12.5px] text-slate-700 mb-2">Résultats attendus pour :</div><ul class="text-[12.5px] text-slate-600 list-disc pl-5 mb-3">' + ps.map(function(p){ return '<li>' + esc(full(emp(p.empId))) + ' <span class="text-gray-400">· ' + esc(camp(p.campId).intitule) + ' · limite ' + dfr(p.dateLimite) + (isLate(p) ? ' · <span class="text-red-600">en retard</span>' : '') + '</span><div class="text-[10.5px] text-gray-400" style="word-break:break-all">Lien : ' + esc(linkOf(p)) + '</div></li>'; }).join('') + '</ul><pre class="rounded-md border border-gray-200 bg-gray-50 p-3 text-[12px] text-slate-700 mb-4" style="white-space:pre-wrap;font-family:inherit">Bonjour,\n\nNous n’avons pas encore reçu les résultats d’évaluation de ' + ps.length + ' collaborateur' + (ps.length > 1 ? 's' : '') + '. Merci de les transmettre à la RH avant le ' + dfr(lim) + '.\n\nCordialement,\nLa RH</pre><div class="flex justify-end gap-2"><button onclick="Eval.closeM()" class="' + B2 + '">Annuler</button><button onclick="Eval.relanceSend(\'' + esc(name).replace(/'/g, '’') + '\')" class="' + B1 + '">Envoyer la relance</button></div>', 560);
+    modal('<h3 class="text-[15px] font-semibold text-slate-800 mb-1">Relancer ' + esc(name) + '</h3><div class="text-[12px] text-gray-400 mb-3">L’évaluateur n’a pas d’accès au logiciel : la relance part par message.</div><div class="text-[12.5px] text-slate-700 mb-2">Résultats attendus pour :</div><ul class="text-[12.5px] text-slate-600 list-disc pl-5 mb-3">' + ps.map(function(p){ return '<li>' + esc(full(emp(p.empId))) + ' <span class="text-gray-400">· ' + esc(camp(p.campId).intitule) + ' · limite ' + dfr(p.dateLimite) + (isLate(p) ? ' · <span class="text-red-600">en retard</span>' : '') + '</span><div class="text-[10.5px] text-gray-400" style="word-break:break-all">Lien : ' + esc(linkOf(p)) + '</div></li>'; }).join('') + '</ul><div class="mb-4">' + MailT.mailBox(name, MailT.build('relance', relVars(name, ps))) + '</div><div class="flex justify-end gap-2"><button onclick="Eval.closeM()" class="' + B2 + '">Annuler</button><button onclick="Eval.relanceSend(\'' + esc(name).replace(/'/g, '’') + '\')" class="' + B1 + '">Envoyer la relance</button></div>', 560);
   }
-  function relanceSend(name){ name = name.replace(/’/g, "'"); var ps = pendingOf(name); ps.forEach(function(p){ p.relances.push({ d:todayIso(), ev:name }); p.hist.push(today() + ' · Relance envoyée à ' + name); }); closeM(); renderAll(); toast('Relance envoyée à ' + name + ' (' + ps.length + ' évaluation(s)).'); return ps.length; }
+  function relVars(name, ps){ return { evaluateur:name, nb:ps.length, liste_evalues:ps.map(evLine).join('\n'), date_limite:dfr(ps.map(function(p){ return p.dateLimite; }).sort()[0]) }; }
+  function relanceSend(name){ name = name.replace(/’/g, "'"); var ps = pendingOf(name); if(ps.length && window.MailT) MailT.send('relance', relVars(name, ps), name); ps.forEach(function(p){ p.relances.push({ d:todayIso(), ev:name }); p.hist.push(today() + ' · Relance envoyée à ' + name); }); closeM(); renderAll(); toast('Relance envoyée à ' + name + ' (' + ps.length + ' évaluation(s)).'); return ps.length; }
   function relanceAllAsk(){
     var names = uniq(PARTS.filter(isLate).map(function(p){ return p.evalNom; }));
     modal('<h3 class="text-[15px] font-semibold text-slate-800 mb-2">Relancer tous les évaluateurs en retard</h3><ul class="text-[12.5px] text-slate-700 list-disc pl-5 mb-4">' + names.map(function(n){ return '<li>' + esc(n) + '</li>'; }).join('') + '</ul><div class="flex justify-end gap-2"><button onclick="Eval.closeM()" class="' + B2 + '">Annuler</button><button onclick="Eval.relanceAll()" class="' + B1 + '">Envoyer ' + names.length + ' relance(s)</button></div>', 480);
@@ -19653,7 +19672,9 @@ var Eval = (function(){
   function addAcquis(empId, cid, lvl, source, date){
     var before = levelOf(empId, cid); lvl = Math.max(1, Math.min(MAITRISE.length, lvl || 1));
     if(before != null && before >= lvl) return { changed:false, from:before, to:before };
-    ACQUIS.push({ empId:empId, cid:cid, lvl:lvl, source:source, date:date || todayIso() }); return { changed:true, from:before, to:lvl };
+    ACQUIS.push({ empId:empId, cid:cid, lvl:lvl, source:source, date:date || todayIso() });
+    if(window.MailT){ var ee = emp(empId); if(ee) MailT.send('comp-maj', { prenom:ee.prenom, competences:(comp(cid) || {}).nom || '—', source:source, date:today() }, full(ee)); }
+    return { changed:true, from:before, to:lvl };
   }
   function acquisOf(empId){ return ACQUIS.filter(function(a){ return a.empId === empId; }); }
   function lvOf(line){ return line && line.l.methode === 'maitrise' ? MAITRISE.indexOf(line.l.val) + 1 : 0; }
@@ -24019,6 +24040,103 @@ var TempsLien = (function(){
   return { open:open, openEmail:openEmail, renderEmail:renderEmail, setMgr:setMgr, ok:ok, askNo:askNo, cancelNo:cancelNo, no:no, okAll:okAll, det:det };
 })();
 
+</script>
+<script id="mailt">
+/* ===== SoftTalent : modèles de mails (un seul endroit pour tous les envois) ===== */
+var MailT = (function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function now(){ var d = new Date(); return d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }); }
+  var SIG = '\n\nCordialement,\nLa RH';
+  var V = {
+    prenom:'Prénom du destinataire', evaluateur:'Nom de l’évaluateur', evalue:'Nom de la personne évaluée', campagne:'Intitulé de la campagne', periode:'Période de référence',
+    date_evaluation:'Date de l’évaluation', heure:'Heure', date_limite:'Date limite de remise des notes', lien:'Lien unique d’évaluation', liste_evalues:'Liste des personnes à évaluer (avec lien)',
+    nb:'Nombre d’évaluations', etape:'Nom de l’étape', nb_validees:'Évaluations validées', nb_total:'Évaluations au total', competences:'Compétences concernées', source:'Origine de la mise à jour',
+    date:'Date', salarie:'Salarié concerné', poste_actuel:'Poste actuel', poste_cible:'Poste cible', date_effet:'Date d’effet', type_mouvement:'Type de mouvement', motif:'Motif', par:'Auteur de la décision'
+  };
+  var T = [
+    { id:'lancement-sal', g:'Campagne d’évaluation', nom:'Lancement — salarié évalué', to:'Salarié évalué', v:['prenom', 'campagne', 'periode', 'evaluateur', 'date_evaluation'],
+      objet:'Évaluation : {{campagne}}', msg:'Bonjour {{prenom}},\n\nLa campagne « {{campagne}} » ({{periode}}) est lancée. Votre évaluation sera réalisée par {{evaluateur}} le {{date_evaluation}}.\n\nLes résultats mettront à jour votre situation de compétences ; vous pourrez en discuter avec votre responsable.' + SIG },
+    { id:'lancement-ev', g:'Campagne d’évaluation', nom:'Lancement — évaluateur', to:'Évaluateur', v:['evaluateur', 'campagne', 'periode', 'date_evaluation', 'date_limite', 'liste_evalues'],
+      objet:'Campagne « {{campagne}} » : vos évaluations', msg:'Bonjour {{evaluateur}},\n\nLa campagne « {{campagne}} » ({{periode}}) est lancée. Vous devez évaluer :\n\n{{liste_evalues}}\n\nÉvaluation prévue le {{date_evaluation}}. Merci de saisir les notes avant le {{date_limite}} avec le lien propre à chaque évaluation (aucun accès au logiciel n’est nécessaire).' + SIG },
+    { id:'convocation', g:'Campagne d’évaluation', nom:'Convocation — planning individuel', to:'Évaluateur', v:['evaluateur', 'evalue', 'campagne', 'date_evaluation', 'heure', 'date_limite'],
+      objet:'Évaluation de {{evalue}} planifiée le {{date_evaluation}}', msg:'Bonjour {{evaluateur}},\n\nL’évaluation de {{evalue}} (campagne « {{campagne}} ») est planifiée le {{date_evaluation}} à {{heure}}.\n\nLes notes sont à remettre avant le {{date_limite}}.' + SIG },
+    { id:'lien-ev', g:'Campagne d’évaluation', nom:'Envoi du lien d’évaluation', to:'Évaluateur', v:['evaluateur', 'evalue', 'campagne', 'date_limite', 'lien'],
+      objet:'Évaluation de {{evalue}} à compléter', msg:'Bonjour {{evaluateur}},\n\nMerci de compléter l’évaluation de {{evalue}} ({{campagne}}) avant le {{date_limite}}.\n\nAccéder à l’évaluation : {{lien}}\n\nCe lien est propre à cette évaluation : il ne donne accès à aucune autre.' + SIG },
+    { id:'relance', g:'Campagne d’évaluation', nom:'Relance d’un évaluateur', to:'Évaluateur', v:['evaluateur', 'nb', 'liste_evalues', 'date_limite'],
+      objet:'Rappel : {{nb}} évaluation(s) en attente', msg:'Bonjour {{evaluateur}},\n\nNous n’avons pas encore reçu les résultats de {{nb}} évaluation(s) :\n\n{{liste_evalues}}\n\nMerci de les transmettre à la RH avant le {{date_limite}}.' + SIG },
+    { id:'etape2', g:'Campagne d’évaluation', nom:'Déclenchement de l’évaluation 2', to:'Évaluateur', v:['evaluateur', 'evalue', 'campagne', 'etape', 'date_limite', 'lien'],
+      objet:'{{etape}} : évaluation de {{evalue}}', msg:'Bonjour {{evaluateur}},\n\nL’évaluation précédente de {{evalue}} est validée : l’étape « {{etape}} » de la campagne « {{campagne}} » est ouverte.\n\nMerci de la compléter avant le {{date_limite}} : {{lien}}' + SIG },
+    { id:'cloture', g:'Campagne d’évaluation', nom:'Clôture de campagne', to:'RH', v:['campagne', 'nb_validees', 'nb_total', 'date'],
+      objet:'Campagne « {{campagne}} » clôturée', msg:'Bonjour,\n\nLa campagne « {{campagne}} » est clôturée le {{date}} : {{nb_validees}} évaluation(s) validée(s) sur {{nb_total}}.\n\nLes niveaux de compétence des salariés évalués sont à jour. Les écarts constatés sont consultables dans « Compétences à combler » pour générer les besoins de formation.' + SIG },
+    { id:'comp-maj', g:'Compétences', nom:'Compétences mises à jour', to:'Salarié', v:['prenom', 'competences', 'source', 'date'],
+      objet:'Votre situation de compétences est à jour', msg:'Bonjour {{prenom}},\n\nVotre situation de compétences a été mise à jour le {{date}} suite à : {{source}}.\n\nCompétences concernées : {{competences}}.' + SIG },
+    { id:'mouv-prop', g:'Mobilité interne', nom:'Mouvement à valider', to:'RH / manager', v:['salarie', 'type_mouvement', 'poste_actuel', 'poste_cible', 'date_effet', 'motif'],
+      objet:'Mouvement à valider : {{salarie}}', msg:'Bonjour,\n\nUn mouvement est soumis à votre validation :\n\n- Salarié : {{salarie}}\n- Type : {{type_mouvement}}\n- Poste actuel : {{poste_actuel}}\n- Poste cible : {{poste_cible}}\n- Date d’effet : {{date_effet}}\n- Motif : {{motif}}\n\nL’analyse d’adéquation est disponible dans la fiche du mouvement.' + SIG },
+    { id:'mouv-valide', g:'Mobilité interne', nom:'Mouvement validé', to:'Salarié et manager', v:['prenom', 'type_mouvement', 'poste_cible', 'date_effet'],
+      objet:'Votre mouvement est validé', msg:'Bonjour {{prenom}},\n\nVotre mouvement ({{type_mouvement}}) vers le poste « {{poste_cible}} » est validé. Il prendra effet le {{date_effet}}.\n\nVotre plan d’accompagnement vous sera communiqué par la RH.' + SIG },
+    { id:'mouv-refus', g:'Mobilité interne', nom:'Mouvement refusé', to:'Salarié et manager', v:['prenom', 'poste_cible', 'par', 'motif'],
+      objet:'Votre demande de mouvement n’a pas été retenue', msg:'Bonjour {{prenom}},\n\nVotre demande de mouvement vers le poste « {{poste_cible}} » n’a pas été retenue par {{par}}.\n\nMotif : {{motif}}\n\nVotre responsable et la RH restent disponibles pour en discuter.' + SIG }
+  ];
+  var ARMED = false; setTimeout(function(){ ARMED = true; }, 2500); /* les envois simulés du chargement des données de démonstration ne sont pas journalisés */
+  var CUR = {}, LOG = [], ST ={ tab:'modeles', sel:'lancement-sal' }, SAMPLE = {
+    prenom:'Alice', evaluateur:'Paul Rakoto', evalue:'Alice Girard', campagne:'Évaluation annuelle 2026', periode:'Année 2026', date_evaluation:'12/12/2026', heure:'09:00', date_limite:'17/12/2026',
+    lien:'https://soft-appli.softwell.mg/evaluation/ab12cd', liste_evalues:'- Alice Girard : https://soft-appli.softwell.mg/evaluation/ab12cd\n- Marc Randria : https://soft-appli.softwell.mg/evaluation/ef34gh', nb:'2', etape:'Évaluation 2',
+    nb_validees:'11', nb_total:'12', competences:'Maîtrise de MS Excel, Communication écrite et orale', source:'Évaluation « Évaluation annuelle 2026 »', date:'07/12/2026', salarie:'Alice Girard',
+    poste_actuel:'Comptable', poste_cible:'Chef Comptable', date_effet:'01/01/2027', type_mouvement:'Promotion', motif:'Évolution de carrière', par:'la RH'
+  };
+  function tpl(id){ return T.filter(function(t){ return t.id === id; })[0]; }
+  function cur(id){ var d = tpl(id); return CUR[id] || { objet:d.objet, msg:d.msg }; }
+  function fill(s, vars){ return String(s).replace(/\{\{(\w+)\}\}/g, function(m, k){ return vars && vars[k] != null && vars[k] !== '' ? vars[k] : '—'; }); }
+  function build(id, vars){ var c = cur(id); return { objet:fill(c.objet, vars), corps:fill(c.msg, vars) }; }
+  function send(id, vars, to, extra){
+    var m = build(id, vars); if(extra) m.corps += '\n\n' + extra;
+    if(!ARMED) return m;
+    LOG.unshift({ d:now(), id:id, nom:tpl(id).nom, to:to || tpl(id).to, objet:m.objet, corps:m.corps }); if(LOG.length > 300) LOG.pop();
+    if($('t-modeles-mails') && $('t-modeles-mails').classList.contains('active')) render();
+    return m;
+  }
+  function mailBox(to, m){ return '<div class="rounded-md border border-gray-200 text-[12.5px]"><div class="px-3 py-2 border-b border-gray-100 text-gray-500">À : <span class="text-slate-800">' + esc(to) + '</span></div><div class="px-3 py-2 border-b border-gray-100 text-gray-500">Objet : <span class="text-slate-800">' + esc(m.objet) + '</span></div><div class="px-3 py-3 text-slate-700 leading-relaxed" style="white-space:pre-wrap;word-break:break-word">' + esc(m.corps) + '</div></div>'; }
+  var BTN = 'rounded-md px-3 py-1.5 text-[13px]', B1 = BTN + ' bg-blue-600 hover:bg-blue-700 text-white', B2 = BTN + ' border border-gray-300 bg-white text-gray-700 hover:bg-gray-50', INP = 'w-full border border-gray-200 rounded-md px-3 py-1.5 text-[13px]';
+  function toast(t){ var z = $('mt-toast'); if(!z){ z = document.createElement('div'); z.id = 'mt-toast'; z.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:8px;z-index:9999;opacity:0;transition:opacity .2s'; document.body.appendChild(z); } z.textContent = t; z.style.opacity = 1; clearTimeout(z._t); z._t = setTimeout(function(){ z.style.opacity = 0; }, 2400); }
+  function render(){
+    var host = $('mt-root'); if(!host) return;
+    var tabs = [['modeles', 'Modèles (' + T.length + ')'], ['journal', 'Journal des envois (' + LOG.length + ')']].map(function(t){ var a = ST.tab === t[0]; return '<button onclick="MailT.tab(\'' + t[0] + '\')" class="px-3 py-2 text-[13px] ' + (a ? 'font-semibold' : 'text-gray-500') + '" style="' + (a ? 'color:#2563EB;border-bottom:2px solid #2563EB;margin-bottom:-1px' : '') + '">' + t[1] + '</button>'; }).join('');
+    host.innerHTML = '<div class="mb-4"><h1 class="text-[17px] font-semibold text-slate-800">Modèles de mails</h1><p class="text-[12.5px] text-gray-400 mt-0.5">Les messages envoyés par SoftTalent (campagnes, compétences, mobilité) suivent ces modèles. Les variables {{…}} sont remplacées à l’envoi.</p></div><div class="flex gap-1 mb-4 border-b border-gray-200">' + tabs + '</div>' + (ST.tab === 'journal' ? journal() : modeles());
+  }
+  function modeles(){
+    var gs = []; T.forEach(function(t){ if(gs.indexOf(t.g) < 0) gs.push(t.g); });
+    var list = gs.map(function(g){ return '<div class="text-[10.5px] uppercase tracking-wider text-gray-400 px-3 pt-3 pb-1">' + g + '</div>' + T.filter(function(t){ return t.g === g; }).map(function(t){ var a = t.id === ST.sel, mod = !!CUR[t.id]; return '<button onclick="MailT.sel(\'' + t.id + '\')" class="w-full text-left px-3 py-2 text-[12.5px] border-l-2 ' + (a ? 'bg-blue-50 text-blue-700 border-blue-600' : 'text-slate-700 hover:bg-gray-50 border-transparent') + '"><div>' + esc(t.nom) + (mod ? ' <span class="text-[10px] text-amber-600">modifié</span>' : '') + '</div><div class="text-[11px] text-gray-400">À : ' + esc(t.to) + '</div></button>'; }).join(''); }).join('');
+    var d = tpl(ST.sel), c = cur(d.id), pv = build(d.id, SAMPLE);
+    var chips = d.v.map(function(k){ return '<button onclick="MailT.ins(\'' + k + '\')" title="' + esc(V[k]) + '" class="px-2 py-0.5 mr-1 mb-1 rounded bg-gray-100 hover:bg-blue-50 hover:text-blue-700 text-[11.5px]">{{' + k + '}}</button>'; }).join('');
+    return '<div class="grid gap-4" style="grid-template-columns:260px minmax(0,1fr);align-items:start"><div class="bg-white border border-gray-200 rounded-lg overflow-hidden pb-2">' + list + '</div>' +
+      '<div class="bg-white border border-gray-200 rounded-lg p-5"><div class="flex items-start justify-between mb-4"><div><div class="text-[14px] font-semibold text-slate-800">' + esc(d.nom) + '</div><div class="text-[12px] text-gray-400">Destinataire : ' + esc(d.to) + '</div></div><div class="flex gap-2"><button onclick="MailT.reset()" class="' + B2 + '">Rétablir par défaut</button><button onclick="MailT.save()" class="' + B1 + '">Enregistrer</button></div></div>' +
+      '<div class="mb-3"><label class="block text-[12px] text-gray-500 mb-1">Objet</label><input id="mt-objet" class="' + INP + '" value="' + esc(c.objet) + '" oninput="MailT.live()"></div>' +
+      '<div class="mb-2"><label class="block text-[12px] text-gray-500 mb-1">Message</label><textarea id="mt-msg" rows="11" class="' + INP + '" oninput="MailT.live()">' + esc(c.msg) + '</textarea></div>' +
+      '<div class="mb-4"><div class="text-[11.5px] text-gray-400 mb-1">Variables disponibles (cliquer pour insérer)</div>' + chips + '</div>' +
+      '<div class="text-[12px] text-gray-500 mb-1">Aperçu avec des valeurs d’exemple</div><div id="mt-prev">' + mailBox(d.to, pv) + '</div></div></div>';
+  }
+  function journal(){
+    return '<div class="flex justify-end mb-3"><button onclick="MailT.clear()" class="' + B2 + '"' + (LOG.length ? '' : ' disabled style="opacity:.4"') + '>Vider le journal</button></div><div class="bg-white border border-gray-200 rounded-lg overflow-hidden"><table class="w-full text-left"><thead><tr class="text-gray-400 text-[10.5px] uppercase bg-gray-50"><th class="px-4 py-2.5 font-medium">Date</th><th class="px-3 py-2.5 font-medium">Modèle</th><th class="px-3 py-2.5 font-medium">Destinataire</th><th class="px-3 py-2.5 font-medium">Objet</th><th></th></tr></thead><tbody class="text-[12.5px] text-gray-700 divide-y divide-gray-100">' +
+      (LOG.length ? LOG.slice(0, 100).map(function(l, i){ return '<tr><td class="px-4 py-2.5 whitespace-nowrap text-gray-500">' + esc(l.d) + '</td><td class="px-3 py-2.5">' + esc(l.nom) + '</td><td class="px-3 py-2.5">' + esc(l.to) + '</td><td class="px-3 py-2.5">' + esc(l.objet) + '</td><td class="px-3 py-2.5"><button class="text-blue-600" onclick="MailT.view(' + i + ')">Voir</button></td></tr>'; }).join('') : '<tr><td colspan="5" class="px-4 py-8 text-center text-gray-400">Aucun mail envoyé pour le moment. Lancez une campagne, relancez un évaluateur ou validez un mouvement : chaque envoi apparaît ici.</td></tr>') + '</tbody></table></div><div id="mt-modal"></div>';
+  }
+  function view(i){ var l = LOG[i]; if(!l) return; var m = $('mt-modal'); m.innerHTML = '<div style="position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:80;display:flex;align-items:center;justify-content:center" onclick="if(event.target===this)this.parentNode.innerHTML=\'\'"><div class="bg-white rounded-xl p-5" style="width:560px;max-height:80vh;overflow:auto"><div class="flex items-center justify-between mb-3"><div class="text-[14px] font-semibold text-slate-800">' + esc(l.nom) + ' · ' + esc(l.d) + '</div><button onclick="document.getElementById(\'mt-modal\').innerHTML=\'\'" class="' + B2 + '">Fermer</button></div>' + mailBox(l.to, l) + '</div></div>'; }
+  function live(){ var d = tpl(ST.sel), p = $('mt-prev'); if(!p) return; p.innerHTML = mailBox(d.to, { objet:fill($('mt-objet').value, SAMPLE), corps:fill($('mt-msg').value, SAMPLE) }); }
+  function ins(k){ var a = $('mt-msg'); if(!a) return; var s = a.selectionStart == null ? a.value.length : a.selectionStart, e = a.selectionEnd == null ? s : a.selectionEnd; a.value = a.value.slice(0, s) + '{{' + k + '}}' + a.value.slice(e); a.focus(); a.selectionStart = a.selectionEnd = s + k.length + 4; live(); }
+  function save(){
+    var d = tpl(ST.sel), o = $('mt-objet').value.trim(), m = $('mt-msg').value.trim();
+    if(!o || !m){ toast('L’objet et le message sont obligatoires.'); return; }
+    if(o === d.objet && m === d.msg.trim()) delete CUR[d.id]; else CUR[d.id] = { objet:o, msg:m };
+    toast('Modèle enregistré.'); render();
+  }
+  function reset(){ delete CUR[ST.sel]; toast('Modèle rétabli.'); render(); }
+  function sel(id){ ST.sel = id; render(); }
+  function tab(k){ ST.tab = k; render(); }
+  function clear(){ LOG.length = 0; render(); }
+  function open(){ if(typeof switchModule === 'function') switchModule('talent'); showPanel('t-modeles-mails'); }
+  var sp = window.showPanel; if(typeof sp === 'function') window.showPanel = function(id){ var r = sp.apply(this, arguments); if(id === 't-modeles-mails') render(); return r; };
+  return { send:send, build:build, mailBox:mailBox, render:render, tab:tab, sel:sel, live:live, ins:ins, save:save, reset:reset, view:view, clear:clear, open:open, log:function(){ return LOG; }, templates:function(){ return T; } };
+})();
 </script>
 
 <style id="softtime-planning-css">
