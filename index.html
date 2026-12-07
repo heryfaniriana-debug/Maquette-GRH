@@ -4018,19 +4018,7 @@ renderAppLauncher();
         <!-- ============ T-DASHBOARD ============ -->
         <section class="panel" id="t-dashboard">
           <div class="mb-5"><h1 class="text-[17px] font-semibold text-slate-800">Tableau de bord</h1><p class="text-[12.5px] text-gray-400 mt-0.5">Vue d'ensemble des compétences, carrières et évaluations</p></div>
-          <div class="grid grid-cols-4 gap-3 mb-5">
-            <div class="rounded-lg border border-gray-200 bg-white p-4"><div class="text-[11.5px] text-gray-400 mb-1">Employés suivis</div><div class="text-2xl font-semibold text-slate-800">2</div></div>
-            <div class="rounded-lg border border-gray-200 bg-white p-4"><div class="text-[11.5px] text-gray-400 mb-1">Plans de carrière actifs</div><div class="text-2xl font-semibold text-slate-800">3</div></div>
-            <div class="rounded-lg border border-amber-200 bg-amber-50 p-4"><div class="text-[11.5px] text-amber-600 mb-1">Évaluations en cours</div><div id="td-eval-count" class="text-2xl font-semibold text-amber-700">1</div></div>
-            <div class="rounded-lg border border-gray-200 bg-white p-4"><div class="text-[11.5px] text-gray-400 mb-1">Départs à la retraite (24 mois)</div><div class="text-2xl font-semibold text-slate-800">0</div></div>
-          </div>
-          <div class="bg-white border border-gray-200 rounded-md p-4">
-            <h3 class="text-[13px] font-medium text-slate-700 mb-3">Activité récente</h3>
-            <div class="space-y-3 text-[12.5px]">
-              <div class="flex items-start gap-2"><span class="w-2 h-2 rounded-full bg-blue-500 mt-1.5 shrink-0"></span><div><span class="font-medium text-slate-700">Camille Bernard</span> — résultats de l’évaluation annuelle 2026 saisis</div></div>
-              <div class="flex items-start gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span><div><span class="font-medium text-slate-700">GIRARD Alice</span> — plan de carrière : nomination au poste DEV le 28/08/2026</div></div>
-            </div>
-          </div>
+          <div id="td-root"></div>
         </section>
 
         <!-- ============ T-COMPETENCES-PROFIL ============ -->
@@ -24040,6 +24028,95 @@ var TempsLien = (function(){
   return { open:open, openEmail:openEmail, renderEmail:renderEmail, setMgr:setMgr, ok:ok, askNo:askNo, cancelNo:cancelNo, no:no, okAll:okAll, det:det };
 })();
 
+</script>
+<script id="softtalent-dash">
+/* ===== SoftTalent — Tableau de bord (données réelles : Eval, Compo, Liens, Mouv) ===== */
+var TD = (function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function today(){ return new Date().toISOString().slice(0, 10); }
+  function fr(d){ return d ? String(d).slice(0, 10).split('-').reverse().join('/') : ''; }
+  function nm(e){ return e.prenom + ' ' + e.nom; }
+  function card(l, v, sub, tone, go){
+    var t = { w:['border-gray-200 bg-white', 'text-gray-400', 'text-slate-800'], a:['border-amber-200 bg-amber-50', 'text-amber-600', 'text-amber-700'], r:['border-red-200 bg-red-50', 'text-red-600', 'text-red-700'], g:['border-emerald-200 bg-emerald-50', 'text-emerald-600', 'text-emerald-700'] }[tone || 'w'];
+    return '<div ' + (go ? 'onclick="' + go + '" ' : '') + 'class="rounded-lg border ' + t[0] + ' p-4' + (go ? ' cursor-pointer hover:shadow-sm' : '') + '"><div class="text-[11.5px] ' + t[1] + ' mb-1">' + l + '</div><div class="text-2xl font-semibold ' + t[2] + '">' + v + '</div>' + (sub ? '<div class="text-[11px] ' + t[1] + ' mt-0.5">' + sub + '</div>' : '') + '</div>';
+  }
+  function box(title, body, right){ return '<div class="bg-white border border-gray-200 rounded-md p-4"><div class="flex items-center justify-between mb-3"><h3 class="text-[13px] font-medium text-slate-700">' + title + '</h3>' + (right || '') + '</div>' + body + '</div>'; }
+  function bar(pct, cls, label){ return '<div class="flex items-center gap-2"><div class="flex-1 h-2.5 bg-gray-100 rounded"><div class="h-2.5 rounded ' + cls + '" style="width:' + Math.max(0, Math.min(100, pct)) + '%"></div></div><span class="text-[11.5px] text-gray-500 w-24 text-right">' + label + '</span></div>'; }
+  function empty(t){ return '<div class="text-[12px] text-gray-400 py-3">' + t + '</div>'; }
+  function link(t, go){ return '<button onclick="' + go + '" class="text-blue-600 text-[12px] hover:underline">' + t + '</button>'; }
+
+  function data(){
+    var R = Eval.refs(), D = Eval.data(), emps = R.EMPS, sit = {}, sums = {}, gaps = [];
+    emps.forEach(function(e){ var s = Eval.situation(e.id); sit[e.id] = s; sums[e.id] = Compo.summary(s);
+      s.rows.forEach(function(r){ if(!r.hors && (r.st === 'non' || r.st === 'partielle')) gaps.push({ e:e, r:r, done:Liens.hasFormation(nm(e), r.comp.nom) }); }); });
+    return { emps:emps, D:D, sums:sums, gaps:gaps, sit:sit };
+  }
+  function render(){
+    var host = $('td-root'); if(!host) return;
+    var d, h = '';
+    try { d = data(); } catch(err){ host.innerHTML = empty('Données indisponibles.'); return; }
+    var camps = d.D.camps.filter(function(c){ return Eval.phaseOf(c) === 'encours'; }), parts = d.D.parts, t0 = today();
+    var tot = 0, ok = 0, nonval = 0;
+    d.emps.forEach(function(e){ var s = d.sums[e.id]; tot += s.cmp; ok += s.ok; nonval += s.noneval; });
+    var cov = tot ? Math.round(100 * ok / tot) : 0;
+    var crit = d.gaps.filter(function(g){ return g.r.st === 'non'; }), sansForm = d.gaps.filter(function(g){ return !g.done; }), critSans = crit.filter(function(g){ return !g.done; });
+    var nbForm = d.gaps.length - sansForm.length;
+    var late = parts.filter(function(p){ return Eval.late(p); }), aSaisir = parts.filter(function(p){ return p.st === 'recus'; });
+    var mv = (window.Mouv && Mouv.list ? Mouv.list() : []).filter(function(m){ return m.statut === 'validation'; });
+    /* KPI ligne 1 */
+    h += '<div class="grid grid-cols-4 gap-3 mb-3">' +
+      card('Salariés suivis', d.emps.length, d.emps.filter(function(e){ return d.sums[e.id].cmp; }).length + ' avec au moins une compétence évaluée', 'w', "showPanel('t-competences-situation')") +
+      card('Plans de carrière actifs', (window.Mouv && Mouv.list ? Mouv.list().filter(function(m){ return m.statut !== 'refuse' && m.statut !== 'termine' && m.statut !== 'brouillon'; }).length : 0), 'Mouvements en cours ou planifiés', 'w', "showPanel('t-carrieres-plan')") +
+      card('Évaluations en cours', '<span id="td-eval-count">' + camps.length + '</span>', camps.length ? camps.length + ' campagne' + (camps.length > 1 ? 's' : '') + ' ouverte' + (camps.length > 1 ? 's' : '') : 'Aucune campagne ouverte', 'a', "showPanel('t-evaluations-suivi')") +
+      card('Départs à la retraite (24 mois)', 0, '', 'w', "showPanel('t-carrieres-retraite')") + '</div>';
+    /* KPI ligne 2 */
+    h += '<div class="grid grid-cols-4 gap-3 mb-5">' +
+      card('Couverture des compétences', cov + ' %', ok + ' conformes sur ' + tot + ' évaluées', cov >= 80 ? 'g' : cov >= 50 ? 'a' : 'r', "showPanel('t-competences-matrice')") +
+      card('Écarts de compétences ouverts', d.gaps.length, crit.length + ' sous le niveau requis', crit.length ? 'a' : 'w', "Compo.openEcarts('')") +
+      card('Besoins transmis à SoftTraining', nbForm, sansForm.length + ' écart' + (sansForm.length > 1 ? 's' : '') + ' sans besoin généré', sansForm.length ? 'a' : 'g', "Compo.openEcarts('')") +
+      card('Compétences non évaluées', nonval, 'À couvrir par une campagne', nonval ? 'a' : 'w', "Compo.openEcarts('')") + '</div>';
+    /* Graphiques */
+    var byPoste = {};
+    d.emps.forEach(function(e){ var s = d.sums[e.id], x = byPoste[e.poste] = byPoste[e.poste] || { ok:0, cmp:0, n:0 }; x.ok += s.ok; x.cmp += s.cmp; x.n++; });
+    var pRows = Object.keys(byPoste).filter(function(k){ return byPoste[k].cmp; }).sort(function(a, b){ return byPoste[a].ok / byPoste[a].cmp - byPoste[b].ok / byPoste[b].cmp; }).map(function(k){
+      var x = byPoste[k], pc = Math.round(100 * x.ok / x.cmp);
+      return '<div class="mb-2"><div class="flex justify-between text-[12px] mb-0.5"><span class="text-slate-700">' + esc(k) + '</span></div>' + bar(pc, pc >= 80 ? 'bg-emerald-500' : pc >= 50 ? 'bg-amber-400' : 'bg-red-400', pc + ' % · ' + x.ok + '/' + x.cmp) + '</div>';
+    }).join('');
+    var cs = camps.length || d.D.camps.length ? d.D.camps.filter(function(c){ return c.statut !== 'annulee' && c.statut !== 'brouillon'; }) : [];
+    var cRows = cs.map(function(c){ var s = Eval.cstats(c); return '<div class="mb-2.5"><div class="flex justify-between text-[12px] mb-0.5"><span class="text-slate-700">' + esc(c.intitule || c.nom || 'Campagne') + '</span><span class="text-gray-400">' + s.reals + '/' + s.total + (s.late ? ' · <span class="text-red-600">' + s.late + ' en retard</span>' : '') + '</span></div>' + bar(s.pct, s.late ? 'bg-amber-400' : 'bg-blue-500', s.pct + ' %') + '</div>'; }).join('');
+    var bins = { now:[0, 'Prêts maintenant (≥ 80 %)', 'bg-emerald-500'], mid:[0, 'À moyen terme (50–79 %)', 'bg-amber-400'], dev:[0, 'À développer (< 50 %)', 'bg-red-400'], na:[0, 'Non évalués', 'bg-gray-300'] };
+    d.emps.forEach(function(e){ var s = d.sums[e.id]; if(!s.cmp){ bins.na[0]++; return; } var pc = 100 * s.ok / s.cmp; bins[pc >= 80 ? 'now' : pc >= 50 ? 'mid' : 'dev'][0]++; });
+    var bRows = Object.keys(bins).map(function(k){ var b = bins[k]; return '<div class="mb-2.5"><div class="text-[12px] text-slate-700 mb-0.5">' + b[1] + '</div>' + bar(d.emps.length ? 100 * b[0] / d.emps.length : 0, b[2], b[0] + ' salarié' + (b[0] > 1 ? 's' : '')) + '</div>'; }).join('');
+    h += '<div class="grid grid-cols-3 gap-3 mb-5">' + box('Conformité par poste', pRows || empty('Aucune compétence évaluée.'), link('Matrice →', "showPanel('t-competences-matrice')")) +
+      box('Avancement des campagnes', cRows || empty('Aucune campagne.'), link('Suivi →', "showPanel('t-evaluations-suivi')")) +
+      box('Répartition des salariés', bRows, link('Situation →', "showPanel('t-competences-situation')")) + '</div>';
+    /* Alertes */
+    function li(a, b, act){ return '<div class="flex items-start justify-between gap-2 py-2 border-t border-gray-100 first:border-t-0"><div class="text-[12.5px]">' + a + '<div class="text-[11px] text-gray-400">' + b + '</div></div>' + (act || '') + '</div>'; }
+    var aLate = late.slice(0, 4).map(function(p){ var e = d.emps.filter(function(x){ return x.id === p.empId; })[0]; return li('<span class="font-medium text-slate-700">' + esc(e ? nm(e) : '—') + '</span>', 'Évaluateur : ' + esc(p.evalNom || '—') + ' · échéance ' + fr(p.dateLimite), link('Suivre', "showPanel('t-evaluations-suivi')")); }).join('');
+    if(aSaisir.length) aLate += li('<span class="font-medium text-slate-700">' + aSaisir.length + ' évaluation' + (aSaisir.length > 1 ? 's' : '') + ' reçue' + (aSaisir.length > 1 ? 's' : '') + ' à saisir</span>', 'Résultats en attente de saisie', link('Saisir', "showPanel('t-evaluations-suivi')"));
+    var aGap = critSans.slice(0, 4).map(function(g){ return li('<span class="font-medium text-slate-700">' + esc(nm(g.e)) + '</span> · ' + esc(g.r.comp.nom), esc(g.e.poste) + ' · sous le niveau requis', link('Générer', "Compo.openEcarts('" + esc(nm(g.e)).replace(/'/g, "\\'") + "')")); }).join('');
+    var top = d.emps.filter(function(e){ return d.sums[e.id].cmp >= 2; }).sort(function(a, b){ var x = d.sums[a.id], y = d.sums[b.id]; return y.ok / y.cmp - x.ok / x.cmp || y.cmp - x.cmp; }).slice(0, 4);
+    var aTop = top.map(function(e){ var s = d.sums[e.id]; return li('<span class="font-medium text-slate-700">' + esc(nm(e)) + '</span>', esc(e.poste) + ' · ' + s.ok + '/' + s.cmp + ' compétences conformes (' + Math.round(100 * s.ok / s.cmp) + ' %)', link('Situation', "Compo.openSit('" + e.id + "')")); }).join('');
+    var aMv = mv.slice(0, 4).map(function(m){ var p = window.Plan ? Plan.salaries().filter(function(x){ return x.id === m.planId; })[0] : null; return li('<span class="font-medium text-slate-700">' + esc(p ? p.nomComplet : '—') + '</span> · ' + esc(m.type), 'Effet ' + fr(m.effet) + (m.motif ? ' · ' + esc(m.motif) : ''), link('Ouvrir', "showPanel('t-carrieres-plan');Mouv.open('" + m.id + "')")); }).join('');
+    function cnt(n){ return n ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10.5px]">' + n + '</span>' : ''; }
+    h += '<div class="grid grid-cols-2 gap-3 mb-5">' +
+      box('Évaluations à suivre' + cnt(late.length + aSaisir.length), aLate || empty('Aucune évaluation en retard.')) +
+      box('Écarts critiques sans formation' + cnt(critSans.length), aGap || empty('Tous les écarts critiques ont un besoin de formation.')) +
+      box('Les plus compétents · à reconnaître et fidéliser', aTop || empty('Pas encore assez de compétences évaluées.')) +
+      box('Mobilités en attente de validation' + cnt(mv.length), aMv || empty('Aucune mobilité en attente.')) + '</div>';
+    /* Activité récente */
+    var act = parts.filter(function(p){ return p.st === 'validee' && p.dateReception; }).sort(function(a, b){ return a.dateReception < b.dateReception ? 1 : -1; }).slice(0, 3).map(function(p){
+      var e = d.emps.filter(function(x){ return x.id === p.empId; })[0]; return '<div class="flex items-start gap-2"><span class="w-2 h-2 rounded-full bg-blue-500 mt-1.5 shrink-0"></span><div><span class="font-medium text-slate-700">' + esc(e ? nm(e) : '—') + '</span> — résultats d’évaluation validés (évaluateur : ' + esc(p.evalNom || '—') + ') <span class="text-gray-400">(' + fr(p.dateReception) + ')</span></div></div>'; }).join('');
+    act += (window.Mouv && Mouv.list ? Mouv.list() : []).filter(function(m){ return m.statut === 'applique' || m.statut === 'planifie'; }).slice(0, 2).map(function(m){
+      var p = window.Plan ? Plan.salaries().filter(function(x){ return x.id === m.planId; })[0] : null; return '<div class="flex items-start gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span><div><span class="font-medium text-slate-700">' + esc(p ? p.nomComplet : '—') + '</span> — ' + esc(m.type) + (m.statut === 'applique' ? ' appliquée' : ' planifiée') + ' <span class="text-gray-400">(' + fr(m.effet) + ')</span></div></div>'; }).join('');
+    h += box('Activité récente', '<div class="space-y-3 text-[12.5px]">' + (act || empty('Aucune activité.')) + '</div>');
+    host.innerHTML = h;
+  }
+  (function(){ var sp = window.showPanel; if(typeof sp === 'function') window.showPanel = function(id){ var r = sp.apply(this, arguments); if(id === 't-dashboard') render(); return r; }; })();
+  render();
+  return { render:render };
+})();
 </script>
 <script id="mailt">
 /* ===== SoftTalent : modèles de mails (un seul endroit pour tous les envois) ===== */
