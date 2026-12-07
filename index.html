@@ -4058,6 +4058,14 @@ renderAppLauncher();
         </section>
 
 <!-- ============ T-COMPETENCES-REFERENTIEL ============ -->
+        <section class="panel" id="r-referentiel">
+          <div class="flex items-start justify-between mb-3">
+            <div><h2 class="text-[15px] font-semibold text-slate-800" id="ref-title">Diplômes</h2><p class="text-[12px] text-gray-400 mt-0.5" id="ref-subtitle"></p></div>
+            <div class="flex items-center gap-2"><input id="ref-search" oninput="filtrerReferentielListe()" class="border border-gray-200 rounded-md px-3 py-1.5 text-[13px] w-48" placeholder="Rechercher..."><button onclick="ouvrirAjoutReferentiel()" class="bg-blue-600 hover:bg-blue-700 text-white rounded-md px-3 py-1.5 text-[13px]">+ Ajouter</button></div>
+          </div>
+          <div id="ref-content"></div>
+        </section>
+
         <section class="panel" id="p-liaisons"><div id="ln-root"></div></section>
         <section class="panel" id="t-competences-echelle"><div id="cp-ech-root"></div></section>
         <section class="panel" id="t-competences-referentiel"><div id="cp-ref-root"></div></section>
