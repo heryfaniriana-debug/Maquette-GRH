@@ -25181,7 +25181,7 @@ var TempsClot = (function(){
   function transmitGo(){
     var c = ctrls(PER), w = c.filter(function(x){ return x.st === 'warn'; }); if(w.length && $('cl-ack') && !$('cl-ack').checked){ $('cl-err').textContent = 'Cochez la confirmation pour continuer.'; return; }
     var L = lines(PER).map(function(x){ return Object.assign({}, x); }), l = { id:lotId(PER), per:PER, type:'initial', at:A.nowStr(), by:'Super Administrateur', lines:L, statut:'en_traitement', ok:[], rej:[] };
-    LOTS.unshift(l); LOCK[PER] = { lot:l.id, at:l.at };
+    LOTS.unshift(l); LOCK[PER] = { lot:l.id, at:l.at }; var nxt = pmv(PER, 1); OPENED[nxt] = true; 
     var H = RH.data(), r = rng(PER); RH.assigned().forEach(function(p){ RH.weeksWithHs(p.id, r.from, r.to).forEach(function(w){ var k = p.id + '|' + w.w; if(H.HSV[k] === 'validee') H.SENT[k] = true; }); });
     H.PAIE.unshift({ at:l.at, n:L.length, hs:L.filter(function(x){ return x.rub === 'hse' || x.rub === 'hsi'; }).reduce(function(a, x){ return a + x.qte * 60; }, 0) });
     A.closeM(); refreshAll(); A.toast('Lot ' + l.id + ' transmis à SoftPayroll. Traitement en cours…');
@@ -25234,7 +25234,8 @@ var TempsClot = (function(){
   var ST = { en_traitement:['En traitement…', 'b-in'], accepte:['Accepté', 'b-ok'], partiel:['Partiellement accepté', 'b-wn'], complete:['Complété', 'b-ok'] }, TY = { initial:'Clôture', complement:'Complément', regularisation:'Régularisation' };
   function badge(t, c){ return '<span class="badge ' + c + '">' + t + '</span>'; }
   /* vue d'ensemble : toutes les périodes, leur état et leurs données */
-  var VIEW = 'list';
+  var VIEW = 'list', OPENED = {};
+  (function(){ var cm = U.today().slice(0, 7); OPENED[cm] = true; Object.keys(LOCK).forEach(function(k){ OPENED[k] = true; OPENED[pmv(k, 1)] = true; }); })();
   function pmv(per, n){ var y = +per.slice(0, 4), m = +per.slice(5) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + pad(m + 1); }
   function rangeTxt(per){
     var r = rng(per), t = U.today(), s = 'Du ' + U.dfr(r.from) + ' au ' + U.dfr(r.to);
@@ -25247,14 +25248,14 @@ var TempsClot = (function(){
   function toList(){ VIEW = 'list'; render('tp-cloture'); }
   function renderPeriods(h){
     var t = U.today(), cur = t.slice(0, 7), ms = [], i, nOpen = 0, last = null, reg = 0;
-    for(i = 0; i < 8; i++) ms.push(pmv(cur, -i));
+    ms = Object.keys(OPENED).sort().reverse();
     var rows = ms.map(function(per){
       var r = rng(per), lk = LOCK[per], L = lines(per), emps = {}; L.forEach(function(x){ emps[x.emp] = 1; });
       var cur_ = per === cur, D = lk ? deltas(per) : [], ch = CHG.filter(function(c){ return c.per === per && !c.reg; });
-      if(!cur_ && !lk && !L.length) return '';
-      var st = lk ? (D.length || ch.length ? badge('Clôturée · à régulariser', 'b-wn') : badge('Clôturée', 'b-ok')) : cur_ ? badge('Ouverte', 'b-in') : badge('À clôturer', 'b-wn');
+      if(!cur_ && per <= cur && !lk && !L.length) return '';
+      var st = lk ? (D.length || ch.length ? badge('Clôturée · à régulariser', 'b-wn') : badge('Clôturée', 'b-ok')) : (cur_ || per > cur) ? badge('Ouverte', 'b-in') : badge('À clôturer', 'b-wn');
       if(lk){ if(!last) last = per; if(D.length || ch.length) reg++; } else nOpen++;
-      var data = lk ? 'Complètes' : cur_ ? 'Jusqu’au ' + U.dfr(t) : 'Complètes';
+      var data = lk ? 'Complètes' : per > cur ? 'Pas encore de données' : cur_ ? 'Jusqu’au ' + U.dfr(t) : 'Complètes';
       return '<tr class="border-t border-gray-100 cursor-pointer hover:bg-blue-50/30" onclick="TempsClot.openPer(\'' + per + '\')"><td class="px-4 py-3 text-[13px] text-slate-800 font-medium">' + perTxt(per) + '</td><td class="px-3 py-3 text-[12.5px] text-gray-600">' + U.dfr(r.from) + ' → ' + U.dfr(r.to) + '</td><td class="px-3 py-3">' + st + '</td><td class="px-3 py-3 text-[12.5px] text-gray-600">' + data + '</td><td class="px-3 py-3 text-[12.5px]">' + L.length + ' ligne' + (L.length > 1 ? 's' : '') + ' · ' + Object.keys(emps).length + ' salarié' + (Object.keys(emps).length > 1 ? 's' : '') + '</td><td class="px-3 py-3 text-[12.5px] text-gray-500">' + (lk ? A.dtfr(lk.at) + ' · ' + esc(lk.lot) : '—') + '</td><td class="px-3 py-3 text-right"><button class="sy-b sec sm" onclick="event.stopPropagation();TempsClot.openPer(\'' + per + '\')">' + (lk ? 'Consulter' : 'Traiter') + '</button></td></tr>';
     }).join('');
     h.innerHTML = A.head('Clôture de période', '<button onclick="TempsClot.recap()" class="' + A.B2 + '">Générer le fichier récapitulatif</button>') +
