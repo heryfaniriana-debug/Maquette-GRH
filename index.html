@@ -20820,13 +20820,17 @@ var Temps = (function(){
   ];
   var KINDS = [['nplus', 'Supérieur hiérarchique (N+k) · par e-mail'], ['personne', 'Personne nommée · par e-mail'], ['role', 'Rôle (profil)'], ['rh', 'Responsable RH'], ['user', 'Utilisateur désigné']];
   var ROLES = ['Responsable RH', 'Direction', 'Responsable paie', 'Contrôle de gestion'];
-  var FAMS = { correction:'Corrections de pointage', hs:'Heures supplémentaires', activites:'Activités du jour', echange:'Échanges de shift', absence:'Absences (sans Soft e-RH)' };
+  var FAMS = { correction:'Corrections de pointage', hs:'Heures supplémentaires', activites:'Activités du jour', echange:'Échanges de shift', absence:'Absences (sans Soft e-RH)', sanction:'Sanctions', indemnite:'Indemnités', paie:'Envoi à SoftPayroll', cloture:'Clôture de période' };
   var CIR = [
     { id:'c1', nom:'Corrections de pointage', famille:'correction', etapes:[{ k:'nplus', v:1 }], relance:2, escalade:5, vacance:true, deleg:true, actif:true },
     { id:'c2', nom:'Heures supplémentaires', famille:'hs', etapes:[{ k:'nplus', v:1 }, { k:'rh', v:'' }], relance:2, escalade:4, vacance:true, deleg:true, actif:true },
     { id:'c3', nom:'Activités du jour', famille:'activites', etapes:[{ k:'nplus', v:1 }], relance:1, escalade:3, vacance:true, deleg:true, actif:true },
     { id:'c4', nom:'Absences', famille:'absence', etapes:[{ k:'nplus', v:1 }, { k:'rh', v:'' }], relance:2, escalade:5, vacance:true, deleg:true, actif:true },
-{ id:'c5', nom:'Échanges de shift', famille:'echange', etapes:[{ k:'nplus', v:1 }, { k:'rh', v:'' }], relance:2, escalade:5, vacance:true, deleg:true, actif:true }
+{ id:'c5', nom:'Échanges de shift', famille:'echange', etapes:[{ k:'nplus', v:1 }, { k:'rh', v:'' }], relance:2, escalade:5, vacance:true, deleg:true, actif:true },
+    { id:'cv-sanction', nom:'Sanctions', famille:'sanction', etapes:[{ k:'nplus', v:1 }, { k:'rh', v:'' }], relance:2, escalade:5, vacance:true, deleg:false, actif:true },
+    { id:'cv-indemnite', nom:'Indemnités', famille:'indemnite', etapes:[{ k:'rh', v:'' }], relance:2, escalade:5, vacance:true, deleg:false, actif:true },
+    { id:'cv-paie', nom:'Envoi des variables à SoftPayroll', famille:'paie', etapes:[{ k:'rh', v:'' }, { k:'role', role:'Responsable paie' }], relance:1, escalade:3, vacance:true, deleg:false, actif:true },
+    { id:'cv-cloture', nom:'Clôture de période', famille:'cloture', etapes:[{ k:'rh', v:'' }], relance:1, escalade:3, vacance:true, deleg:false, actif:true }
   ];
   var MODES = {};
   var AFF = {}, seq = 10;
@@ -21181,15 +21185,23 @@ if(d.hsActive !== false && d.trOn !== false){ var T = d.tranches || [], pa = 0, 
     var v = V.cir;
     if(v.draft) return renderCirEdit(h);
     if(v.tab === 'regles' && window.TempsRules) return TempsRules.render(h);
-    var rows = CIR.map(function(c){
-      return '<tr class="border-t border-gray-100 cursor-pointer hover:bg-blue-50/30" onclick="Temps.cirOpen(\'' + c.id + '\')"><td class="px-4 py-3"><div class="text-[13px] text-slate-800 font-medium">' + esc(c.nom) + '</div><div class="text-[11px] text-gray-400">' + FAMS[c.famille] + '</div></td><td class="px-3 py-3">' + etapesTxt(c) + '</td><td class="px-3 py-3 text-[12.5px] text-gray-600">' + c.relance + ' j · ' + c.escalade + ' j</td><td class="px-3 py-3">' + (c.famille === 'absence' && window.Liens && Liens.on('tmerh') ? pill('Géré par Soft e-RH', 'bg-gray-100 text-gray-500') : (c.actif ? pill('Actif', 'bg-emerald-100 text-emerald-700') : pill('Inactif', 'bg-gray-100 text-gray-500'))) + '</td></tr>';
+    var erhOn = window.Liens && Liens.on('tmerh'), nAct = CIR.filter(function(c){ return c.actif; }).length;
+    var rows = Object.keys(FAMS).map(function(k){
+      var L = CIR.filter(function(c){ return c.famille === k; });
+      if(!L.length) return '<tr class="border-t border-gray-100"><td class="px-4 py-3 text-[13px] text-slate-800 font-medium">' + FAMS[k] + '</td><td class="px-3 py-3 text-[12.5px] text-gray-400" colspan="3">Aucun circuit : aucune validation exigée</td><td class="px-3 py-3 text-right"><button onclick="Temps.cirNewFam(\'' + k + '\')" class="' + B2 + '">Créer un circuit</button></td></tr>';
+      return L.map(function(c, j){
+        var ext = c.famille === 'absence' && erhOn;
+        return '<tr class="border-t border-gray-100 cursor-pointer hover:bg-blue-50/30" onclick="Temps.cirOpen(\'' + c.id + '\')"><td class="px-4 py-3 text-[13px] text-slate-800 font-medium">' + (j ? '' : FAMS[k]) + '</td><td class="px-3 py-3 text-[12.5px] text-gray-600">' + esc(c.nom) + '</td><td class="px-3 py-3">' + etapesTxt(c) + '</td><td class="px-3 py-3 text-[12.5px] text-gray-600">' + c.relance + ' j · ' + c.escalade + ' j</td><td class="px-3 py-3 text-right" onclick="event.stopPropagation()">' + (ext ? pill('Géré par Soft e-RH', 'bg-gray-100 text-gray-500') : sw(c.actif, 'Temps.cirAct(\'' + c.id + '\')')) + '</td></tr>';
+      }).join('');
     }).join('');
     h.innerHTML = head('Circuits de validation', '<button onclick="Temps.cirNew()" class="' + B1 + '">+ Circuit</button>') + cirTabs() +
-      '<div class="text-[14px] font-medium mb-4 text-slate-800">' + CIR.filter(function(c){ return c.actif; }).length + ' circuits actifs sur ' + CIR.length + '</div>' +
-      '<div class="border border-gray-200 rounded-xl bg-white overflow-hidden"><table class="w-full text-left"><thead><tr class="' + TH + '"><th class="px-4 py-2.5 font-medium">Circuit</th><th class="px-3 py-2.5 font-medium">Étapes</th><th class="px-3 py-2.5 font-medium">Relance · escalade</th><th class="px-3 py-2.5 font-medium">État</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+      '<div class="text-[12.5px] text-gray-500 mb-4">Pour chaque élément : faut-il une validation, et qui valide, dans quel ordre. Un circuit désactivé veut dire « aucune validation exigée ». ' + nAct + ' circuit' + (nAct > 1 ? 's' : '') + ' actif' + (nAct > 1 ? 's' : '') + ' sur ' + CIR.length + '.</div>' +
+      '<div class="border border-gray-200 rounded-xl bg-white overflow-hidden"><table class="w-full text-left"><thead><tr class="' + TH + '"><th class="px-4 py-2.5 font-medium">À valider</th><th class="px-3 py-2.5 font-medium">Circuit</th><th class="px-3 py-2.5 font-medium">Qui valide</th><th class="px-3 py-2.5 font-medium">Relance · escalade</th><th class="px-3 py-2.5 font-medium text-right">Validation exigée</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
   function cirTabs(){ return ''; }
   function cirTab(k){ V.cir.tab = k; render('tp-circuits'); }
+  function cirAct(id){ var c = byId(CIR, id); c.actif = !c.actif; render('tp-circuits'); toast(c.actif ? 'Validation exigée : « ' + c.nom + ' ».' : 'Plus de validation exigée : « ' + c.nom + ' ».'); }
+  function cirNewFam(k){ cirNew(); V.cir.draft.famille = k; V.cir.draft.nom = FAMS[k]; render('tp-circuits'); }
   function cirNew(){ V.cir.id = null; V.cir.draft = { id:'', nom:'', famille:'correction', etapes:[{ k:'nplus', v:1 }], relance:2, escalade:5, vacance:true, deleg:true, actif:true }; render('tp-circuits'); }
   function cirOpen(id){ V.cir.id = id; V.cir.draft = JSON.parse(JSON.stringify(byId(CIR, id))); render('tp-circuits'); }
   function renderCirEdit(h){
@@ -21226,7 +21238,7 @@ if(d.hsActive !== false && d.trOn !== false){ var T = d.tranches || [], pa = 0, 
   return { render:render, closeM:closeM, colOpen:colOpen, colBack:colBack, colF:colF, colSel:colSel, colAll:colAll, colMode:colMode, colAct:colAct, colPres:colPres, colSave:colSave, colRotPrev:colRotPrev, colTrav:colTrav, colBulk:colBulk, colBulkMode:colBulkMode, colBulkGo:colBulkGo,
     horTab:horTab, rotNew:rotNew, rotOpen:rotOpen, rotBack:rotBack, rotSave:rotSave, rotDel:rotDel, rotLen:rotLen, rotDay:rotDay, planNav:planNav, horNew:horNew, horOpen:horOpen, hpAdd:hpAdd, hpDel:hpDel, hpTog:hpTog, horJour:horJour, horTime:horTime, horBack:horBack, horSave:horSave, horDel:horDel,
     regNew:regNew, regOpen:regOpen, regTog:regTog, regPick:regPick, trAdd:trAdd, trDel:trDel, regBack:regBack, regSave:regSave, regDel:regDel,
-    devNew:devNew, devOpen:devOpen, devProfil:devProfil, devTest:devTest, devType:devType, devMeth:devMeth, devAct:devAct, devBack:devBack, devSave:devSave, devDel:devDel, devSync:devSync, devSyncAll:devSyncAll,
+    cirAct:cirAct, cirNewFam:cirNewFam, devNew:devNew, devOpen:devOpen, devProfil:devProfil, devTest:devTest, devType:devType, devMeth:devMeth, devAct:devAct, devBack:devBack, devSave:devSave, devDel:devDel, devSync:devSync, devSyncAll:devSyncAll,
     cirTab:cirTab, cirTabsHtml:cirTabs, cirNew:cirNew, cirOpen:cirOpen, cirEtape:cirEtape, cirAddEtape:cirAddEtape, cirDelEtape:cirDelEtape, cirTog:cirTog, cirBack:cirBack, cirSave:cirSave, cirDel:cirDel,
     doSync:doSync,
     api:function(){ return { doSync:doSync, people:people, pinfo:pinfo, aff:aff, ROT:ROT, hcode:hcode, pauseTotal:pauseTotal, ruleOf:ruleOf, ruleId:ruleId, ruleSrc:ruleSrc, byId:byId, HOR:HOR, REG:REG, DEV:DEV, CIR:CIR, LOG:LOG, esc:esc, pill:pill, toast:toast, modal:modal, closeM:closeM, head:head, back:back, card:card, lab:lab, sw:sw, sel:sel, INP:INP, B1:B1, B2:B2, B4:B4, TH:TH, JOURS:JOURS, JNOM:JNOM, dtfr:dtfr, nowStr:nowStr }; },
