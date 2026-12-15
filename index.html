@@ -23979,7 +23979,6 @@ var TempsInd = (function(){
     'tp-traiter':'Traiter les décisions qui reviennent aux RH : anomalies, demandes à l’étape RH et demandes bloquées chez un manager.',
     'tp-sanctions':'Suivre les propositions et les décisions de sanction (retards, absences), lancer l’analyse et saisir une sanction.',
     'tp-san-regles':'Régler les seuils qui déclenchent une proposition de sanction (retards, absences…) et activer ou non la gestion des sanctions.',
-    'tp-cloture':'Contrôler la période, voir l’aperçu des variables de paie, les transmettre à SoftPayroll après validation par la RH, puis verrouiller et régulariser.',
     'tp-sync-erh':'Recevoir de Soft e-RH les salariés et les absences : mode de synchronisation, types d’absence, erreurs à corriger.',
     'tp-sync-paie':'Envoyer à SoftPayroll les variables de paie validées : état, mode d’envoi et correspondance des rubriques avec les composantes de paie.',
     'tp-sync-log':'Éléments à corriger et journal des échanges avec Soft e-RH et SoftPayroll. Les pointeuses se gèrent dans Pointages.',
@@ -25255,14 +25254,12 @@ var TempsClot = (function(){
       if(!cur_ && !lk && !L.length) return '';
       var st = lk ? (D.length || ch.length ? badge('Clôturée · à régulariser', 'b-wn') : badge('Clôturée', 'b-ok')) : cur_ ? badge('Ouverte', 'b-in') : badge('À clôturer', 'b-wn');
       if(lk){ if(!last) last = per; if(D.length || ch.length) reg++; } else nOpen++;
-      var data = lk ? 'Mois complet' : cur_ ? 'Du ' + U.dfr(r.from) + ' au ' + U.dfr(t) : 'Mois complet';
+      var data = lk ? 'Complètes' : cur_ ? 'Jusqu’au ' + U.dfr(t) : 'Complètes';
       return '<tr class="border-t border-gray-100 cursor-pointer hover:bg-blue-50/30" onclick="TempsClot.openPer(\'' + per + '\')"><td class="px-4 py-3 text-[13px] text-slate-800 font-medium">' + perTxt(per) + '</td><td class="px-3 py-3 text-[12.5px] text-gray-600">' + U.dfr(r.from) + ' → ' + U.dfr(r.to) + '</td><td class="px-3 py-3">' + st + '</td><td class="px-3 py-3 text-[12.5px] text-gray-600">' + data + '</td><td class="px-3 py-3 text-[12.5px]">' + L.length + ' ligne' + (L.length > 1 ? 's' : '') + ' · ' + Object.keys(emps).length + ' salarié' + (Object.keys(emps).length > 1 ? 's' : '') + '</td><td class="px-3 py-3 text-[12.5px] text-gray-500">' + (lk ? A.dtfr(lk.at) + ' · ' + esc(lk.lot) : '—') + '</td><td class="px-3 py-3 text-right"><button class="sy-b sec sm" onclick="event.stopPropagation();TempsClot.openPer(\'' + per + '\')">' + (lk ? 'Consulter' : 'Traiter') + '</button></td></tr>';
     }).join('');
-    var rc = rng(cur), tiles = '<div class="cl-tile"><span>Période en cours</span><b>' + perTxt(cur) + '</b><small>Du ' + U.dfr(rc.from) + ' au ' + U.dfr(rc.to) + ' · données jusqu’au ' + U.dfr(t) + '</small></div><div class="cl-tile"><span>Dernière période clôturée</span><b>' + (last ? perTxt(last) : '—') + '</b><small>' + (last ? 'Lot ' + esc(LOCK[last].lot) : 'Aucune') + '</small></div><div class="cl-tile"><span>Périodes non clôturées</span><b>' + nOpen + '</b><small>' + (reg ? reg + ' clôturée' + (reg > 1 ? 's' : '') + ' à régulariser' : 'Aucune régularisation en attente') + '</small></div>';
     h.innerHTML = A.head('Clôture de période', '<button onclick="TempsClot.recap()" class="' + A.B2 + '">Générer le fichier récapitulatif</button>') +
-      '<div class="text-[12.5px] text-gray-500 mb-4">Chaque mois est une période. Ouverte, elle reçoit les données au fil des jours ; clôturée, elle est verrouillée et envoyée à SoftPayroll. Cliquez sur une période pour la contrôler, la clôturer ou consulter ses données.</div>' +
-      '<div class="cl-tiles">' + tiles + '</div>' +
-      '<div class="border border-gray-200 rounded-xl bg-white overflow-hidden mt-4"><table class="w-full text-left"><thead><tr class="' + A.TH + '"><th class="px-4 py-2.5 font-medium">Période</th><th class="px-3 py-2.5 font-medium">Du → au</th><th class="px-3 py-2.5 font-medium">État</th><th class="px-3 py-2.5 font-medium">Données</th><th class="px-3 py-2.5 font-medium">Variables de paie</th><th class="px-3 py-2.5 font-medium">Clôturée le</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+
+      '<div class="border border-gray-200 rounded-xl bg-white overflow-hidden"><table class="w-full text-left whitespace-nowrap"><thead><tr class="' + A.TH + '"><th class="px-4 py-2.5 font-medium">Période</th><th class="px-3 py-2.5 font-medium">Du → au</th><th class="px-3 py-2.5 font-medium">État</th><th class="px-3 py-2.5 font-medium">Données</th><th class="px-3 py-2.5 font-medium">Variables de paie</th><th class="px-3 py-2.5 font-medium">Clôturée le</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
   function renderClot(h){
     if(VIEW === 'list') return renderPeriods(h);
