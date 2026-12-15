@@ -25114,6 +25114,8 @@ var TempsClot = (function(){
   var LS = { hse:'info', hsi:'info' };
   (function seedMat(){
     A.people().forEach(function(p){ var a = A.aff(p.id); if(a.matPaie === undefined) a.matPaie = p.mat; });
+    /* démonstration : les deux mois précédents sont déjà clôturés et transmis à SoftPayroll */
+    try { [2, 1].forEach(function(n){ var per = pmv(U.today().slice(0, 7), -n), L = lines(per).map(function(x){ return Object.assign({}, x); }); if(!L.length) return; var d = rng(per), at = U.addD(d.to, 2) + ' 09:' + pad(10 + n * 7), id = lotId(per); LOTS.unshift({ id:id, per:per, type:'initial', at:at, by:'Super Administrateur', lines:L, statut:'accepte', ok:L.slice(), rej:[] }); LOCK[per] = { lot:id, at:at }; }); } catch(e){}
     /* démonstration : un matricule de paie saisi avec une faute, que SoftPayroll rejettera au retour */
     try { var cnt = {}, best = null; lines(PER).forEach(function(x){ cnt[x.emp] = (cnt[x.emp] || 0) + 1; if(!best || cnt[x.emp] > cnt[best]) best = x.emp; }); if(best) A.aff(best).matPaie = 'SW-9999'; } catch(e){}
   })();
@@ -25232,9 +25234,40 @@ var TempsClot = (function(){
   /* écran */
   var ST = { en_traitement:['En traitement…', 'b-in'], accepte:['Accepté', 'b-ok'], partiel:['Partiellement accepté', 'b-wn'], complete:['Complété', 'b-ok'] }, TY = { initial:'Clôture', complement:'Complément', regularisation:'Régularisation' };
   function badge(t, c){ return '<span class="badge ' + c + '">' + t + '</span>'; }
+  /* vue d'ensemble : toutes les périodes, leur état et leurs données */
+  var VIEW = 'list';
+  function pmv(per, n){ var y = +per.slice(0, 4), m = +per.slice(5) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + pad(m + 1); }
+  function rangeTxt(per){
+    var r = rng(per), t = U.today(), s = 'Du ' + U.dfr(r.from) + ' au ' + U.dfr(r.to);
+    if(LOCK[per]) return s + ' · période clôturée';
+    if(t < r.from) return s + ' · pas encore commencée';
+    if(t <= r.to) return s + ' · ouverte, données jusqu’au ' + U.dfr(t);
+    return s + ' · terminée, pas encore clôturée';
+  }
+  function openPer(per){ PER = per; VIEW = 'detail'; render('tp-cloture'); }
+  function toList(){ VIEW = 'list'; render('tp-cloture'); }
+  function renderPeriods(h){
+    var t = U.today(), cur = t.slice(0, 7), ms = [], i, nOpen = 0, last = null, reg = 0;
+    for(i = 0; i < 8; i++) ms.push(pmv(cur, -i));
+    var rows = ms.map(function(per){
+      var r = rng(per), lk = LOCK[per], L = lines(per), emps = {}; L.forEach(function(x){ emps[x.emp] = 1; });
+      var cur_ = per === cur, D = lk ? deltas(per) : [], ch = CHG.filter(function(c){ return c.per === per && !c.reg; });
+      if(!cur_ && !lk && !L.length) return '';
+      var st = lk ? (D.length || ch.length ? badge('Clôturée · à régulariser', 'b-wn') : badge('Clôturée', 'b-ok')) : cur_ ? badge('Ouverte', 'b-in') : badge('À clôturer', 'b-wn');
+      if(lk){ if(!last) last = per; if(D.length || ch.length) reg++; } else nOpen++;
+      var data = lk ? 'Mois complet' : cur_ ? 'Du ' + U.dfr(r.from) + ' au ' + U.dfr(t) : 'Mois complet';
+      return '<tr class="border-t border-gray-100 cursor-pointer hover:bg-blue-50/30" onclick="TempsClot.openPer(\'' + per + '\')"><td class="px-4 py-3 text-[13px] text-slate-800 font-medium">' + perTxt(per) + '</td><td class="px-3 py-3 text-[12.5px] text-gray-600">' + U.dfr(r.from) + ' → ' + U.dfr(r.to) + '</td><td class="px-3 py-3">' + st + '</td><td class="px-3 py-3 text-[12.5px] text-gray-600">' + data + '</td><td class="px-3 py-3 text-[12.5px]">' + L.length + ' ligne' + (L.length > 1 ? 's' : '') + ' · ' + Object.keys(emps).length + ' salarié' + (Object.keys(emps).length > 1 ? 's' : '') + '</td><td class="px-3 py-3 text-[12.5px] text-gray-500">' + (lk ? A.dtfr(lk.at) + ' · ' + esc(lk.lot) : '—') + '</td><td class="px-3 py-3 text-right"><button class="sy-b sec sm" onclick="event.stopPropagation();TempsClot.openPer(\'' + per + '\')">' + (lk ? 'Consulter' : 'Traiter') + '</button></td></tr>';
+    }).join('');
+    var rc = rng(cur), tiles = '<div class="cl-tile"><span>Période en cours</span><b>' + perTxt(cur) + '</b><small>Du ' + U.dfr(rc.from) + ' au ' + U.dfr(rc.to) + ' · données jusqu’au ' + U.dfr(t) + '</small></div><div class="cl-tile"><span>Dernière période clôturée</span><b>' + (last ? perTxt(last) : '—') + '</b><small>' + (last ? 'Lot ' + esc(LOCK[last].lot) : 'Aucune') + '</small></div><div class="cl-tile"><span>Périodes non clôturées</span><b>' + nOpen + '</b><small>' + (reg ? reg + ' clôturée' + (reg > 1 ? 's' : '') + ' à régulariser' : 'Aucune régularisation en attente') + '</small></div>';
+    h.innerHTML = A.head('Clôture de période', '<button onclick="TempsClot.recap()" class="' + A.B2 + '">Générer le fichier récapitulatif</button>') +
+      '<div class="text-[12.5px] text-gray-500 mb-4">Chaque mois est une période. Ouverte, elle reçoit les données au fil des jours ; clôturée, elle est verrouillée et envoyée à SoftPayroll. Cliquez sur une période pour la contrôler, la clôturer ou consulter ses données.</div>' +
+      '<div class="cl-tiles">' + tiles + '</div>' +
+      '<div class="border border-gray-200 rounded-xl bg-white overflow-hidden mt-4"><table class="w-full text-left"><thead><tr class="' + A.TH + '"><th class="px-4 py-2.5 font-medium">Période</th><th class="px-3 py-2.5 font-medium">Du → au</th><th class="px-3 py-2.5 font-medium">État</th><th class="px-3 py-2.5 font-medium">Données</th><th class="px-3 py-2.5 font-medium">Variables de paie</th><th class="px-3 py-2.5 font-medium">Clôturée le</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
   function renderClot(h){
+    if(VIEW === 'list') return renderPeriods(h);
     var on = linked(), r = rng(PER), locked = LOCK[PER], C = ctrls(PER), blk = C.filter(function(x){ return x.st === 'block'; }).length, L = lines(PER), D = locked ? deltas(PER) : [], chg = CHG.filter(function(c){ return c.per === PER && !c.reg; }), lots = LOTS.filter(function(l){ return l.per === PER; });
-    var head = A.head('Clôture de période', '<button onclick="TempsClot.recap()" class="' + A.B2 + '">Générer le fichier récapitulatif</button>') + '<div class="cl-bar"><div class="inline-flex items-center gap-1"><button class="cl-arr" onclick="TempsClot.perNav(-1)" aria-label="Mois précédent">‹</button><span class="cl-per">' + perTxt(PER) + '</span><button class="cl-arr" onclick="TempsClot.perNav(1)" aria-label="Mois suivant">›</button></div><div>' + (locked ? badge(D.length || chg.length ? 'Clôturée · à régulariser' : 'Clôturée · ' + locked.lot, D.length || chg.length ? 'b-wn' : 'b-ok') : badge('Ouverte', 'b-nt')) + '</div></div>';
+    var head = A.head('Clôture de période', '<button onclick="TempsClot.recap()" class="' + A.B2 + '">Générer le fichier récapitulatif</button>') + '<button class="sy-l" style="margin-bottom:10px" onclick="TempsClot.toList()">‹ Toutes les périodes</button><div class="cl-bar"><div class="inline-flex items-center gap-1"><button class="cl-arr" onclick="TempsClot.perNav(-1)" aria-label="Mois précédent">‹</button><span class="cl-per">' + perTxt(PER) + '</span><button class="cl-arr" onclick="TempsClot.perNav(1)" aria-label="Mois suivant">›</button><span class="text-[12.5px] text-gray-500 ml-3">' + rangeTxt(PER) + '</span></div><div>' + (locked ? badge(D.length || chg.length ? 'Clôturée · à régulariser' : 'Clôturée · ' + locked.lot, D.length || chg.length ? 'b-wn' : 'b-ok') : badge('Ouverte', 'b-nt')) + '</div></div>';
     if(!on){ h.innerHTML = head + '<div class="cl-card"><div class="cl-empty">La liaison SoftTime → SoftPayroll n’est pas activée.<br><button class="sy-b" style="margin-top:12px" onclick="Liens.openSettings()">Activer la liaison</button></div></div>'; return; }
     var ctr = C.map(function(x){ var ic = { ok:'cl-ok', warn:'cl-wn', block:'cl-bl' }[x.st], lab = { ok:'✓', warn:'!', block:'✕' }[x.st]; return '<div class="cl-chk"><span class="cl-ic ' + ic + '">' + lab + '</span><div class="cl-chk-t"><b>' + esc(x.nom) + '</b><span>' + esc(x.detail) + '</span></div>' + (x.act ? '<button class="sy-b sec sm" onclick="' + x.act[1] + '">' + x.act[0] + '</button>' : '') + '</div>'; }).join('');
     var by = {}; L.forEach(function(x){ by[x.rub] = (by[x.rub] || 0) + x.qte; });
@@ -25257,7 +25290,7 @@ var TempsClot = (function(){
   }
   var HOSTS = { 'tp-cloture':['cl-h-clot', renderClot] };
   function render(id){ var hh = HOSTS[id]; if(!hh || !$(hh[0])) return; hh[1]($(hh[0])); }
-  (function(){ var sp = window.showPanel; if(typeof sp === 'function') window.showPanel = function(id){ var r = sp.apply(this, arguments); if(HOSTS[id]) render(id); return r; }; })();
+  (function(){ var sp = window.showPanel; if(typeof sp === 'function') window.showPanel = function(id){ var r = sp.apply(this, arguments); if(HOSTS[id]){ VIEW = 'list'; render(id); } return r; }; })();
   function rubSet(k, f, v){ var r = rub(k); r[f] = v.trim(); try { TempsSync.render('tp-sync'); } catch(e){} }
   function rubComp(k, c){ var r = rub(k); r.comp = c; rubFill(r); refreshAll(); A.toast(c ? 'Rubrique « ' + r.nom + ' » associée à la composante ' + c + '.' : 'Rubrique « ' + r.nom + ' » sans composante : la clôture sera bloquée.'); }
   /* fichier récapitulatif de la période : heures, heures supplémentaires, indemnités et sanctions par salarié */
@@ -25275,7 +25308,7 @@ var TempsClot = (function(){
     L.push(['Total', '', U.fh(tw), tv ? U.fh(tv) : '', tp ? U.fh(tp) : '', tn ? U.fh(tn) : '', ti ? TempsInd.money(ti) + ' Ar' : '', ts || ''].join(';'));
     Exp.ask(L, 'recapitulatif_cloture_' + PER + '.csv', 'Récapitulatif de clôture · ' + perTxt(PER), LOCK[PER] ? 'Période clôturée' : 'Période ouverte');
   }
-  return { render:render, recap:recap, perNav:perNav, transmitAsk:transmitAsk, transmitGo:transmitGo, retour:retour, fixMat:fixMat, fixMatGo:fixMatGo, resend:resend, regAsk:regAsk, regGo:regGo, openLot:openLot, noteChange:noteChange, isLocked:isLocked, go:go, rubSet:rubSet, rubComp:rubComp, status:status, data:function(){ return { RUB:RUB, COMP:COMP, LOTS:LOTS, LOCK:LOCK, CHG:CHG, lines:lines, ctrls:ctrls, deltas:deltas, PER:function(){ return PER; } }; } };
+  return { render:render, recap:recap, perNav:perNav, transmitAsk:transmitAsk, transmitGo:transmitGo, retour:retour, fixMat:fixMat, fixMatGo:fixMatGo, resend:resend, regAsk:regAsk, regGo:regGo, openLot:openLot, noteChange:noteChange, isLocked:isLocked, go:go, openPer:openPer, toList:toList, rubSet:rubSet, rubComp:rubComp, status:status, data:function(){ return { RUB:RUB, COMP:COMP, LOTS:LOTS, LOCK:LOCK, CHG:CHG, lines:lines, ctrls:ctrls, deltas:deltas, PER:function(){ return PER; } }; } };
 })();
 </script>
 <script id="sync-ui">
